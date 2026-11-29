@@ -41787,7 +41787,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             }
             let f, u = !1;
-            if (t.type === 3 ? (f = t.partyTimeoutCheck(T.player) ? $t[t.color] : $t.itemgrey, u = !0) : o === 0 ? (f = r ? $t.name : $t.nameSmall, u = oe.nameShowFriendlyPlayers) : o === 1 ? (f = r ? $t.enemy : $t.enemySmall, u = oe.nameShowMonsters) : o === 2 && (f = r ? $t.pvp : $t.pvpSmall, u = oe.nameShowEnemyPlayers), (l || r || a || c || t.type === 3 || t.faction < 2) && (r || c || u)) {
+            if (t.type === 3 ? (f = t.partyTimeoutCheck(T.player) ? $t[t.color] : $t.itemgrey, u = !0) : o === 0 ? (f = r ? $t.name : $t.nameSmall, u = oe.nameShowFriendlyPlayers) : o === 1 ? (f = r ? $t.enemy : $t.enemySmall, u = oe.nameShowMonsters) : o === 2 && (f = r ? $t.pvp : $t.pvpSmall, u = oe.nameShowEnemyPlayers), r || c || u) {
                 let g = t.type === 3 && a && !t.canBePickedUpBy(T.player) ? .5 : r || t.type === 3 ? 1 : a ? .9 : Math.max(.1, Math.min(1, 1 - e)) * .7,
                     v = r ? -16 : -9,
                     _ = l && t.clan ? t.clan.length * 5 : 0,
