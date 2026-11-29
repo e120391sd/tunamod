@@ -4105,15 +4105,60 @@ void main() {
             if (console.log("Connection closed:", t.reason, t.code), d0 = 0, Jo = void 0, !Cv)
                 for (let e = 0, n = Wl.close.length; e < n; ++e) Wl.close[e](t)
         },
+        classicNet = {
+            names: null,
+            types: {},
+            sec: [],
+            slow: [],
+            cur: { t: 0, msgs: 0, bytes: 0, ms: 0, max: 0, maxType: "" },
+            started: Date.now()
+        },
+        classicNetName = h => {
+            if (!classicNet.names) {
+                classicNet.names = {};
+                for (let k in It) It[k] && It[k].header !== void 0 && (classicNet.names[It[k].header] = k);
+            }
+            return classicNet.names[h] || "h" + h;
+        },
+        classicNetRoll = now => {
+            let c = classicNet.cur, sec = Math.floor(now / 1e3);
+            if (c.t === sec) return c;
+            c.t && (classicNet.sec.push({
+                time: new Date(c.t * 1e3).toISOString(),
+                msgs: c.msgs,
+                kb: +(c.bytes / 1024).toFixed(1),
+                handleMs: +c.ms.toFixed(1),
+                maxMs: +c.max.toFixed(1),
+                maxType: c.maxType,
+                fps: +(1 / u0).toFixed(1),
+                ping: Math.round(Ru),
+                entities: T && T.entities ? T.entities.size || T.entities.length || 0 : 0
+            }), classicNet.sec.length > 7200 && classicNet.sec.shift());
+            return classicNet.cur = { t: sec, msgs: 0, bytes: 0, ms: 0, max: 0, maxType: "" };
+        },
         jL = t => {
-            QL(t.data.byteLength), t = new Uint8Array(t.data);
+            let t0 = performance.now(), size = t.data.byteLength;
+            QL(size), t = new Uint8Array(t.data);
             let e = Ww(t),
                 n = e && Wl[e.header];
             if (n)
-                for (let o = 0, s = n.length; o < s; ++o) n[o](t)
+                for (let o = 0, s = n.length; o < s; ++o) n[o](t);
+            let t1 = performance.now(), d = t1 - t0, name = e ? classicNetName(e.header) : "?", ty = classicNet.types[name] || (classicNet.types[name] = { count: 0, kb: 0, ms: 0, max: 0 }), c = classicNetRoll(Date.now());
+            ty.count++, ty.kb += size / 1024, ty.ms += d, d > ty.max && (ty.max = d);
+            c.msgs++, c.bytes += size, c.ms += d, d > c.max && (c.max = d, c.maxType = name);
+            d > 4 && (classicNet.slow.push({ time: new Date().toISOString(), type: name, bytes: size, ms: +d.toFixed(2), fps: +(1 / u0).toFixed(1) }), classicNet.slow.length > 2000 && classicNet.slow.shift());
         },
         Zn = (t, e) => {
             Wl[t].push(e)
+        },
+        classicNetSummary = () => {
+            let types = Object.entries(classicNet.types).map(([k, v]) => ({ type: k, count: v.count, kb: +v.kb.toFixed(1), totalMs: +v.ms.toFixed(1), avgMs: +(v.ms / v.count).toFixed(3), maxMs: +v.max.toFixed(1) })).sort((a, b) => b.totalMs - a.totalMs), last = classicNet.sec.slice(-60), sum = (a, k) => a.reduce((x, y) => x + y[k], 0);
+            return {
+                recordingSince: new Date(classicNet.started).toISOString(),
+                last60s: last.length ? { msgsPerSec: +(sum(last, "msgs") / last.length).toFixed(1), kbPerSec: +(sum(last, "kb") / last.length).toFixed(1), handleMsPerSec: +(sum(last, "handleMs") / last.length).toFixed(1), worstMs: Math.max(...last.map(x => x.maxMs)), avgFps: +(sum(last, "fps") / last.length).toFixed(1), avgPing: Math.round(sum(last, "ping") / last.length) } : null,
+                byType: types,
+                slowCount: classicNet.slow.length
+            };
         },
         Uo = t => {
             Jo === void 0 || d0 !== 1 || Jo.send(t)
@@ -13997,6 +14042,15 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return c;
         };
 
+    typeof window != "undefined" && (window.classicNetStats = () => {
+        let r = classicNetSummary();
+        return console.log("[net] last 60s", r.last60s), console.table(r.byType.slice(0, 20)), r
+    }, window.classicNetSave = (name = "hordes-net-log") => {
+        let data = JSON.stringify({ summary: classicNetSummary(), perSecond: classicNet.sec, slowMessages: classicNet.slow }, null, 1),
+            url = URL.createObjectURL(new Blob([data], { type: "application/json" })),
+            el = document.createElement("a");
+        return el.href = url, el.download = name + "-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json", document.body.appendChild(el), el.click(), el.remove(), setTimeout(() => URL.revokeObjectURL(url), 5e3), "saved " + el.download
+    }, window.classicNetReset = () => (classicNet.types = {}, classicNet.sec = [], classicNet.slow = [], classicNet.started = Date.now(), "reset"));
     typeof window != "undefined" && (window.classicShadowLog = on => {
         try {
             localStorage.setItem("shadowLog", on ? "1" : "0")
@@ -33659,6 +33713,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         HE = t => {
             GE = t
         },
+        classicShadowForce = !0,
+        classicStaticAt = 0,
         sm = t => {
             hf = t
         },
@@ -33673,7 +33729,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 keep || (Fa[0].__anchor = [...a, size, now]);
                 for (let s = 0; s < Fa.length; ++s) {
                     let i = Fa[s];
-                    !keep && (J(i.transform.position, gf[0] / dl * size, gf[1] / dl * size, gf[2] / dl * size), Tl(i.transform, [0, 0, 0], !0, [0, 1, 0]), i.transform.position[0] += a[0], i.transform.position[1] += a[1], i.transform.position[2] += a[2], i.far = size * 2, i.near = .1, Z3(i, -size, size, -size, size), mc(i, !0), gd(i), i.__size = size, hf = !0);
+                    !keep && (J(i.transform.position, gf[0] / dl * size, gf[1] / dl * size, gf[2] / dl * size), Tl(i.transform, [0, 0, 0], !0, [0, 1, 0]), i.transform.position[0] += a[0], i.transform.position[1] += a[1], i.transform.position[2] += a[2], i.far = size * 2, i.near = .1, Z3(i, -size, size, -size, size), mc(i, !0), gd(i), i.__size = size, hf = !0, classicShadowForce = !0);
                 }
                 let sd = on.shadows.data,
                     fe = on.environment.data;
@@ -34796,7 +34852,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
         }
         setVisible(e) {
-            this.mesh && this.mesh.visible !== e && (this.mesh.visible = !0, this.mesh.data.multi.needsUpdate = !0)
+            this.mesh && !this.mesh.visible && (this.mesh.visible = !0, this.mesh.data.multi.needsUpdate = !0)
         }
         setEffectVisible(e) {
             this.isEffectProp && this.effectsCreated !== e && (e ? this.createEffects() : this.deleteEffects())
@@ -35753,17 +35809,25 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let p = folPos();
             return !!p && !classicMapCapturing && Math.hypot(t.origin[0] + 32 - p[0], t.origin[2] + 32 - p[2]) > r;
         },
+        folStreamAt = [1e9, 0, 1e9],
+        folStreamLen = -1,
+        folStreamBusy = !0,
+        folStreamWait = 0,
         folStream = list => {
             if (!S1) return;
+            let p = tn.position;
+            if (!folStreamBusy && list.length === folStreamLen && Math.hypot(p[0] - folStreamAt[0], p[2] - folStreamAt[2]) < 2 && --folStreamWait > 0) return;
+            folStreamAt[0] = p[0], folStreamAt[2] = p[2], folStreamLen = list.length, folStreamWait = 8, folStreamBusy = !1;
             let built = 0,
                 up = 0;
             for (let k = 0; k < list.length; ++k) {
                 let t = list[k];
                 if (!t || t.state < 4 || t.state === 8) continue;
-                t.ctFar && t.state >= 5 && up < 1 && !ctFarChunk(t) && (++up, t.ctFar = !1, ctBuild(t));
-                if (t.folPending) built < 2 && !folFar(t) && (++built, A7(t, !0));
+                t.ctFar && t.state >= 5 && !ctFarChunk(t) && (up < 1 ? (++up, t.ctFar = !1, ctBuild(t)) : folStreamBusy = !0);
+                if (t.folPending) !folFar(t) && (built < 2 ? (++built, A7(t, !0)) : folStreamBusy = !0);
                 else t.geometry.foliage && folFar(t, folRange + 100) && (E7(t), t.folPending = !0);
             }
+            (built || up) && (folStreamBusy = !0);
         },
         A7 = (t, e) => {
             if (S1 === 0 || !e) return;
@@ -40562,10 +40626,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             } else n >= 5 ? t.inRange && t.state < 7 ? (u9(t), t.state = 7) : !t.inRange && t.state === 7 && (Ry(t), dm(t, !1, !1), t.state = 6) : n === 1 && b9(t) && (t.state = 2)
         }, dm = (t, e, n) => {
-            if (t.isMeshVisible !== e) {
-                t.isMeshVisible = e;
-                for (let o = 0; o < t.props.length; ++o) t.props[o].setVisible(e)
-            }
+            if (t.isMeshVisible !== e && (t.isMeshVisible = e))
+                for (let o = 0; o < t.props.length; ++o) t.props[o].setVisible(e);
             if (!n && t.isEffectsVisible !== e) {
                 t.isEffectsVisible = e;
                 for (let o = 0; o < t.props.length; ++o) t.props[o].setEffectVisible(e)
@@ -40967,7 +41029,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         },
         pW = () => {
             let t = Cf;
-            if (classicAcneFix ? (N.enable(N.POLYGON_OFFSET_FILL), N.polygonOffset(1.3, 3)) : N.disable(N.POLYGON_OFFSET_FILL), hf) {
+            if (classicAcneFix ? (N.enable(N.POLYGON_OFFSET_FILL), N.polygonOffset(1.3, 3)) : N.disable(N.POLYGON_OFFSET_FILL), hf && (classicPlain || classicShadowForce || performance.now() - classicStaticAt > 750)) {
+                classicShadowForce = !1, classicStaticAt = performance.now();
                 for (let e = 1; e >= 0; --e) {
                     let n = Kc[e],
                         o = Fa[e];
