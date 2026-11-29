@@ -41754,7 +41754,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 !n.visual || !n.visual.transform.visible || n.stats && !n.stats.alive || n.id !== fo && n.visual.cDist && !oe.uncapNameplates && n.visual.cDist > 60 || n.type === 3 && (n.id !== Sn || t > 0 && jy(n, t)) || (ut(n.hudPos, n.visualPosition || n.pos), n.type !== 3 && (n.hudPos[1] += n.visual.getTopAbsolute(), n.mount !== void 0 && (n.hudPos[1] += 1)), la(n.hudPos, n.hudPos) && (n.id === T.playerId && (n.hudPos[0] = Math.round(.5 * Ln.width / hudK()), n.hudPos[1] = Math.round(.5 * Ln.height / hudK())), e.push(n)))
             }), e.sort((n, o) => o.hudPos[2] - n.hudPos[2])
         },
-        xW = (t, e, n) => e ? 4 : n === 0 ? oe.classColorBars && t.type === 0 ? 8 + t.class : 1 : T.player.canCombatInteract(t) ? n === 2 ? oe.classColorBars ? 8 + t.class : 5 : t.type === 1 && t.aggroMode === 0 ? 2 : 3 : 6,
+        xW = (t, e, n) => e ? 4 : n === 0 ? oe.classColorBars && t.type === 0 ? 8 + t.class : 1 : T.player.canCombatInteract(t) ? n === 2 ? oe.classColorBars ? 8 + t.class : 5 : 3 : 6,
         MW = t => {
             let e = t.visual && t.visual.cDist;
             if (e > oe.nameplateViewRange) return;
@@ -41787,7 +41787,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             }
             let f, u = !1;
-            if (t.type === 3 ? (f = t.partyTimeoutCheck(T.player) ? $t[t.color] : $t.itemgrey, u = !0) : o === 0 ? (f = r ? $t.name : $t.nameSmall, u = oe.nameShowFriendlyPlayers) : o === 1 ? (f = r ? $t.enemy : $t.enemySmall, u = oe.nameShowMonsters) : o === 2 && (f = r ? $t.pvp : $t.pvpSmall, u = oe.nameShowEnemyPlayers), r || c || u) {
+            if (t.type === 3 ? (f = t.partyTimeoutCheck(T.player) ? $t[t.color] : $t.itemgrey, u = !0) : o === 0 ? (f = r ? $t.name : $t.nameSmall, u = oe.nameShowFriendlyPlayers) : o === 1 ? (f = r ? $t.enemy : $t.enemySmall, u = oe.nameShowMonsters) : o === 2 && (f = r ? $t.pvp : $t.pvpSmall, u = oe.nameShowEnemyPlayers), (l || r || a || c || t.type === 3 || t.faction < 2) && (r || c || u)) {
                 let g = t.type === 3 && a && !t.canBePickedUpBy(T.player) ? .5 : r || t.type === 3 ? 1 : a ? .9 : Math.max(.1, Math.min(1, 1 - e)) * .7,
                     v = r ? -16 : -9,
                     _ = l && t.clan ? t.clan.length * 5 : 0,
