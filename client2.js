@@ -4073,7 +4073,7 @@ void main() {
             for (let l = 0; l < o; l++) s += Hw[l], gv[l] && (i += gv[l], r++);
             s = Math.min(1e3, Math.max(1, Math.round(s / o))), i = r ? Math.min(3e4, Math.round(i / r)) : 0, !(!i || bv) && (f0 && Math.abs(s - f0) < Math.max(5, f0 * .1) && Math.abs(i - _v) < Math.max(10, _v * .15) || qL(s, i))
         }, vv = 0, yv = new At(0, .05), zL = t => {
-            Yw(t), RL(), oe.showFpsPing && yv.done(T.time) && (hv = (hv * 10 + Qw) / 11, vv = (vv * 5 + T.netData.length) / 6, yv.reset(T.time), td.update(e => (e[0] = Mt(Ru >> 0, 1, 999), e[1] = (1 / u0).toFixed(1), e[2] = (hv / 1e3).toFixed(1), e[3] = T.player ? `${~~T.player.pos[0]} ${~~T.player.pos[1]} ${~~T.player.pos[2]}` : "-", e[4] = vv.toFixed(1), e)))
+            Yw(t), RL(), oe.showFpsPing && yv.done(T.time) && (hv = (hv * 10 + Qw) / 11, vv = (vv * 5 + T.netData.length) / 6, yv.reset(T.time), td.update(e => (e[0] = Mt(Ru >> 0, 1, 999), e[1] = (1 / u0).toFixed(1), e[2] = (hv / 1e3).toFixed(1), e[3] = T.player ? `${~~T.player.pos[0]} ${~~T.player.pos[1]} ${~~T.player.pos[2]}` : "-", e[4] = vv.toFixed(1), e[5] = classicNet.lastMs.toFixed(1), e)))
         }, BL = t => {
             yv.reset(t.time), p0(), xv = !0
         }, OL = () => {
@@ -4110,7 +4110,8 @@ void main() {
             types: {},
             sec: [],
             slow: [],
-            cur: { t: 0, msgs: 0, bytes: 0, ms: 0, max: 0, maxType: "" },
+            cur: { t: 0, msgs: 0, bytes: 0, ms: 0, apply: 0, max: 0, maxType: "" },
+            lastMs: 0,
             started: Date.now()
         },
         classicNetName = h => {
@@ -4128,13 +4129,17 @@ void main() {
                 msgs: c.msgs,
                 kb: +(c.bytes / 1024).toFixed(1),
                 handleMs: +c.ms.toFixed(1),
+                applyMs: +c.apply.toFixed(1),
                 maxMs: +c.max.toFixed(1),
                 maxType: c.maxType,
                 fps: +(1 / u0).toFixed(1),
                 ping: Math.round(Ru),
                 entities: T && T.entities ? T.entities.size || T.entities.length || 0 : 0
-            }), classicNet.sec.length > 7200 && classicNet.sec.shift());
-            return classicNet.cur = { t: sec, msgs: 0, bytes: 0, ms: 0, max: 0, maxType: "" };
+            }), classicNet.lastMs = c.ms + c.apply, classicNet.sec.length > 7200 && classicNet.sec.shift());
+            return classicNet.cur = { t: sec, msgs: 0, bytes: 0, ms: 0, apply: 0, max: 0, maxType: "" };
+        },
+        classicNetApply = d => {
+            classicNetRoll(Date.now()).apply += d;
         },
         jL = t => {
             let t0 = performance.now(), size = t.data.byteLength;
@@ -4155,7 +4160,7 @@ void main() {
             let types = Object.entries(classicNet.types).map(([k, v]) => ({ type: k, count: v.count, kb: +v.kb.toFixed(1), totalMs: +v.ms.toFixed(1), avgMs: +(v.ms / v.count).toFixed(3), maxMs: +v.max.toFixed(1) })).sort((a, b) => b.totalMs - a.totalMs), last = classicNet.sec.slice(-60), sum = (a, k) => a.reduce((x, y) => x + y[k], 0);
             return {
                 recordingSince: new Date(classicNet.started).toISOString(),
-                last60s: last.length ? { msgsPerSec: +(sum(last, "msgs") / last.length).toFixed(1), kbPerSec: +(sum(last, "kb") / last.length).toFixed(1), handleMsPerSec: +(sum(last, "handleMs") / last.length).toFixed(1), worstMs: Math.max(...last.map(x => x.maxMs)), avgFps: +(sum(last, "fps") / last.length).toFixed(1), avgPing: Math.round(sum(last, "ping") / last.length) } : null,
+                last60s: last.length ? { msgsPerSec: +(sum(last, "msgs") / last.length).toFixed(1), kbPerSec: +(sum(last, "kb") / last.length).toFixed(1), handleMsPerSec: +(sum(last, "handleMs") / last.length).toFixed(1), applyMsPerSec: +(sum(last, "applyMs") / last.length).toFixed(1), worstMs: Math.max(...last.map(x => x.maxMs)), avgFps: +(sum(last, "fps") / last.length).toFixed(1), avgPing: Math.round(sum(last, "ping") / last.length) } : null,
                 byType: types,
                 slowCount: classicNet.slow.length
             };
@@ -11282,14 +11287,16 @@ void main() {
             }
         },
         j_ = {},
-        xp = (t, {
-            fill: e,
-            size: n,
-            wrap: o = 0
-        }) => {
-            let k = o > 0 ? 1 : hudK(),
-                s = t + e + n + "@" + k;
-            if (j_[s]) return j_[s];
+        xp = (t, st) => {
+            let e = st.fill,
+                n = st.size,
+                o = st.wrap || 0,
+                k = o > 0 ? 1 : hudK(),
+                cm = st.__xpk === k ? st.__xp : (st.__xpk = k, st.__xp = new Map),
+                hit = cm.get(t);
+            if (hit) return hit;
+            let s = t + e + n + "@" + k;
+            if (j_[s]) return cm.set(t, j_[s]), j_[s];
             let i = document.createElement("canvas"),
                 r = i.getContext("2d");
             if (r.font = "bold " + n + "px hordes", o > 0) yq(i, r, t, 0, 0, o, n, e);
@@ -11298,7 +11305,7 @@ void main() {
                     h = Math.ceil(n * 1.2 + 5);
                 i.width = Math.ceil(w * k), i.height = Math.ceil(h * k), r.scale(k, k), H_(r, n, e), r.shadowOffsetX = r.shadowOffsetY = k, r.fillText(t, 0, h - 6), i.__hs = k;
             }
-            return j_[s] = i, i
+            return cm.set(t, i), j_[s] = i, i
         },
         G_ = {},
         sh = (t, {
@@ -30670,16 +30677,16 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             l, a, c, f = t[1][0] + "",
             u, p, g, v = t[1][2] + "",
             _, b, y, k = t[1][4] + "",
-            C, E;
+            C, E, q1, q2 = t[1][5] + "", q3;
         return {
             c() {
-                e = h("small"), n = h("div"), s = A(o), i = h("div"), l = A(r), a = A(" fps"), c = h("div"), u = A(f), p = A(" ms"), g = h("div"), _ = A(v), b = A(" KBs"), y = h("div"), C = A(k), E = A(" BFR"), m(n, "class", "textyellow"), m(i, "class", "textgreen"), m(c, "class", "textcyan"), m(g, "class", "textorange"), m(y, "class", "textpurp"), m(e, "class", "marg-top bar btn black grey svelte-nijy6x")
+                e = h("small"), n = h("div"), s = A(o), i = h("div"), l = A(r), a = A(" fps"), c = h("div"), u = A(f), p = A(" ms"), g = h("div"), _ = A(v), b = A(" KBs"), y = h("div"), C = A(k), E = A(" BFR"), q1 = h("div"), q3 = A(q2), m(q1, "class", "textgrey"), q1.appendChild(q3), q1.appendChild(A(" dec")), m(n, "class", "textyellow"), m(i, "class", "textgreen"), m(c, "class", "textcyan"), m(g, "class", "textorange"), m(y, "class", "textpurp"), m(e, "class", "marg-top bar btn black grey svelte-nijy6x")
             },
             m(F, M) {
-                x(F, e, M), d(e, n), d(n, s), d(e, i), d(i, l), d(i, a), d(e, c), d(c, u), d(c, p), d(e, g), d(g, _), d(g, b), d(e, y), d(y, C), d(y, E)
+                x(F, e, M), d(e, n), d(n, s), d(e, i), d(i, l), d(i, a), d(e, c), d(c, u), d(c, p), d(e, g), d(g, _), d(g, b), d(e, y), d(y, C), d(y, E), d(e, q1)
             },
             p(F, M) {
-                M & 2 && o !== (o = F[1][3] + "") && j(s, o), M & 2 && r !== (r = F[1][1] + "") && j(l, r), M & 2 && f !== (f = F[1][0] + "") && j(u, f), M & 2 && v !== (v = F[1][2] + "") && j(_, v), M & 2 && k !== (k = F[1][4] + "") && j(C, k)
+                M & 2 && o !== (o = F[1][3] + "") && j(s, o), M & 2 && r !== (r = F[1][1] + "") && j(l, r), M & 2 && f !== (f = F[1][0] + "") && j(u, f), M & 2 && v !== (v = F[1][2] + "") && j(_, v), M & 2 && k !== (k = F[1][4] + "") && j(C, k), M & 2 && q2 !== (q2 = F[1][5] + "") && j(q3, q2)
             },
             d(F) {
                 F && w(e)
@@ -33391,9 +33398,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                             g = s[f][l],
                             v = r * u.size,
                             _ = v + u.size;
-                        if (g.length === u.size && ArrayBuffer.isView(g)) p.set(g, v);
+                        if (g.length === u.size && ArrayBuffer.isView(g)) p.set(g, v), u.__dirty = !0;
                         else
-                            for (let b = v, y = 0; b < _; ++b, ++y) p[b] = g[y]
+                            for (let b = v, y = 0; b < _; ++b, ++y) p[b] !== g[y] && (p[b] = g[y], u.__dirty = !0)
                     }
                     r++
                 }
@@ -33401,7 +33408,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             if (t.drawCount = r, T0(t.geometry, t.drawCount), t.drawCount !== 0)
                 for (let l = 0; l < t.instancedAttributes.length; ++l) {
                     let a = t.instancedAttributes[l];
-                    S0(t.geometry, a, r)
+                    (a.__dirty || a.__cnt !== r) && (a.__dirty = !1, a.__cnt = r, S0(t.geometry, a, r))
                 }
         },
         mf = (t, e, n, o) => {
@@ -33822,6 +33829,15 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             Li(e[0], t.transform, t.priority, !1, 1)
         }
     }];
+    var fxLod = t => {
+            let m = t.transform.worldMatrix,
+                c = _t.worldPosition,
+                x = m[12] - c[0],
+                y = m[13] - c[1],
+                z = m[14] - c[2],
+                d = x * x + y * y + z * z;
+            return d < 900 ? 1 : d < 3600 ? 2 : 3
+        };
     var wy = [{
             create: (t, e) => WE([e[0], e[1], e[2]], e[3], t.transform),
             tick: (t, e, n, o, s) => {},
@@ -33837,7 +33853,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         }, {
             create: (t, e) => [0, 0, 0, 0],
             tick: (t, e, n, o, s) => {
-                n[0] >= e[1] && (n[0] = 0, Ri(e[0], t.transform.worldMatrix, cn(e[2], e[3]) + n[1], cn(e[4], e[5]) + n[2], cn(e[6], e[7]) + n[3], cn(e[8], e[9]), cn(e[10], e[11]), cn(e[12], e[13]), !1)), n[0] += ~~(o * 1e3)
+                n[0] >= e[1] * fxLod(t) && (n[0] = 0, Ri(e[0], t.transform.worldMatrix, cn(e[2], e[3]) + n[1], cn(e[4], e[5]) + n[2], cn(e[6], e[7]) + n[3], cn(e[8], e[9]), cn(e[10], e[11]), cn(e[12], e[13]), !1)), n[0] += ~~(o * 1e3)
             },
             end: (t, e, n) => {},
             show: (t, e, n) => {},
@@ -42392,8 +42408,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let e = this.entity.mount !== void 0 ? 1 / 0 : Math.max(60, Math.min(150, _t.far * .7));
             return this.cDist = Ml(this.transform.position, _t.worldPosition), this.inFog = this.cDist > e, !this.inFog && (!oe.disableoffscreen || nv(_t, this.entity.visualPosition, this.transform.scale[1])) ? (!this.hasDied && Math.abs(this.cDistLast - this.cDist) > 1 && (this.cDistLast = this.cDist, this.checkVis(this.transform, Math.max(1, this.transform.scale[1]), 1.5 / (45 + e))), this.transform.visible = !0, !0) : (this.cDistLast = 0, this.transform.visible && (this.transform.visible = !1, this.meshes.forEach(n => n.visible = !1), this.clearAnims()), !1)
         }
+        lodStep(e) {
+            let iv = this.entity === T.player || this.entity.id === fo || this.cDist < 25 ? 0 : this.cDist < 50 ? 1 / 60 : 1 / 30;
+            return this.lodDt = (this.lodDt0 || 0) + e, this.lodDt < iv ? (this.lodDt0 = this.lodDt, !1) : (this.lodDt0 = 0, !0)
+        }
         tick(e, n, o) {
-            this.updateVisibility() ? (this.needsColorUpdate && this.colorUpdate(), this.alphaUpdate(e), this.entity.stats === void 0 || this.entity.stats.alive ? this.entity.buffs.visualFreeze === 0 && (this.cycleOne = (this.cycleOne + this.speed * e) % 1, this.cycleRad = this.cycleOne * Math.PI * 2, this.cycleSin = Math.sin(this.cycleRad), this.tickAnimations(e), this.falling = this.entity.inWater < this.entity.radius && (this.falling && !this.entity.onGround || !this.falling && Math.abs(this.entity.vel[1]) > 6), this.walking = this.entity.steer[0] != 0 || this.entity.steer[1] != 0, this.tickVisuals(e, n, o)) : this.tickDeath(e, n, o), Gt(this.transform, !1)) : this.alphaUpdate(100)
+            this.updateVisibility() ? (this.needsColorUpdate && this.colorUpdate(), this.alphaUpdate(e), this.entity.stats === void 0 || this.entity.stats.alive ? this.entity.buffs.visualFreeze === 0 && this.lodStep(e) && (e = this.lodDt, this.cycleOne = (this.cycleOne + this.speed * e) % 1, this.cycleRad = this.cycleOne * Math.PI * 2, this.cycleSin = Math.sin(this.cycleRad), this.tickAnimations(e), this.falling = this.entity.inWater < this.entity.radius && (this.falling && !this.entity.onGround || !this.falling && Math.abs(this.entity.vel[1]) > 6), this.walking = this.entity.steer[0] != 0 || this.entity.steer[1] != 0, this.tickVisuals(e, n, o)) : this.tickDeath(e, n, o), Gt(this.transform, !1)) : this.alphaUpdate(100)
         }
         tickVisuals(e, n, o) {
             this.checkCycleReset(), this.calculateCycleSpeed(), this.body[1] !== void 0 && this.tickEyes(e, this.body[1]), this.body[10] !== void 0 && this.tickCape(e, this.body[10]), this.tickWalking(e), this.tickLanding();
@@ -44606,8 +44626,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
         }
         tickFixed(e, n) {
-            let o = this.pollNetData(n);
-            if (o !== void 0 && (this.handleEntityCreation(o), this.handleEntityInput(o), this.handleEntityLog(o), this.handlePersonalLog(o), this.handleEntityMovements(o)), this.state > 2)
+            let o = this.pollNetData(n),
+                na = o !== void 0 ? performance.now() : 0;
+            if (o !== void 0 && (this.handleEntityCreation(o), this.handleEntityInput(o), this.handleEntityLog(o), this.handlePersonalLog(o), this.handleEntityMovements(o), classicNetApply(performance.now() - na)), this.state > 2)
                 for (let s = this.entities.array.length - 1; s >= 0; --s) {
                     let i = this.entities.array[s],
                         r = this.getChunkFromWorld(i.pos[0], i.pos[2]);
