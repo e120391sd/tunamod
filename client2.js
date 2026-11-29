@@ -42839,22 +42839,26 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
             tick(e, n, o) {
                 if (this.isPlayer) {
-                    let s = this.entity.buffs.incapacitated.size > 0;
+                    let s = this.entity.buffs.incapacitated.size > 0,
+                        cdNow = performance.now(),
+                        cdTick = cdNow - (this.uiCdAt || 0) >= 33,
+                        batch = [];
+                    cdTick && (this.uiCdAt = cdNow);
                     this.skills.forEach((i, r) => {
                         let l = RI.get(r) || RI.set(r, new Map).get(r),
                             a = new Map,
                             c = 0;
                         if (s && !i.logic.ignoreIncapacitated ? c = 9 : (c = i.logic.can(this.entity, i.level, this.entity.target, !0), (c === 3 || c === 4) && (c = i.logic.can(this.entity, i.level, this.entity.id, !0))), c !== i.status && (i.status = c, l.get("status") !== c && a.set("status", c)), i.cd.done(o.smoothtime)) i.cd.icondone || (i.cd.icondone = !0, l.get("cd") !== void 0 && a.set("cd", void 0), l.get("remaining") !== void 0 && a.set("remaining", void 0));
-                        else {
+                        else if (cdTick || i.cd.icondone) {
                             i.cd.icondone = !1;
                             let f = Math.round(100 - i.cd.fraction(o.smoothtime) * 100),
                                 u;
                             i.cd.duration > 1.5 && (u = i.cd.remaining(o.smoothtime), u <= 3 ? u = Math.ceil(u * 10) / 10 : u = Math.ceil(u)), l.get("cd") !== f && a.set("cd", f), l.get("remaining") !== u && a.set("remaining", u)
                         }
-                        a.size > 0 && Tr.update(f => (a.forEach((u, p) => {
-                            l.set(p, u), f[i.logic.id][p] = u
-                        }), f))
-                    })
+                        a.size > 0 && batch.push([i.logic.id, l, a])
+                    }), batch.length && Tr.update(f => (batch.forEach(([id, l, a]) => a.forEach((u, p) => {
+                        l.set(p, u), f[id][p] = u
+                    })), f))
                 }
                 if (this.timedSkill && this.entity.visual) {
                     let s = this.timedSkill.fx;
@@ -43120,7 +43124,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 if (o || s) {
                     let i = this.squaredDistance(T.player.pos) < 900;
                     i != this.uiRange && (this.uiFrameDirty = !0), this.uiRange = i
-                }(this.uiFrameDirty || this.skills.timedSkill !== void 0) && (o && this.hydrateUnitStore(_i), n ? this.hydrateUnitStore(vi) : s && this.hydrateUnitStore(nn.get(this.name).unitStore)), (this.buffDisplayDirty || n || o) && (o && this.hydrateBuffStore(n, Kf, oe.buffcountUnitframes), n ? this.hydrateBuffStore(n, oc, oe.buffcountUnitframes) : (this.buffDisplayDirty || o) && s && this.hydrateBuffStore(n, nn.get(this.name).buffStore, oe.buffcountParty)), this.speechText !== void 0 && this.speechTimer.done(e) && (this.speechText = void 0)
+                }
+                let uiNow = performance.now(),
+                    castTick = this.skills.timedSkill !== void 0 && uiNow - (this.uiCastAt || 0) >= 16,
+                    buffTick = (n || o) && uiNow - (this.uiBuffAt || 0) >= 33;
+                (this.uiFrameDirty || castTick) && (this.uiCastAt = uiNow, o && this.hydrateUnitStore(_i), n ? this.hydrateUnitStore(vi) : s && this.hydrateUnitStore(nn.get(this.name).unitStore)), (this.buffDisplayDirty || buffTick) && (this.uiBuffAt = uiNow, o && this.hydrateBuffStore(n, Kf, oe.buffcountUnitframes), n ? this.hydrateBuffStore(n, oc, oe.buffcountUnitframes) : (this.buffDisplayDirty || o) && s && this.hydrateBuffStore(n, nn.get(this.name).buffStore, oe.buffcountParty)), this.speechText !== void 0 && this.speechTimer.done(e) && (this.speechText = void 0)
             }
             setTarget(e) {
                 let n = this.target,
