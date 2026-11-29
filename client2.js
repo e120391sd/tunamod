@@ -7718,6 +7718,26 @@ void main() {
             "id": 7777,
             "type": 1
         });
+        addRawGeometry(7990, {
+            position: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            normal: [0, 1, 0, 0, 1, 0, 0, 1, 0],
+            uv: [0, 0, 0, 0, 0, 0],
+            index: [0, 1, 2]
+        });
+        for (let [mid, fx] of [[7901, 1], [7902, 2]]) Ys.set(mid, {
+            cull: 1,
+            effects: [{
+                id: fx,
+                pos: [0, .5, 0],
+                rot: [0, 0, 0],
+                scale: [1, 1, 1]
+            }],
+            geometry: 7990,
+            id: mid,
+            shader: 0,
+            shadow: 0,
+            texture: 0
+        });
         Ys.set(7878, {
             "cull": 1,
             "effects": [],
