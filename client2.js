@@ -31439,23 +31439,30 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         classicWaterChunkBoost = 200,
         classicWaterCache = new Map,
         classicWaterCacheAt = 0,
+        classicWaterFresh = (t0, k) => {
+            let h = Math.imul(k | 0, 2654435761) >>> 0;
+            return performance.now() - t0 < (classicIsEditor() ? 2e3 : 1e4) * (.75 + (h % 1e3) / 2e3)
+        },
         classicWaterColAt = (cx, cz) => {
             let n = T.chunkAmount || 100;
             if (cx < 0 || cz < 0 || cx >= n || cz >= n) return null;
-            let now = performance.now();
-            now - classicWaterCacheAt > (classicIsEditor() ? 2e3 : 1e4) && (classicWaterCache.clear(), classicWaterCacheAt = now);
-            let id = cx + cz * n;
-            if (classicWaterCache.has(id)) return classicWaterCache.get(id);
+            let id = cx + cz * n,
+                hit = classicWaterCache.get(id);
+            if (hit && classicWaterFresh(hit.t, id)) return hit.c;
+            classicWaterCache.size > 2e4 && classicWaterCache.clear();
             let x = cx * 64 + 32,
                 z = cz * 64 + 32,
                 c = classicWaterChunkCol(id) || classicWaterAreaCols.get(T.getAreaId(x, z)) || classicWaterRealmCols(x, z) || null;
-            return classicWaterCache.set(id, c), c;
+            return classicWaterCache.set(id, {
+                c: c,
+                t: performance.now()
+            }), c;
         },
         classicWaterCornerCache = new Map,
         classicWaterCorners = (cx, cz, own) => {
             let ck = cx + cz * 1e4,
                 hit = classicWaterCornerCache.get(ck);
-            if (hit && hit.at === classicWaterCacheAt) return hit.v;
+            if (hit && classicWaterFresh(hit.t, ck + 7)) return hit.v;
             classicWaterCornerCache.size > 4e3 && classicWaterCornerCache.clear();
             let out = new Array(36),
                 r = Math.ceil(classicWaterFade + 1),
@@ -31483,7 +31490,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 for (let i = 0; i < 9; ++i) out[k * 9 + i] = tw > 0 ? acc[i] / tw : own[i / 3 | 0][i % 3];
             }
             return classicWaterCornerCache.set(ck, {
-                at: classicWaterCacheAt,
+                t: performance.now(),
                 v: out
             }), out;
         },
@@ -31534,8 +31541,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
             if (!L.on) return;
             let ws = t.__wst;
-            (!ws || ws.at !== classicWaterCacheAt || ws.id !== t.id) && (ws = t.__wst = {
-                at: classicWaterCacheAt,
+            (!ws || ws.id !== t.id || !classicWaterFresh(ws.t, t.id + 13)) && (ws = t.__wst = {
+                t: performance.now(),
                 id: t.id,
                 c: classicWaterColAt(t.x, t.z)
             }, ws.v = ws.c && classicWaterCorners(t.x, t.z, ws.c));
@@ -33777,6 +33784,38 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         a1 = [],
         c1 = [],
         f1 = [],
+        classicFxWarmed = !1,
+        classicFxWarm = () => {
+            classicFxWarmed = !0;
+            let list = [...ju.values()],
+                k = 0,
+                idle = typeof requestIdleCallback == "function" ? cb => requestIdleCallback(cb, {
+                    timeout: 500
+                }) : cb => setTimeout(() => cb({
+                    timeRemaining: () => 8
+                }), 50),
+                step = d => {
+                    for (let n = 0; k < list.length && n < 6 && d.timeRemaining() > 3; ++n, ++k) {
+                        let fx = list[k];
+                        if (!fx || !fx.periods) continue;
+                        for (let p of fx.periods) {
+                            if (!p || !p.params) continue;
+                            if (p.id === 4) {
+                                let id = p.params[0],
+                                    key = ((id << 1 | 0) << 1 | 1) << 1 | 1;
+                                Ys.has(id) && !i1.has(key) && i1.set(key, _N(id, !1, !0, !0));
+                            } else if (p.id === 3 && An) {
+                                let snd = w0.get(p.params[0]);
+                                snd && snd.files && snd.files.forEach(file => s_[file] === void 0 && a5(file, An, o => {
+                                    s_[file] = o
+                                }))
+                            }
+                        }
+                    }
+                    k < list.length && idle(step)
+                };
+            idle(step)
+        },
         zi = (t, e, n, o) => {
             let s = t << 1 | e;
             if (s = s << 1 | n, s = s << 1 | o, i1.has(s)) return by(i1.get(s));
@@ -40520,7 +40559,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         r9 = t => {
             let e = ht[20],
                 wn = performance.now();
-            wn - classicWaterCacheAt > (classicIsEditor() ? 2e3 : 1e4) && (classicWaterCache.clear(), classicWaterCacheAt = wn);
             zc(e, lt.currentProgram === e.id);
             for (let n = 0, o = t.length; n < o; ++n) {
                 let s = t[n];
@@ -44637,6 +44675,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             this.handleNetTimeouts()
         }
         tick(e) {
+            classicFxWarmed || this.state > 2 && this.player && classicFxWarm();
             for (this.netData.length > 5 && (this.accum += (this.netData.length - 5) * this.timestep), e = Math.min(e, 1), this.accum += e; this.accum > this.timestep;) this.accum -= this.timestep, this.setTimeFromTickId(this.tickId + 1), this.tickFixed(this.timestep, this.tickId);
             this.setSmoothTime(e), this.state > 2 ? (this.tickDelta(e, this.accum), tx()) : this.player && ut(tn.position, this.player.pos), this.player && this.manageChunks(e)
         }
