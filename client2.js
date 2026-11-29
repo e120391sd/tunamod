@@ -1589,7 +1589,7 @@
             })
         },
         Yi = t => !t.matrixAutoUpdate && !t.matrixNeedsUpdate ? !1 : (t.matrixNeedsUpdate = !1, pd(t.quaternion, t.rotation), cd(t.matrix, t.quaternion, t.position, t.scale), !0),
-        yL = (t, e, n) => t.parent !== null ? e || n ? (ld(t.worldMatrix, t.parent.worldMatrix, t.matrix), !0) : !1 : n ? (U3(t.worldMatrix, t.matrix), !0) : !1,
+        yL = (t, e, n) => t.parent !== null ? e || n ? (ld(t.worldMatrix, t.parent.worldMatrix, t.matrix), t.__wmd = 1, !0) : !1 : n ? (U3(t.worldMatrix, t.matrix), t.__wmd = 1, !0) : !1,
         dd = (t, e, n, o) => {
             let s = rn([0, 0, 0], n.position, e.position);
             go(s, s), hn(t.position, e.position, s, o), t.rotation[0] = 0, t.rotation[1] = Math.atan2(s[0], s[2]) + 1.5, t.rotation[2] = Math.sin(-s[1]) + 1.5, Gt(t, !1)
@@ -13866,6 +13866,10 @@ precision highp float;precision highp int;uniform vec4 colStart;uniform vec4 col
 precision highp float;precision highp int;void main(){}`;
     var y6 = `#version 300 es
 precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};in mat4 worldMatrix;in vec3 position;in vec2 uv;out vec2 vUv;void main(){vUv=uv;gl_Position=projectionViewMatrix*worldMatrix*vec4(position,1.0);}`;
+    var ribbonBatchAttrs = ["position", "uv", "bOff", "bColS", "bColE"],
+        ribbonBatchVert = v6.replace("uniform vec2 offset;in vec3 position;in vec2 uv;out vec2 vUv;", "in vec3 position;in vec2 uv;in vec2 bOff;in vec4 bColS;in vec4 bColE;out vec2 vUv;out vec4 vColS;out vec4 vColE;").replace("vUv=vec2(uv.x-min(uv.x/offset.y,1.0)*offset.x,uv.y);", "vUv=vec2(uv.x-min(uv.x/bOff.y,1.0)*bOff.x,uv.y);vColS=bColS;vColE=bColE;"),
+        ribbonBatchFrag = g6.replace("uniform vec4 colStart;uniform vec4 colEnd;uniform vec2 offset;in vec2 vUv;", "in vec2 vUv;in vec4 vColS;in vec4 vColE;").replace("mix(colStart,colEnd,vUv.x)", "mix(vColS,vColE,vUv.x)"),
+        ribbonBatchTexFrag = _6.replace("uniform vec4 colStart;uniform vec4 colEnd;uniform vec2 offset;", "").replace("in vec2 vUv;", "in vec2 vUv;in vec4 vColS;in vec4 vColE;").replace("mix(colStart,colEnd,vUv.x)", "mix(vColS,vColE,vUv.x)");
     classicPlain || (y6 = y6.replace("gl_Position=projectionViewMatrix*worldMatrix*vec4(position,1.0);}", "gl_Position=projectionViewMatrix*worldMatrix*vec4(position,1.0);gl_Position.x=2.0/(1.0+exp(-10.0*gl_Position.x))-1.0;gl_Position.y=2.0/(1.0+exp(-10.0*gl_Position.y))-1.0;}"));
     var k6 = `#version 300 es
 precision highp float;precision highp int;in vec2 vUv;uniform sampler2D diffuse;void main(){if(texture(diffuse,vUv).a<0.7)discard;}`;
@@ -14459,6 +14463,22 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 depthWrite: !1,
                 globalUniforms: xn,
                 attributeLocations: t.ribbon
+            }), ht[64] = kn({
+                vertex: ribbonBatchVert,
+                fragment: ribbonBatchFrag,
+                transparent: !0,
+                cullFace: null,
+                depthWrite: !1,
+                globalUniforms: xn,
+                attributeLocations: ribbonBatchAttrs
+            }), ht[65] = kn({
+                vertex: ribbonBatchVert,
+                fragment: ribbonBatchTexFrag,
+                transparent: !0,
+                cullFace: null,
+                depthWrite: !1,
+                globalUniforms: xn,
+                attributeLocations: ribbonBatchAttrs
             }), ht[32] = kn({
                 vertex: hc,
                 fragment: classicPlain ? v2.frag : classicFxaaFrag,
@@ -14616,7 +14636,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     }
                 },
                 attributeLocations: ["position", "uv"]
-            }), classicPlain && (ht[46] = imGlowProg()), nz(ht, xn), Ju(ht[18], N.ONE, N.ONE_MINUS_SRC_ALPHA), Ju(ht[16], N.ONE, N.ONE_MINUS_SRC_ALPHA), Ju(ht[15], N.ONE, N.ONE_MINUS_SRC_ALPHA), M2.push(3, 4, 6, 7, 10, 15, 5)
+            }), classicPlain && (ht[46] = imGlowProg()), nz(ht, xn), Ju(ht[18], N.ONE, N.ONE_MINUS_SRC_ALPHA), Ju(ht[64], N.ONE, N.ONE_MINUS_SRC_ALPHA), Ju(ht[16], N.ONE, N.ONE_MINUS_SRC_ALPHA), Ju(ht[15], N.ONE, N.ONE_MINUS_SRC_ALPHA), M2.push(3, 4, 6, 7, 10, 15, 5)
         },
         nz = (t, e) => {
             let n = t[4].program,
@@ -33395,7 +33415,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 o = t.individualFrustums,
                 s = t.instancedData,
                 i = t.instances,
-                r = 0;
+                r = 0,
+                own = t.__own || (t.__own = []),
+                fresh = t.instancedAttributes.some(u => u.data !== u.__pd);
             for (let l = 0; l < i.length; ++l) {
                 let a = i[l];
                 if (a.visible && (!n || !o || J3(e, a.geometry, a))) {
@@ -33405,14 +33427,15 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                             g = s[f][l],
                             v = r * u.size,
                             _ = v + u.size;
-                        if (g.length === u.size && ArrayBuffer.isView(g)) p.set(g, v), u.__dirty = !0;
+                        if (g.length === u.size && ArrayBuffer.isView(g)) (fresh || a.__wmd !== 0 || own[r] !== a) && (p.set(g, v), u.__dirty = !0);
                         else
                             for (let b = v, y = 0; b < _; ++b, ++y) p[b] !== g[y] && (p[b] = g[y], u.__dirty = !0)
                     }
-                    r++
+                    a.__wmd = 0, own[r] = a, r++
                 }
             }
-            if (t.drawCount = r, T0(t.geometry, t.drawCount), t.drawCount !== 0)
+            for (let l = 0; l < t.instancedAttributes.length; ++l) t.instancedAttributes[l].__pd = t.instancedAttributes[l].data;
+            if (own.length = r, t.drawCount = r, T0(t.geometry, t.drawCount), t.drawCount !== 0)
                 for (let l = 0; l < t.instancedAttributes.length; ++l) {
                     let a = t.instancedAttributes[l];
                     (a.__dirty || a.__cnt !== r) && (a.__dirty = !1, a.__cnt = r, S0(t.geometry, a, r))
@@ -33463,14 +33486,70 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             kr.forEach(LE), kr.length = 0
         },
         ribbonInView = e => nv(_t, e.positions, 12),
+        ribbonBatch = null,
+        ribbonGroups = new Map,
+        ribbonBatchMake = nv0 => {
+            let ni = Math.ceil(nv0 / 2) * 6;
+            return {
+                cap: nv0,
+                geo: On({
+                    position: { size: 3, data: new Float32Array(nv0 * 3), bufferMode: 35048 },
+                    uv: { size: 2, data: new Float32Array(nv0 * 2), bufferMode: 35048 },
+                    bOff: { size: 2, data: new Float32Array(nv0 * 2), bufferMode: 35048 },
+                    bColS: { size: 4, data: new Float32Array(nv0 * 4), bufferMode: 35048 },
+                    bColE: { size: 4, data: new Float32Array(nv0 * 4), bufferMode: 35048 },
+                    index: { type: N.UNSIGNED_INT, data: new Uint32Array(ni), bufferMode: 35048 }
+                }),
+                mesh: null
+            }
+        },
+        ribbonDraw = (prog, tex, list) => {
+            let nvt = 0;
+            for (let e of list) nvt += (e.geometry.drawRangeCount / 6 + 1) * 2;
+            (!ribbonBatch || ribbonBatch.cap < nvt) && (ribbonBatch = ribbonBatchMake(Math.max(4096, 1 << Math.ceil(Math.log2(nvt)))));
+            let B = ribbonBatch, A = B.geo.attributes, P = A.position.data, U = A.uv.data, O = A.bOff.data, CS = A.bColS.data, CE = A.bColE.data, I = A.index.data, vb = 0, ib = 0;
+            for (let e of list) {
+                let sc = e.geometry.drawRangeCount / 6, nvx = (sc + 1) * 2, ud = e.mesh.uniformData, off = ud.offset, c0 = ud.colStart, c1 = ud.colEnd;
+                P.set(e.positions.subarray(0, nvx * 3), vb * 3), U.set(e.uv.subarray(0, nvx * 2), vb * 2);
+                for (let k = 0; k < nvx; ++k) {
+                    let q = vb + k;
+                    O[q * 2] = off[0], O[q * 2 + 1] = off[1], CS[q * 4] = c0[0], CS[q * 4 + 1] = c0[1], CS[q * 4 + 2] = c0[2], CS[q * 4 + 3] = c0[3], CE[q * 4] = c1[0], CE[q * 4 + 1] = c1[1], CE[q * 4 + 2] = c1[2], CE[q * 4 + 3] = c1[3]
+                }
+                for (let k = 0; k < sc; ++k) {
+                    let b = vb + k * 2;
+                    I[ib++] = b, I[ib++] = b + 1, I[ib++] = b + 3, I[ib++] = b, I[ib++] = b + 3, I[ib++] = b + 2
+                }
+                vb += nvx
+            }
+            if (!ib) return;
+            let pg = ht[prog], m = B.mesh || (B.mesh = { transform: gn(), uniformData: {}, geometry: B.geo, mode: N.TRIANGLES });
+            m.uniformData.diffuse = tex, zc(pg, lt.currentProgram === pg.id), qc(B.geo, pg);
+            for (let k of ["position", "uv", "bOff", "bColS", "bColE"]) S0(B.geo, A[k], vb);
+            S0(B.geo, A.index, ib), B.geo.drawRangeStart = 0, B.geo.drawRangeCount = ib, ks(m, pg)
+        },
         VE = () => {
+            if (classicPlain) {
+                for (let t = 0; t < kr.length; ++t) {
+                    let e = kr[t];
+                    if (!e.mesh.transform.visible || !e.geometry.drawRangeCount || !ribbonInView(e)) continue;
+                    e.posDirty && (e.posDirty = !1, Po(e.geometry, e.geometry.attributes.position));
+                    let alpha = oe.fxAlphaOverride ? fxAlphaFor(e.fx, oe.fxAlphaRibbon) : 1;
+                    e.colStartA != null && (e.mesh.uniformData.colStart[3] = e.colStartA * alpha, e.mesh.uniformData.colEnd[3] = e.colEndA * alpha), ks(e.mesh, ht[e.mesh.program])
+                }
+                return
+            }
+            ribbonGroups.forEach(g => g.length = 0);
             for (let t = 0; t < kr.length; ++t) {
                 let e = kr[t];
                 if (!e.mesh.transform.visible || !e.geometry.drawRangeCount || !ribbonInView(e)) continue;
-                e.posDirty && (e.posDirty = !1, Po(e.geometry, e.geometry.attributes.position));
+                e.posDirty = !1;
                 let alpha = oe.fxAlphaOverride ? fxAlphaFor(e.fx, oe.fxAlphaRibbon) : 1;
-                e.colStartA != null && (e.mesh.uniformData.colStart[3] = e.colStartA * alpha, e.mesh.uniformData.colEnd[3] = e.colEndA * alpha), ks(e.mesh, ht[e.mesh.program])
+                e.colStartA != null && (e.mesh.uniformData.colStart[3] = e.colStartA * alpha, e.mesh.uniformData.colEnd[3] = e.colEndA * alpha);
+                let tex = e.mesh.program === 19 ? e.mesh.uniformData.diffuse : null,
+                    g = ribbonGroups.get(tex);
+                g || ribbonGroups.set(tex, g = []), g.push(e)
             }
+            ribbonGroups.forEach((g, tex) => g.length && ribbonDraw(tex ? 65 : 64, tex, g))
         },
         yy = class {
             constructor(e) {
