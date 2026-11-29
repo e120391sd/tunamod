@@ -1737,7 +1737,7 @@
             currentProgram: -1
         },
         ik = (t, e) => {
-            lt.width = t, lt.height = e, an.width = t, an.height = e, Ln.width = t, Ln.height = e
+            lt.width = t, lt.height = e, an.width = t, an.height = e, Ln.width = Math.round(window.innerWidth * hudK()), Ln.height = Math.round(window.innerHeight * hudK())
         },
         ru = (t, e) => {
             lt.viewport.width === t && lt.viewport.height === e || (lt.viewport.width = t, lt.viewport.height = e, N.viewport(0, 0, t, e))
@@ -1857,6 +1857,30 @@ precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform 
         hideClassBuffs = ee(!1),
         stackSameBuffs = ee(!1),
         partyHeight = ee(0),
+        botNameFade = ee(!1),
+        mobNameFade = ee(!1),
+        npFade = !1,
+        botSyllables = new Set("acaru achi acti ael aelle aelo aer aeri aero aesh aez aias aid aien aile aist akda ale alle alpha ambi amlug amne amni amo amoe amu ana andro ani anke anse anti aol aqua arae arc argo aria ariel aries arius arje ark arrow arti arvel arye aryn ash astri athen aukh aura aveni axe axna az azci azo azri azu azure bag bain bais bando bane baph bard baro baron bat battle beef ber bhol bhul bik bird bith blade blaze bloch blok blood bloom bo boink bokh bomb bone bonk bore borne boro bound bow brain brass brie brir bris broke bry bryr bubble bugo caen calm canis cape capri carp cary cassi cat cavi celo cern charm chea chef cherry ciea cili cill ciri claw clear cone contra copi corba corn craft cri cris cry cryo crypt cua cya cye cygni cyra daar dae daemo dagg dakk dale dali dalia dall dane dania danus dao daru dawn daz dazar dead deaf deci deer dei delia delra delta dema demo deo dero deus deux dhai dhar dhrar dhug dhyl dia dieri dio doe dog dohr doom dorr down drae drakh drakk dran dre drea dread dream dris drop druk dry dryd dryn dryr dryto duin duirn duke duo dusk dy dya dyas dysra eago eal earl eas echo ecto edo eerie eevo egg ego eina eine eiri elia elle elma elo elyo elyor elys endo equi equu erdy eris erra erri erth ervi essa eua euda eudo eumo evack eve eye eyre fa fade fael fai fang far fare fauca feia filau fire fish fizz flame flero flesh flock foe fois forh fous fray fror frost fulvu fume fur fyn fyr fyre gabo gaia galaz gali galo gami gamma gax gaz gecko geo ghal ghaz ghi ghiri ghost ghyr gias giko gin gio giri git giu glass glee glerk gley glio gloo glow gnci gnorr godh gog gogu gold gonda goner gonzu gore grand grape gras grato grauf graz grel grex grim grin grind groku grow gru guac gui guiza guke gulum gun gurk guru gwen gyn gyrna hag haju hammer hari hatch hate heim heir heis hek hell helm hera hercu heria hex hexa hexi hexo hirt hole homa hong horn horo howl hydra hysta iar ice ida idra iele ievi ieze igni ikto ilae ili illae ilno ilye inde ink int inte intra intro iola iope ior iqra ira iraei irag irius iuna iyja iyra jaed jard jasia jassi jerky jiji jinx joy juan jui jurio kae kaga kai kar kash kaz kei kery key khad khon khuza khyr klee klip knight knod kom kotr krata kreo kriod kron krono kuhr kuvok kwyl kyri kyto la lach lae laea laer laeth lair lamb lanc lase laude laza lea lee lei leif lenai lenda lene leo lere lessa lethe lex lhor li lia libra liel lieu life light limbo limp lingo lio lirai liro lith llien lloe lo lock lofty loi lone lopo lore lort love low lozz lua luim lumo luna lush lust lya lymph lynx lyra lyre lys lyvi mae mage magi magno maie major mali malo manca mane mango manto marco marrow marsh max medi medu meen mel melia mell melng melon meph merc mese meso metal miki mince mini miri misia mistra mizu mmior mo mock moi moor morb more morgh morja morl moss moza mozo mroer mua muami mugg muku mulae muno muo mutt muzor mydra myr myri myth nae nai nail nando nari naul nava naz neazu ned neia neme nemo neo nep nera nero night nill niroi nise niye nobnar noi nose nox noxi nua nuanyi nuck nuk numzu nye nyel nymph nyri nyx oah oak ocea ocia octa octo odd odin odio odis odru oghm ogu oia oisse ola olg olle omega omni oni only onos onty oper ophe ophi opi orb orc ordi ore orio orlo ouch our outro over owl ozy pain pais pale paleo path paw paylo peak pear pearl pecto peia peli pemo pepe peri perlo perse pery peso phae phar phau pheh pheia pheus phi phiel phine phio phoi phono phy phyr phyre pika pilia pine piol piuc plor pluto poe pore pox prae pres prio pseu psy purla py pyro pytho pyxi qaas qae qama qas qash qasi qaso qasu qi qindi qis qish qisi qo qos qoui qry qu qua quas quasi quaso quila quo quoi quon qurza quti quul qwert qyph rael raer raes raesh raeth rage rai raor rash rath raven razz reap reav reens reme reo rethe reve rhor rhya riad riel rienn rift rind rine ring rio rismo rissa riznu roar rock roe rof rog rol roll rolu rone rori rose rosi roth rune runi ruth rya ryas rym rynn ryo sael saew sai sale salt salty sarya sau sauce sauth scaf scar sces schi scia scorp scum sea see seir sela semi seus shade shard shear shemu shie shine shon shrub shuk shur sia sie sigma sil silk sill sima sirie skin skull sky smith so soi solar soul spear speed splint spring stag star stone storm stout stra strau stris styx sub swift sword sya syl sys tae taer tala tale tali talle tan tango tarmi tarre tau taug tear teava teni terra teu teus thae than thano thau theia theo thera thin thorn thras thro thry thual thuen thye thyn tia tiara tiik tike tilre tima timni tiri to tona tone tor toxi tran tree tren tri trila trin tris triss trith trog troll trove true tryl tryn tusk tusso tuts tyr tyra tyrg ues ugly ui uie uipho ujuy uku ulvu under uni uozi up urlu uro us uth utha utta uugu uvy vaal vae vaen vaez vain vang varo varr vat vayne vazu veba veda veni vephie vesla veth vigo virgo vitro vizi vlor voda void vois volno volo volt vomi vonth vord vors vox vugz vulen vulpe waaz wake war wasu weap wei wenk willo wind wing wirya wise witch wix wolf world wrath xas xhan xhi xih xilo xio xiza xor xugu xuk xuxu xyli yae yare yari yeno yir yiryo ylla yo yoer yore yrgo yrie yrni ytia zak zal zaph zaro zedh zee zel zele zeli zelph zera zest zhem zia zog zoi zon zort zoti zug zul zur zutu zuvi zvon zzuk".split(" ")),
+        botNameCache = new Map,
+        botNameIs = name => {
+            let v = botNameCache.get(name);
+            if (v !== void 0) return v;
+            let str = String(name || "").toLowerCase(),
+                dp = new Array(str.length + 1).fill(!1);
+            dp[0] = !0;
+            for (let i = 1; i <= str.length; i++)
+                for (let j = 0; j < i; j++)
+                    if (dp[j] && botSyllables.has(str.slice(j, i))) {
+                        dp[i] = !0;
+                        break
+                    } return v = str.length > 0 && dp[str.length], botNameCache.size > 5e3 && botNameCache.clear(), botNameCache.set(name, v), v
+        },
+        npFadeFor = t => {
+            if (!T || !T.player || t.id === T.playerId) return !1;
+            if (t.type === 1) return !!oe.mobNameFade;
+            let party = t.party > 0 && t.party === T.player.party;
+            return !!oe.botNameFade && t.type === 0 && t.class < 5 && !t.clan && !party && (t.faction === 0 || t.faction === 1 || t.faction === 5) && botNameIs(t.name)
+        },
         sortParty = ee(!1),
         classColorParty = ee(!1),
         disablePartyNameplates = ee(!1),
@@ -8965,7 +8989,7 @@ void main() {
         classicShadowVertFrag = t => classicPlain || t.indexOf("vec3 b(vec3 c,vec3 d,vec3 e,vec3 f,float g,vec3 h,float i)") < 0 || t.indexOf("in vec3 vNormal;") < 0 || t.indexOf("uniform sampler2DShadow shadowMaps[2];") < 0 ? t : t.replace("uniform sampler2DShadow shadowMaps[2];", "uniform sampler2DShadow shadowMaps[2];in vec3 vShC0;").replace(/vec4 (\w+)=shw\(shadowPVMatrix\[0\]\*\(vWorldPos\+vec4\(normalize\(vNormal\)\*\([0-9.]+\),0\.0\)\)\);vec3 (\w+)=\(\1\.xyz\/\1\.w\)\*0\.5\+0\.5;/g, t.indexOf("if(o.a<0.7)discard;") >= 0 ? "vec3 $2=vShC0+vec3(0.0,0.0,-0.001);" : "vec3 $2=vShC0;"),
         classicShadowVert = t => classicPlain || t.indexOf("out vec3 vNormal;") < 0 || t.indexOf("vNormal=normalize(mat3(worldMatrix)*normal);") < 0 || t.indexOf("gl_Position=projectionViewMatrix*vWorldPos;}") < 0 || t.indexOf("uniform Shadows") >= 0 || t.indexOf("void main(){") < 0 ? t : t.replace("void main(){", "uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};out vec3 vShC0;vec4 shv(vec4 p){p.x=2.0/(1.0+exp(-10.0*p.x))-1.0;p.y=2.0/(1.0+exp(-10.0*p.y))-1.0;return p;}void main(){").replace("gl_Position=projectionViewMatrix*vWorldPos;}", "{vec4 shp=shv(shadowPVMatrix[0]*(vWorldPos+vec4(vNormal*" + ((t.indexOf("out vec4 vColor;") >= 0 ? .1 : .2) * classicShadowNormalScale).toFixed(4) + ",0.0)));vShC0=(shp.xyz/shp.w)*0.5+0.5;}gl_Position=projectionViewMatrix*vWorldPos;}"),
         Y4 = (t, e) => {
-            t = classicShadowVert(classicShadowNoFade(classicShadowVertFrag(classicShadowNormalOffset(classicShadowWarpSrc(t)))));
+            t = classicOceanShader(classicShadowVert(classicShadowNoFade(classicShadowVertFrag(classicShadowNormalOffset(classicShadowWarpSrc(t))))));
             if (Xv[t] !== void 0) return Xv[t];
             let n = Xv[t] = N.createShader(e);
             if (N.shaderSource(n, t), N.compileShader(n), !N.getShaderParameter(n, N.COMPILE_STATUS)) {
@@ -11137,7 +11161,7 @@ void main() {
         hudKv = typeof window != "undefined" && window.devicePixelRatio || 1,
         hudK = () => hudKv,
         Qr = (t, e, n = 1, o = 1, s = 1, i = 1, r = 0, l = 0, a = .5, c = .5) => {
-            Oo.globalAlpha = oe.nameplateShowTransparency ? n : 1;
+            Oo.globalAlpha = oe.nameplateShowTransparency || npFade ? n : 1;
             let h = t.__hs || 1,
                 f = t.width / h * o,
                 u = t.height / h * o,
@@ -13273,7 +13297,7 @@ void main() {
             let e = 0;
             for (let n = 0; n < t.layout.uniforms.length; ++n) {
                 let o = t.layout.uniforms[n],
-                    s = t.dataArray[n],
+                    s = (e = o.offset / 4, t.dataArray[n]),
                     i = o.isInt ? Kq : OM,
                     r = 0;
                 for (; r < s.length;)
@@ -20217,7 +20241,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 x(ne, e, Le), d(e, o), d(e, s), d(e, i), d(e, r), x(ne, l, Le);
                 for (let oo = 0; oo < Mo.length; oo += 1) Mo[oo] && Mo[oo].m(l, null);
                 Vn(l, t[18], !0), x(ne, a, Le), x(ne, c, Le), x(ne, f, Le), x(ne, u, Le), x(ne, p, Le), x(ne, g, Le), x(ne, v, Le), x(ne, _, Le), x(ne, b, Le), X(y, ne, Le), x(ne, k, Le), x(ne, C, Le), x(ne, E, Le), x(ne, F, Le), Ge(F, t[19]), x(ne, M, Le), X(L, ne, Le), x(ne, V, Le), X(D, ne, Le), x(ne, z, Le), X(q, ne, Le), x(ne, R, Le), X(O, ne, Le), x(ne, W, Le), X(U, ne, Le), x(ne, $, Le), X(G, ne, Le), x(ne, de, Le), X(be, ne, Le), x(ne, le, Le), X(se, ne, Le), x(ne, fe, Le), X(ke, ne, Le), x(ne, we, Le), x(ne, ce, Le), x(ne, xe, Le), d(xe, ye), d(xe, Oe), d(xe, ze), d(ze, Ne), x(ne, ue, Le), Ge(ue, t[20]), x(ne, _e, Le), X(pe, ne, Le), x(ne, he, Le), d(he, Ie), d(he, We), d(he, te), d(te, H), d(te, He), x(ne, Ve, Le), Ge(Ve, t[21]), x(ne, Be, Le), d(Be, je), d(Be, st), d(Be, at), d(at, ot), d(at, Wt), x(ne, Ee, Le), Ge(Ee, t[22]), x(ne, et, Le), d(et, gt), d(et, Ke), d(et, wt), x(ne, pt, Le), Ge(pt, t[23]), x(ne, qe, Le), x(ne, Tt, Le), x(ne, Ut, Le), X(Ze, ne, Le), x(ne, tt, Le), X(nt, ne, Le), x(ne, Lt, Le), X(Xe, ne, Le), x(ne, yt, Le), X(kt, ne, Le), x(ne, Pt, Le), x(ne, mo, Le), x(ne, Lo, Le), d(Lo, Ht), d(Lo, ri), d(Lo, li), X(xo, ne, Le), x(ne, Fr, Le), X(Es, ne, Le), x(ne, ai, Le), X(Is, ne, Le), x(ne, pn, Le), d(pn, un), d(pn, Ea), d(pn, Lf), d(Lf, Fg), d(Lf, s3), x(ne, Ls, Le), Ge(Ls, t[24]), x(ne, Ia, Le), d(Ia, i3), d(Ia, r3), d(Ia, Df), d(Df, Cg), d(Df, l3), x(ne, Ds, Le), Ge(Ds, t[25]), x(ne, km, Le), x(ne, ci, Le), Ge(ci, t[26]), x(ne, wm, Le), x(ne, fi, Le), Ge(fi, t[27]), x(ne, xm, Le), X(La, ne, Le), x(ne, Vf, Le), x(ne, Sg, Le), x(ne, Mm, Le), X(Da, ne, Le), x(ne, Fm, Le), X(Va, ne, Le), x(ne, Cm, Le), X(qa, ne, Le), x(ne, Sm, Le), x(ne, ui, Le), Ge(ui, t[28]), x(ne, qf, Le), x(ne, Tg, Le), x(ne, Tm, Le), X(Ra, ne, Le), x(ne, Pm, Le), X(za, ne, Le), x(ne, Rf, Le), x(ne, Pg, Le), x(ne, Ba, Le), d(Ba, a3), d(Ba, c3), d(Ba, zf), d(zf, Ag), d(zf, f3), x(ne, pi, Le), Ge(pi, t[29]), x(ne, Oa, Le), d(Oa, u3), d(Oa, p3), d(Oa, Am), d(Am, Eg), x(ne, mi, Le), Ge(mi, t[30]), x(ne, Bf, Le), x(ne, Ig, Le), x(ne, Ua, Le), d(Ua, m3), d(Ua, d3), d(Ua, Em), d(Em, Lg), x(ne, di, Le), Ge(di, t[31]), x(ne, $a, Le), d($a, h3), d($a, g3), d($a, Im), d(Im, Dg), x(ne, hi, Le), Ge(hi, t[32]), x(ne, Of, Le), x(ne, Vg, Le), x(ne, Lm, Le), X(Na, ne, Le), Qo = !0, qg || (v3 = [Y(l, "change", t[53]), Y(l, "change", t[35]), Y(u, "click", z_), Y(g, "click", B_), Y(F, "change", t[54]), Y(F, "input", t[54]), Y(ue, "change", t[55]), Y(ue, "input", t[55]), Y(Ve, "change", t[56]), Y(Ve, "input", t[56]), Y(Ve, "change", t[35]), Y(Ee, "change", t[57]), Y(Ee, "input", t[57]), Y(Ee, "change", t[35]), Y(pt, "input", t[58]), Y(pt, "change", t[35]), Y(Ls, "change", t[59]), Y(Ls, "input", t[59]), Y(Ds, "change", t[60]), Y(Ds, "input", t[60]), Y(ci, "input", t[61]), Y(fi, "input", t[62]), Y(ui, "change", t[63]), Y(ui, "input", t[63]), Y(pi, "change", t[64]), Y(pi, "input", t[64]), Y(mi, "change", t[65]), Y(mi, "input", t[65]), Y(di, "change", t[66]), Y(di, "input", t[66]), Y(hi, "change", t[67]), Y(hi, "input", t[67])], qg = !0)
-                storageMount(ne, Le), mapMount(ne, k), sellRow && sellRow(), sellRow = checkRow("Block selling charms & upgraded items", blockSpecialSelling, ne, null), overrideRow && overrideRow(), overrideRow = checkRow("Disable world override", disableWorldOverride, ne, null), modRowsUi && modRowsUi.forEach(f => f()), modRowsUi = [sliderRow("Party frame height", partyHeight, ne, qf, 0, 100), checkRow("Sort party by class", sortParty, ne, qf), checkRow("Class-color party HP bars", classColorParty, ne, qf), checkRow("Disable blue partied nameplates", disablePartyNameplates, ne, qf), checkRow("Uncap nameplate draw distance", uncapNameplates, ne, qf), checkRow("Mount reskins", mountReskins, ne, qf), headerRow("Buffs", ne, null), checkRow("Hide irrelevant buffs", hideBuffs, ne, null), checkRow("Hide class buffs", hideClassBuffs, ne, null), checkRow("Make all buffs stackable", stackSameBuffs, ne, null), headerRow("CC indicators", ne, null), checkRow("Enable CC indicators", CCIndicator, ne, null), checkRow("Flash CC indicator color", flashCCIndicator, ne, null), checkRow("Show on nameplates", CCIndicatorOnNameplates, ne, null)], skillbarRowsUi && skillbarRowsUi.forEach(f => f()), skillbarRowsUi = [headerRow("Skillbar", ne, null), sliderRow("Columns", skillbarCols, ne, null, 0, 24), sliderRow("Rows", skillbarRows, ne, null, 0, 6)];
+                storageMount(ne, Le), mapMount(ne, k), sellRow && sellRow(), sellRow = checkRow("Block selling charms & upgraded items", blockSpecialSelling, ne, null), overrideRow && overrideRow(), overrideRow = checkRow("Disable world override", disableWorldOverride, ne, null), modRowsUi && modRowsUi.forEach(f => f()), modRowsUi = [checkRow("Bot nameplate transparency", botNameFade, ne, we), checkRow("Mob nameplate transparency", mobNameFade, ne, we), sliderRow("Party frame height", partyHeight, ne, qf, 0, 100), checkRow("Sort party by class", sortParty, ne, qf), checkRow("Class-color party HP bars", classColorParty, ne, qf), checkRow("Disable blue partied nameplates", disablePartyNameplates, ne, qf), checkRow("Uncap nameplate draw distance", uncapNameplates, ne, qf), checkRow("Mount reskins", mountReskins, ne, qf), headerRow("Buffs", ne, null), checkRow("Hide irrelevant buffs", hideBuffs, ne, null), checkRow("Hide class buffs", hideClassBuffs, ne, null), checkRow("Make all buffs stackable", stackSameBuffs, ne, null), headerRow("CC indicators", ne, null), checkRow("Enable CC indicators", CCIndicator, ne, null), checkRow("Flash CC indicator color", flashCCIndicator, ne, null), checkRow("Show on nameplates", CCIndicatorOnNameplates, ne, null)], skillbarRowsUi && skillbarRowsUi.forEach(f => f()), skillbarRowsUi = [headerRow("Skillbar", ne, null), sliderRow("Columns", skillbarCols, ne, null, 0, 24), sliderRow("Rows", skillbarRows, ne, null, 0, 6)];
             },
             p(ne, Le) {
                 if (Le[1] & 8) {
@@ -31454,7 +31478,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             localStorage.getItem(from) !== null && localStorage.getItem(to) === null && localStorage.setItem(to, localStorage.getItem(from)), localStorage.removeItem(from);
         } catch (e) {}
     });
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("colors2021", colors2021), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("colors2021", colors2021), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -32232,7 +32256,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             for (let id in h.waterChunkColors || {}) ok(h.waterChunkColors[id]) && classicWaterChunkCols.set(+id, h.waterChunkColors[id]);
             for (let id in h.waterAreaColors || {}) ok(h.waterAreaColors[id]) && classicWaterAreaCols.set(+id, h.waterAreaColors[id]);
             for (let w in h.waterDefaults || {}) ok(h.waterDefaults[w]) && (classicWaterDefaults[w] = h.waterDefaults[w]);
-            h.creatures && h.creatures.rules && (ocData = h.creatures, ocBossData = null), classicWorldExtras(h), classicTreeSet(h.treeScales), classicRealmLightSet(h.realmLight);
+            h.creatures && h.creatures.rules && (ocData = h.creatures, ocBossData = null), classicWorldExtras(h), classicTreeSet(h.treeScales), classicRealmLightSet(h.realmLight), classicOceanBuild(classicWorld);
             classicEnvCache.clear();
             if (!T || T.file !== classicWorld.source) return;
             for (let id of classicWorld.chunks.keys()) {
@@ -33264,6 +33288,158 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         hy = 0,
         gy = 0,
         classicFogFar = 132.5,
+        classicOceanD = null,
+        classicOceanOpen = null,
+        classicOceanN = 0,
+        classicOceanSrc = null,
+        classicOceanReach = 220,
+        classicOceanMin = 160,
+        classicViewWant = 0,
+        classicViewCur = 0,
+        classicOceanBuild = w => {
+            classicOceanD = classicOceanOpen = null, classicOceanSrc = w && w.source;
+            let h = w && w.header,
+                N = h && h.chunkAmount;
+            if (!N) return;
+            let wet = new Uint8Array(N * N);
+            for (let id = 0; id < N * N; ++id) {
+                let c = w.chunks.get(id);
+                if (!c) {
+                    wet[id] = 1;
+                    continue
+                }
+                if (!c.water || !c.water.length || !c.terrain) continue;
+                let top = 0,
+                    lvl = 0;
+                for (let k = 0; k < c.terrain.length; ++k) c.terrain[k] > top && (top = c.terrain[k]);
+                for (let k = 0; k < c.water.length; ++k) c.water[k] > lvl && (lvl = c.water[k]);
+                top < lvl && (wet[id] = 1)
+            }
+            let open = new Uint8Array(N * N),
+                q = [];
+            for (let i = 0; i < N; ++i)
+                for (let id of [i, i + (N - 1) * N, i * N, i * N + N - 1]) wet[id] && !open[id] && (open[id] = 1, q.push(id));
+            for (let k = 0; k < q.length; ++k) {
+                let id = q[k],
+                    x = id % N,
+                    z = (id - x) / N;
+                for (let [dx, dz] of [
+                        [1, 0],
+                        [-1, 0],
+                        [0, 1],
+                        [0, -1]
+                    ]) {
+                    let X = x + dx,
+                        Z = z + dz,
+                        j = X + Z * N;
+                    X >= 0 && Z >= 0 && X < N && Z < N && wet[j] && !open[j] && (open[j] = 1, q.push(j))
+                }
+            }
+            let comp = new Int32Array(N * N).fill(-1),
+                sizes = [];
+            for (let id = 0; id < N * N; ++id) {
+                if (open[id] || comp[id] >= 0) continue;
+                let c = sizes.length,
+                    st = [id],
+                    n = 0;
+                comp[id] = c;
+                for (; st.length;) {
+                    let j = st.pop(),
+                        x = j % N,
+                        z = (j - x) / N;
+                    ++n;
+                    for (let k of [x > 0 ? j - 1 : -1, x < N - 1 ? j + 1 : -1, z > 0 ? j - N : -1, z < N - 1 ? j + N : -1]) k >= 0 && !open[k] && comp[k] < 0 && (comp[k] = c, st.push(k))
+                }
+                sizes.push(n)
+            }
+            let main = sizes.indexOf(Math.max(...sizes));
+            for (let id = 0; id < N * N; ++id) !open[id] && comp[id] !== main && (open[id] = 1);
+            let edge = [];
+            for (let id = 0; id < N * N; ++id) {
+                if (!open[id]) continue;
+                let x = id % N,
+                    z = (id - x) / N;
+                (x > 0 && !open[id - 1] || x < N - 1 && !open[id + 1] || z > 0 && !open[id - N] || z < N - 1 && !open[id + N]) && edge.push(x, z)
+            }
+            if (!edge.length) return;
+            let D = new Float32Array(N * N);
+            for (let id = 0; id < N * N; ++id) {
+                if (open[id]) continue;
+                let x = id % N,
+                    z = (id - x) / N,
+                    m = 1e9;
+                for (let k = 0; k < edge.length; k += 2) {
+                    let dx = Math.max(0, Math.abs(edge[k] - x) - .5),
+                        dz = Math.max(0, Math.abs(edge[k + 1] - z) - .5),
+                        d = dx * dx + dz * dz;
+                    d < m && (m = d)
+                }
+                D[id] = Math.sqrt(m) * 64
+            }
+            classicOceanD = D, classicOceanOpen = open, classicOceanN = N
+        },
+        classicOceanAt = (x, z) => {
+            let D = classicOceanD,
+                N = classicOceanN;
+            if (!D) return 1e9;
+            let fx = Math.max(0, Math.min(N - 1.001, x / 64 - .5)),
+                fz = Math.max(0, Math.min(N - 1.001, z / 64 - .5)),
+                ix = Math.floor(fx),
+                iz = Math.floor(fz),
+                ax = fx - ix,
+                az = fz - iz,
+                g = (a, b) => D[a + b * N];
+            return (g(ix, iz) * (1 - ax) + g(ix + 1, iz) * ax) * (1 - az) + (g(ix, iz + 1) * (1 - ax) + g(ix + 1, iz + 1) * ax) * az
+        },
+        classicOceanK = new Float32Array(16).fill(1),
+        classicOceanFogSet = (l, n) => {
+            let o = l.oceanFog;
+            if (!o) return;
+            let p = on.camera && on.camera.data.cameraPosition;
+            if (!fogOn || n > 0 || !classicOceanOpen || !T || T.file !== classicOceanSrc || !p) return o[18] = 0, classicOceanK.fill(1), void classicViewTick(1e9);
+            let N = classicOceanN,
+                wet = classicOceanOpen,
+                base = l.fog[4],
+                reach = classicOceanReach * fogDistMul,
+                lo = classicOceanMin * fogDistMul,
+                most = 0,
+                isWet = (x, z) => {
+                    let cx = Math.floor(x / 64),
+                        cz = Math.floor(z / 64);
+                    return cx < 0 || cz < 0 || cx >= N || cz >= N || wet[cx + cz * N] === 1
+                };
+            for (let i = 0; i < 16; ++i) {
+                let a = ((i + .5) / 16 - .5) * Math.PI * 2,
+                    dx = Math.cos(a),
+                    dz = Math.sin(a),
+                    land = -1;
+                for (let d = 0; d <= base; d += 16) isWet(p[0] + dx * d, p[2] + dz * d) || (land = d);
+                let far = land < 0 ? lo : Math.max(lo, land + reach);
+                far = Math.min(base, far), most = Math.max(most, far);
+                let k = Math.max(1, base / far);
+                classicOceanK[i] += (k - classicOceanK[i]) * .15, o[i] = classicOceanK[i]
+            }
+            o[16] = p[0], o[17] = p[2], o[18] = 1, classicViewTick(most < base - 1 ? most / fogDistMul : 1e9)
+        },
+        classicOceanGlsl = "vec4 oceanFog[5];};float oceanK(vec3 p){if(oceanFog[4].z<0.5)return 1.0;vec2 d=p.xz-oceanFog[4].xy;if(dot(d,d)<1.0)return 1.0;float f=(atan(d.y,d.x)*0.15915494+0.5)*16.0-0.5;float fl=floor(f);float t=f-fl;int a=(int(fl)+16)%16;int b=(a+1)%16;return mix(oceanFog[a/4][a%4],oceanFog[b/4][b%4],t);}",
+        classicOceanShader = t => {
+            let e = "uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};";
+            if (t.indexOf(e) < 0) return t;
+            t = t.replace(e, "layout(std140) " + e.slice(0, -2) + classicOceanGlsl);
+            for (let [a, b] of [
+                    ["vCameraDistance=length(cameraPosition-vWorldPos.xyz);", "vCameraDistance=length(cameraPosition-vWorldPos.xyz)*oceanK(vWorldPos.xyz);"],
+                    ["vCameraDistance=length(cameraPosition-instPos.xyz);", "vCameraDistance=length(cameraPosition-instPos.xyz)*oceanK(instPos.xyz);"],
+                    ["float a=length(cameraPosition-vWorldPos.xyz);", "float a=length(cameraPosition-vWorldPos.xyz)*oceanK(vWorldPos.xyz);"],
+                    ["float dist=length(cameraPosition-vWorldPos.xyz);", "float dist=length(cameraPosition-vWorldPos.xyz)*oceanK(vWorldPos.xyz);"]
+                ]) t = t.split(a).join(b);
+            return t
+        },
+        classicViewTick = f => {
+            if (!classicViewWant) return;
+            let cap = f < 1e8 ? Math.ceil((f + 10) / 64) * 64 + 64 : 1e9,
+                want = Math.min(classicViewWant, cap);
+            (want > classicViewCur || want < classicViewCur - 64) && (classicViewCur = want, kE(want, oe.shadowmapResolution))
+        },
         kE = (t, e) => {
             classicFogFar = t + 10, t = Math.max(150, Math.min(1500, t)), Ts = t * .8, uy = Math.min(Ts, 150), fy = 5, my = Ts, gy = Ts ** 2, dy = Math.min(Ts, 50), hy = Math.min(Ts / 32, 150 / 32) ** 2, _t.far = yE = t, oN = t ** 2, iu(_t), Zp = Math.min(Ts, 100 + e * 50), Kp = Math.min(Ts, 40 + e * 10), py = (Zp + Kp) / 2, to = Math.ceil(t * 2 / 32), to += to % 2, yr = to / 2, yr += yr % 2, sN()
         },
@@ -34731,7 +34907,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         let r = on.sky.data;
         Bi(r.skycolors, 0, bn.skytop[s], bn.skytop[i], o), Bi(r.skycolors, 3, bn.skymid[s], bn.skymid[i], o), Bi(r.skycolors, 6, bn.skybot[s], bn.skybot[i], o), Bi(r.skycolors, 9, bn.horizon[s], bn.horizon[i], o), Bi(r.skycolors, 12, bn.clouds[s], bn.clouds[i], o), Bi(r.suncolor, 0, bn.sun[s], bn.sun[i], o), ut(vf, gf), vf[1] = Math.abs(Math.sin(t * 6.282)), go(vf, vf);
         let l = on.environment.data;
-        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
+        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), classicOceanFogSet(l, n), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
     };
     var RN = [],
         zN = [],
@@ -41303,7 +41479,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             window.reportClientError("webgl", "WebGL context lost", "", t.statusMessage || "")
         };
     Al.subscribe(t => {
-        kE(t ** 2 / 10, oe.shadowmapResolution)
+        classicViewWant = classicViewCur = t ** 2 / 10, kE(classicViewWant, oe.shadowmapResolution)
     });
     El.subscribe(t => {
         _t.fov = t, iu(_t)
@@ -41598,7 +41774,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     _ = t.skills.timedSkill !== void 0;
                 !l && r && Qr(_ ? U9 : O9, t.hudPos, 1, t.namePlateScale, 1, _ ? 2 : 1, 0, _ ? 4 : 0);
                 let b = r || o === 0 && oe.nameplateShowFriendlyPlayers || o === 1 && oe.nameplateShowMonsters || o === 2 && oe.nameplateShowEnemyPlayers || c,
-                    cc = b && !l && oe.CCIndicatorOnNameplates ? ccColorOf(t.id) : null;
+                    cc = b && !l && t.type !== 1 && oe.CCIndicatorOnNameplates ? ccColorOf(t.id) : null;
                 cc && Qr(ccPlate(ccDraw(cc, 6, .3), po[0].width + us * 2, (_ ? U9 : O9).height), t.hudPos, v, t.namePlateScale, 1, _ ? 2 : 1, 0, _ ? 4 : 0);
                 if (_ && b) {
                     let y = po[0].height - us,
@@ -41624,7 +41800,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         },
         W9 = (t, e) => {
             let n = wW(e);
-            P2(n), n = n.sort((o, s) => o.id === fo || o.id === Sn ? 1 : s.id === fo || s.id === Sn ? -1 : s.hudPos[2] - o.hudPos[2]), bo(ir, 0, 0, 0, 0), n.forEach(MW)
+            P2(n), n = n.sort((o, s) => o.id === fo || o.id === Sn ? 1 : s.id === fo || s.id === Sn ? -1 : s.hudPos[2] - o.hudPos[2]), bo(ir, 0, 0, 0, 0), n.forEach(o => (npFade = npFadeFor(o), MW(o))), npFade = !1
         };
     var FW = () => {
             tM(), N9()
