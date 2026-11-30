@@ -7805,7 +7805,7 @@ void main() {
         classicNewGame || oldSkinImports.forEach(skin => Nv.has(skin.skeleton) && $v.set(skin.id, skin));
         if (oe.faivelRetexture)
             for (let skin of $v.values())
-                for (let part of skin.body || [])(part.mid === spiderLegMesh || part.mid === spiderLegMeshNew) && (part.mid = customLegMesh, part.scl = (part.scl || [1, 1, 1]).map(v => v * customLegScale));
+                for (let part of skin.body || [])(part.mid === spiderLegMesh || part.mid === spiderLegMeshNew) && (part.mid = customLegMesh, part.scl = (part.scl || [1, 1, 1]).map((v, i, l) => v * (l[0] < .9 ? customLegFit : customLegScale)));
 
         if (oe.guardstoneTextureFix && !oe.faivelRetexture) {
             for (let terr of guardstoneFixTerrains) Ac.set(terr.id, Object.assign({}, terr, {
@@ -8218,6 +8218,11 @@ void main() {
             for (let id in classicOldEffects) ju.has(+id) && ju.set(+id, Object.assign({}, ju.get(+id), JSON.parse(JSON.stringify(classicOldEffects[id]))));
             for (let id in classicOldRibbons) Uv.has(+id) && Object.assign(Uv.get(+id), classicOldRibbons[id]);
         }
+        ju.has(170) && ju.set(172, Object.assign(JSON.parse(JSON.stringify(ju.get(170))), {
+            id: 172,
+            events: [],
+            periods: JSON.parse(JSON.stringify(ju.get(170).periods.filter(p => p.id === 1)))
+        }));
         [
             [1, 1559, 100],
             [117, 1557, 4],
@@ -8606,7 +8611,9 @@ void main() {
             "sound of silence": 1.1,
             "violet death": 1.5,
             1349: 2,
-            felicia: 1
+            felicia: 1,
+            infestation: 1,
+            "delta shark": 1
         },
         customMountCreature = buff => {
             let item = buff && buff.data && $r[buff.data[0]],
@@ -8665,6 +8672,7 @@ void main() {
         spiderLegMeshNew = 1627,
         customLegMesh = 7878,
         customLegScale = 1.6 / 1.4,
+        customLegFit = 2.43 / 2.65,
         oldMountLooks = [
             [0, 6],
             [1, 21],
