@@ -7779,10 +7779,10 @@ void main() {
             $v.set(23, shadowstrider);
             $v.set(31, scarab);
             let hexCol = (h, a) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255, a];
-            for (let [tier, sid, eyes, ea, prim, pa, sec, sa] of oldMountLooks) {
+            for (let [tier, sid, eyes, ea, prim, pa, sec, sa, curShape] of oldMountLooks) {
                 let item = Xt["mount" + tier],
                     live = item && $v.get(item.skin),
-                    old = sid === 23 ? shadowstrider : sid === 31 ? scarab : old2023MountSkins[sid];
+                    old = curShape ? Object.assign({}, old2023MountSkins[sid], { body: JSON.parse(JSON.stringify(tickCurBody)) }) : sid === 23 ? shadowstrider : sid === 31 ? scarab : old2023MountSkins[sid];
                 if (!live || !old || !Nv.has(old.skeleton) || old.body.some(p => p.mid > 0 && !Ys.has(p.mid))) continue;
                 let id = 7100 + tier;
                 $v.set(id, {
@@ -7805,7 +7805,7 @@ void main() {
         classicNewGame || oldSkinImports.forEach(skin => Nv.has(skin.skeleton) && $v.set(skin.id, skin));
         if (oe.faivelRetexture)
             for (let skin of $v.values())
-                for (let part of skin.body || [])(part.mid === spiderLegMesh || part.mid === spiderLegMeshNew) && (part.mid = customLegMesh, part.scl = (part.scl || [1, 1, 1]).map((v, i, l) => v * (l[0] < .9 ? customLegFit : customLegScale)));
+                for (let part of skin.body || [])(part.mid === spiderLegMesh || part.mid === spiderLegMeshNew) && (part.mid = customLegMesh, part.scl = (part.scl || [1, 1, 1]).map(v => v * customLegScale));
 
         if (oe.guardstoneTextureFix && !oe.faivelRetexture) {
             for (let terr of guardstoneFixTerrains) Ac.set(terr.id, Object.assign({}, terr, {
@@ -8668,17 +8668,17 @@ void main() {
             if (!pick) return;
             e.__ocSrc = (e.originalName || e.name).toLowerCase(), e.__oc = pick, e.name = pick.name, e.setSize((e.stats && e.stats.getStat(27) || 100) / 100), e.visual && e.remakeTransform();
         };
+    var tickCurBody = [{"bid":0,"mid":1,"pid":-1,"col":[1,0,0,1],"pos":[0,-0.0588,0],"rot":[0,0,0],"scl":[0.6466,0.5819,0.7493],"dynamic":1,"lod":1,"colMode":1,"ts":0},{"bid":16,"mid":1,"pid":0,"col":[1,0,0,1],"pos":[0,0.1,-1],"rot":[0,0,0],"scl":[1.2,1.2,1.4],"dynamic":1,"lod":1,"colMode":2,"ts":1},{"bid":1,"mid":1559,"pid":0,"col":[0.7921568751335144,0.0117647061124444,0.0117647061124444,0],"pos":[0,-0.05,0.52],"rot":[0,0,0],"scl":[0.6,0.6,0.6],"dynamic":1,"lod":1,"colMode":0,"ts":0},{"bid":4,"mid":1560,"pid":-1,"col":[1,0,0,1],"pos":[0,0,0],"rot":[0,0,0],"scl":[0.6,0.5,0.5],"dynamic":1,"lod":1,"colMode":2,"ts":1},{"bid":5,"mid":1560,"pid":-1,"col":[1,0,0,1],"pos":[0,0,0],"rot":[0,3.1416,0],"scl":[0.6,0.5,0.5],"dynamic":1,"lod":1,"colMode":2,"ts":1}];
     var spiderLegMesh = 1560,
         spiderLegMeshNew = 1627,
         customLegMesh = 7878,
         customLegScale = 1.6 / 1.4,
-        customLegFit = 2.43 / 2.65,
         oldMountLooks = [
             [0, 6],
             [1, 21],
             [2, 21, 11332842, 0, 4772165, -.2, 1351204, -.2],
             [3, 21, 16751284, 0, 15737892, .5, 15737892, .5],
-            [4, 22, 14292553, 0, 4075311, .1, 1970198, .1],
+            [4, 22, 14292553, 0, 4075311, .1, 1970198, .1, !0],
             [5, 23, 2029122, 0, 2565674, .3, 2236197, .3],
             [6, 24, 12825266, 0, 11313312, .1, 8221555, .1],
             [8, 27, 12451327, 0, 3950066, -.4, 3511541, -.4],
