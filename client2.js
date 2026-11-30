@@ -11356,12 +11356,14 @@ void main() {
             }
         },
         j_ = {},
+        j_n = 0,
+        j_gen = 0,
         xp = (t, st) => {
             let e = st.fill,
                 n = st.size,
                 o = st.wrap || 0,
                 k = o > 0 ? 1 : hudK(),
-                cm = st.__xpk === k ? st.__xp : (st.__xpk = k, st.__xp = new Map),
+                cm = st.__xpk === k && st.__xpg === j_gen ? st.__xp : (st.__xpk = k, st.__xpg = j_gen, st.__xp = new Map),
                 hit = cm.get(t);
             if (hit) return hit;
             let s = t + e + n + "@" + k;
@@ -11374,7 +11376,7 @@ void main() {
                     h = Math.ceil(n * 1.2 + 5);
                 i.width = Math.ceil(w * k), i.height = Math.ceil(h * k), r.scale(k, k), H_(r, n, e), r.shadowOffsetX = r.shadowOffsetY = k, r.fillText(t, 0, h - 6), i.__hs = k;
             }
-            return cm.set(t, i), j_[s] = i, i
+            return ++j_n > 4e3 && (j_ = {}, j_n = 0, ++j_gen), cm.set(t, i), j_[s] = i, i
         },
         G_ = {},
         sh = (t, {
@@ -14123,7 +14125,23 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return c;
         };
 
-    typeof window != "undefined" && (window.classicNetStats = () => {
+    typeof window != "undefined" && (window.classicPerfDump = () => {
+        let types = {}, vis = 0, g = f => { try { return f() } catch (e) { return null } };
+        T && T.entities && T.entities.array.forEach(e => (types[e.type] = (types[e.type] || 0) + 1, e.visual && ++vis));
+        return {
+            minutes: +(performance.now() / 6e4).toFixed(1),
+            entities: T && T.entities ? T.entities.array.length : 0,
+            byType: types,
+            withVisual: vis,
+            chunks: T && T.chunksMap ? T.chunksMap.size : 0,
+            combatText: g(() => gm.length),
+            textCache: g(() => j_n),
+            shaders: g(() => Object.keys(Xv).length),
+            particles: g(() => ul.length),
+            drawLists: g(() => [r1.length, l1.length, a1.length, c1.length, f1.length]),
+            heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null
+        }
+    }), typeof window != "undefined" && (window.classicNetStats = () => {
         let r = classicNetSummary();
         return console.log("[net] last 60s", r.last60s), console.table(r.byType.slice(0, 20)), r
     }, window.classicNetSave = (name = "hordes-net-log") => {
@@ -42646,6 +42664,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             vo(t.body[0].rotation, (Math.sin(n * 1.8) * Math.cos(n * 2) * .3 + Math.sin(n * 1.4) * .3) * .1 + .2, (Math.sin(n * 1.3) + Math.sin(n * 2.4) * .6) * .1, (Math.sin(n * .4) + Math.sin(n * 1.9) * .5) * .1)
         };
+    var classicMountLegSlow = .5,
+        classicMountSlowSet = null,
+        classicMountSlowSets = () => classicMountSlowSet && classicMountSlowSet.size ? classicMountSlowSet : classicMountSlowSet = new Set([1021, 1006].map(id => $v.get(id)).filter(Boolean).map(k => k.animset));
     var VI = [
             [ms, e3],
             [ms, aI],
@@ -42737,7 +42758,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return this.lodDt = (this.lodDt0 || 0) + e, this.lodDt < iv ? (this.lodDt0 = this.lodDt, !1) : (this.lodDt0 = 0, !0)
         }
         tick(e, n, o) {
-            this.updateVisibility() ? (this.needsColorUpdate && this.colorUpdate(), this.alphaUpdate(e), this.entity.stats === void 0 || this.entity.stats.alive ? this.entity.buffs.visualFreeze === 0 && this.lodStep(e) && (e = this.lodDt, this.cycleOne = (this.cycleOne + this.speed * e) % 1, this.cycleRad = this.cycleOne * Math.PI * 2, this.cycleSin = Math.sin(this.cycleRad), this.tickAnimations(e), this.falling = this.entity.inWater < this.entity.radius && (this.falling && !this.entity.onGround || !this.falling && Math.abs(this.entity.vel[1]) > 6), this.walking = this.entity.steer[0] != 0 || this.entity.steer[1] != 0, this.tickVisuals(e, n, o)) : this.tickDeath(e, n, o), Gt(this.transform, !1)) : this.alphaUpdate(100)
+            this.updateVisibility() ? (this.needsColorUpdate && this.colorUpdate(), this.alphaUpdate(e), this.entity.stats === void 0 || this.entity.stats.alive ? this.entity.buffs.visualFreeze === 0 && this.lodStep(e) && (e = this.lodDt, this.cycleOne = (this.cycleOne + this.speed * e * (this.entity.mount === this && classicMountSlowSets().has(this.animsetId) ? classicMountLegSlow : 1)) % 1, this.cycleRad = this.cycleOne * Math.PI * 2, this.cycleSin = Math.sin(this.cycleRad), this.tickAnimations(e), this.falling = this.entity.inWater < this.entity.radius && (this.falling && !this.entity.onGround || !this.falling && Math.abs(this.entity.vel[1]) > 6), this.walking = this.entity.steer[0] != 0 || this.entity.steer[1] != 0, this.tickVisuals(e, n, o)) : this.tickDeath(e, n, o), Gt(this.transform, !1)) : this.alphaUpdate(100)
         }
         tickVisuals(e, n, o) {
             this.checkCycleReset(), this.calculateCycleSpeed(), this.body[1] !== void 0 && this.tickEyes(e, this.body[1]), this.body[10] !== void 0 && this.tickCape(e, this.body[10]), this.tickWalking(e), this.tickLanding();
