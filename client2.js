@@ -11376,7 +11376,7 @@ void main() {
                     h = Math.ceil(n * 1.2 + 5);
                 i.width = Math.ceil(w * k), i.height = Math.ceil(h * k), r.scale(k, k), H_(r, n, e), r.shadowOffsetX = r.shadowOffsetY = k, r.fillText(t, 0, h - 6), i.__hs = k;
             }
-            return ++j_n > 4e3 && (j_ = {}, j_n = 0, ++j_gen), cm.set(t, i), j_[s] = i, i
+            return ++j_n > 400 && (j_ = {}, j_n = 0, ++j_gen), cm.set(t, i), j_[s] = i, i
         },
         G_ = {},
         sh = (t, {
@@ -14134,6 +14134,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             byType: types,
             withVisual: vis,
             chunks: T && T.chunksMap ? T.chunksMap.size : 0,
+            chunkPool: g(() => T.chunkCache.length),
             combatText: g(() => gm.length),
             textCache: g(() => j_n),
             shaders: g(() => Object.keys(Xv).length),
