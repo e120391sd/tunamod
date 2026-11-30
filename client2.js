@@ -8218,6 +8218,11 @@ void main() {
             for (let id in classicOldEffects) ju.has(+id) && ju.set(+id, Object.assign({}, ju.get(+id), JSON.parse(JSON.stringify(classicOldEffects[id]))));
             for (let id in classicOldRibbons) Uv.has(+id) && Object.assign(Uv.get(+id), classicOldRibbons[id]);
         }
+        ju.has(49) && ju.set(173, Object.assign(JSON.parse(JSON.stringify(ju.get(49))), {
+            id: 173,
+            events: [],
+            periods: JSON.parse(JSON.stringify(ju.get(49).periods.filter(p => p.id === 1)))
+        }));
         ju.has(170) && ju.set(172, Object.assign(JSON.parse(JSON.stringify(ju.get(170))), {
             id: 172,
             events: [],
