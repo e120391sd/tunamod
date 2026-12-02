@@ -1786,9 +1786,11 @@
         ssao = ee(!1),
         fixSkybox = ee(!1),
         colors2021 = ee(!1),
+        oldColors = ee(!1),
+        oldColorsRow = null,
         fixShadowAcne = ee(!1),
         acneRow = null,
-        classicReloadNeeded = () => !!oe.fixShadowAcne !== classicAcneFix,
+        classicReloadNeeded = () => !worldOverrideOff && !!oe.fixShadowAcne !== classicAcneFix,
         classicShadowStats = {
             recenter: 0,
             redraw: 0,
@@ -1814,7 +1816,7 @@
         })(),
         classicAcneFix = (() => {
             try {
-                return localStorage.getItem("fixShadowAcne") === "true"
+                return localStorage.getItem("disableWorldOverride") === "true" || localStorage.getItem("fixShadowAcne") === "true"
             } catch (e) {
                 return !1
             }
@@ -8399,6 +8401,12 @@ void main() {
             }
             return e.id = nid, ju.set(nid, e), classicFxTint.set(key, nid), nid;
         };
+    var customBright = {
+            nightmare: {
+                sec: 1
+            }
+        },
+        customBrightCol = (col, v) => col && v > 0 ? [col[0], col[1], col[2], -v] : col;
     var classicCustomSkin = id => id + 1e5,
         classicSkinEyes = skin => {
             let s = $v.get(skin),
@@ -8424,6 +8432,7 @@ void main() {
                     skinId = own ? d.skin : b && b.skin;
                 if (!skinId || !d.name || !(d.id > 0)) continue;
                 let sk = $v.get(skinId),
+                    br = d.bright || customBright[String(d.name).toLowerCase()] || {},
                     c = {
                         ...(b || {
                             type: 1,
@@ -8434,8 +8443,8 @@ void main() {
                         oldId: b ? b.oldId : 0,
                         name: String(d.name),
                         level: d.level > 0 ? d.level : b ? b.level : 1,
-                        colPrim: Array.isArray(d.colPrim) ? d.colPrim : !own && b ? b.colPrim : sk && sk.colPrim || null,
-                        colSec: Array.isArray(d.colSec) ? d.colSec : !own && b ? b.colSec : sk && sk.colSec || null,
+                        colPrim: customBrightCol(Array.isArray(d.colPrim) ? d.colPrim : !own && b ? b.colPrim : sk && sk.colPrim || null, br.prim),
+                        colSec: customBrightCol(Array.isArray(d.colSec) ? d.colSec : !own && b ? b.colSec : sk && sk.colSec || null, br.sec),
                         size: d.size > 0 ? d.size : !own && b ? b.size : sk && sk.size || 1,
                         skin: skinId,
                         custom: !0,
@@ -8607,7 +8616,7 @@ void main() {
             25: "shimmerbranch"
         },
         rareMountRideSize = {
-            nightmare: 1.3,
+            nightmare: 1,
             curseweaver: 1.25,
             "lunar spirit": 1,
             "crypt scarab": 1,
@@ -14330,7 +14339,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     value: [Zc.depthTexture, Kc[1].depthTexture]
                 }
             };
-            Object.assign(xn, imU);
             for (let e in kh) {
                 let n = kh[e];
                 n.vert && (n.vert = n.vert.replace("#SHADOWS", oe.shadows ? 1 : 0)), n.frag && (n.frag = n.frag.replace("#SHADOWS", oe.shadows ? 1 : 0)), imPatch(e, n)
@@ -20426,7 +20434,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 e = h("div"), e.textContent = `${P.ui.settings.resolution}`, n = h("input"), o = h("div"), o.textContent = `${P.ui.settings.viewrange}`, s = h("input"), i = h("div"), l = A(r), a = Qe(), c = h("span"), f = A(t[7]), u = h("input"), p = h("div"), v = A(g), _ = h("br"), b = h("small"), b.textContent = `${P.ui.settings.reload}`, y = h("input"), k = h("div"), E = A(C), F = h("br"), M = h("small"), M.textContent = `${P.ui.settings.reload}`, L = h("input"), V = h("div"), V.textContent = `${P.ui.settings.fxaa}`, Z(D.$$.fragment), z = h("div"), z.textContent = `${P.ui.settings.bloom}`, Z(q.$$.fragment), R = h("div"), W = A(O), U = h("br"), $ = h("small"), $.textContent = `${P.ui.settings.offscreendesc}`, Z(G.$$.fragment), de = h("div"), de.textContent = `${P.ui.settings.particles}`, Z(be.$$.fragment), le = h("div"), le.textContent = `${P.ui.settings.fogpattern}`, Z(se.$$.fragment), fe = h("div"), fe.textContent = `${P.ui.settings.shadows}`, ke = h("div"), we = h("div"), xe = A(ce), $e = h("br"), ye = h("small"), ye.textContent = `${P.ui.settings.reload}`, Z(Oe.$$.fragment), ze = h("div"), ue = A(Ne), _e = h("br"), pe = h("small"), pe.textContent = `${P.ui.settings.reload}`, he = h("input"), m(n, "type", "range"), m(n, "min", "30"), m(n, "step", "10"), m(s, "type", "range"), m(s, "min", "30"), m(c, "class", "textgrey"), m(u, "type", "range"), m(u, "min", "50"), m(u, "max", "100"), m(b, "class", "textgrey"), m(y, "type", "range"), m(y, "min", "0"), m(y, "max", "4"), m(M, "class", "textgrey"), m(L, "type", "range"), m(L, "min", "0"), m(L, "max", worldOverrideOff ? "300" : "100"), m($, "class", "textgrey"), m(fe, "class", "textprimary"), m(ye, "class", "textgrey"), m(pe, "class", "textgrey"), m(he, "type", "range"), m(he, "min", "0"), m(he, "max", "3")
             },
             m(te, H) {
-                x(te, e, H), x(te, n, H), Ge(n, t[5]), x(te, o, H), x(te, s, H), Ge(s, t[6]), x(te, i, H), d(i, l), d(i, a), d(i, c), d(c, f), x(te, u, H), Ge(u, t[7]), x(te, p, H), d(p, v), d(p, _), d(p, b), x(te, y, H), Ge(y, t[8]), x(te, k, H), d(k, E), d(k, F), d(k, M), x(te, L, H), Ge(L, t[9]), grassValueLabel(L, k), x(te, V, H), X(D, te, H), x(te, z, H), X(q, te, H), z.style.display = "none", z.nextElementSibling && (z.nextElementSibling.style.display = "none"), x(te, R, H), timeRows = [sliderRow("Time", timeSlider, te, R, 0, 1e3, !0), classicPlain ? null : checkRow("Old daycycle", oldDaycycle, te, R), checkRow("Use device time", timeToIngame, te, R)], d(R, W), d(R, U), d(R, $), X(G, te, H), x(te, de, H), X(be, te, H), x(te, le, H), X(se, te, H), x(te, fe, H), x(te, ke, H), x(te, we, H), d(we, xe), d(we, $e), d(we, ye), X(Oe, te, H), x(te, ze, H), d(ze, ue), d(ze, _e), d(ze, pe), x(te, he, H), Ge(he, t[10]), imRowsUi && imRowsUi.forEach(f => f()), imRowsUi = imRows(te, fe), ssaoRow && ssaoRow(), ssaoRow = checkRow("Ambient occlusion (SSAO)", ssao, te, fe), acneRow && acneRow(), acneRow = checkRow("Fix shadow acne", fixShadowAcne, te, fe, !0), bloomToggleRow && bloomToggleRow(), bloomToggleRow = checkRow("Bloom", wd, te, de), skyFixRow && skyFixRow(), skyFixRow = classicPlain ? null : checkRow("Fix skybox positioning", fixSkybox, te, fe), colors21Row && colors21Row(), colors21Row = classicPlain ? null : checkRow("2021 lighting colors", colors2021, te, fe), farTerrainRow && farTerrainRow(), farTerrainRow = classicPlain ? null : checkRow("Full detail distant terrain", fullDistantTerrain, te, fe), fxRowsUi && fxRowsUi.forEach(f => f()), fxRowsUi = [headerRow("Effect alpha", te, null), checkRow("Override effect alpha", fxAlphaOverride, te, null), textRow("Effect alpha skill IDs", fxAlphaSkills, te, null), sliderRow("Missile effect alpha", fxAlphaSprite, te, null, 0, 100), sliderRow("Ribbon effect alpha", fxAlphaRibbon, te, null, 0, 100), sliderRow("Mesh effect alpha", fxAlphaModel, te, null, 0, 100)], ie = !0, Ie || (We = [Y(n, "change", t[38]), Y(n, "input", t[38]), Y(s, "change", t[39]), Y(s, "input", t[39]), Y(u, "change", t[40]), Y(u, "input", t[40]), Y(y, "change", t[41]), Y(y, "input", t[41]), Y(y, "change", t[35]), Y(L, "change", t[42]), Y(L, "input", t[42]), Y(L, "change", t[35]), Y(he, "change", t[43]), Y(he, "input", t[43]), Y(he, "change", t[35])], Ie = !0)
+                x(te, e, H), x(te, n, H), Ge(n, t[5]), x(te, o, H), x(te, s, H), Ge(s, t[6]), x(te, i, H), d(i, l), d(i, a), d(i, c), d(c, f), x(te, u, H), Ge(u, t[7]), x(te, p, H), d(p, v), d(p, _), d(p, b), x(te, y, H), Ge(y, t[8]), x(te, k, H), d(k, E), d(k, F), d(k, M), x(te, L, H), Ge(L, t[9]), grassValueLabel(L, k), x(te, V, H), X(D, te, H), x(te, z, H), X(q, te, H), z.style.display = "none", z.nextElementSibling && (z.nextElementSibling.style.display = "none"), x(te, R, H), timeRows = [sliderRow("Time", timeSlider, te, R, 0, 1e3, !0), classicPlain ? null : checkRow("Old daycycle", oldDaycycle, te, R), checkRow("Use device time", timeToIngame, te, R)], d(R, W), d(R, U), d(R, $), X(G, te, H), x(te, de, H), X(be, te, H), x(te, le, H), X(se, te, H), x(te, fe, H), x(te, ke, H), x(te, we, H), d(we, xe), d(we, $e), d(we, ye), X(Oe, te, H), x(te, ze, H), d(ze, ue), d(ze, _e), d(ze, pe), x(te, he, H), Ge(he, t[10]), ssaoRow && ssaoRow(), ssaoRow = checkRow("Ambient occlusion (SSAO)", ssao, te, fe), acneRow && acneRow(), acneRow = worldOverrideOff ? null : checkRow("Fix shadow acne", fixShadowAcne, te, fe, !0), bloomToggleRow && bloomToggleRow(), bloomToggleRow = checkRow("Bloom", wd, te, de), skyFixRow && skyFixRow(), skyFixRow = classicPlain ? null : checkRow("Fix skybox positioning", fixSkybox, te, fe), colors21Row && colors21Row(), colors21Row = classicPlain ? null : checkRow("2021 lighting colors", colors2021, te, fe), oldColorsRow && oldColorsRow(), oldColorsRow = worldOverrideOff ? checkRow("Use old colors", oldColors, te, fe) : null, farTerrainRow && farTerrainRow(), farTerrainRow = classicPlain ? null : checkRow("Full detail distant terrain", fullDistantTerrain, te, fe), fxRowsUi && fxRowsUi.forEach(f => f()), fxRowsUi = [headerRow("Effect alpha", te, null), checkRow("Override effect alpha", fxAlphaOverride, te, null), textRow("Effect alpha skill IDs", fxAlphaSkills, te, null), sliderRow("Missile effect alpha", fxAlphaSprite, te, null, 0, 100), sliderRow("Ribbon effect alpha", fxAlphaRibbon, te, null, 0, 100), sliderRow("Mesh effect alpha", fxAlphaModel, te, null, 0, 100)], ie = !0, Ie || (We = [Y(n, "change", t[38]), Y(n, "input", t[38]), Y(s, "change", t[39]), Y(s, "input", t[39]), Y(u, "change", t[40]), Y(u, "input", t[40]), Y(y, "change", t[41]), Y(y, "input", t[41]), Y(y, "change", t[35]), Y(L, "change", t[42]), Y(L, "input", t[42]), Y(L, "change", t[35]), Y(he, "change", t[43]), Y(he, "input", t[43]), Y(he, "change", t[35])], Ie = !0)
             },
             p(te, H) {
                 H[0] & 32 && Ge(n, te[5]), H[0] & 64 && Ge(s, te[6]), (!ie || H[0] & 128) && j(f, te[7]), H[0] & 128 && Ge(u, te[7]), H[0] & 256 && Ge(y, te[8]), H[0] & 512 && Ge(L, te[9]), H[0] & 1024 && Ge(he, te[10])
@@ -20438,7 +20446,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 I(D.$$.fragment, te), I(q.$$.fragment, te), I(G.$$.fragment, te), I(be.$$.fragment, te), I(se.$$.fragment, te), I(Oe.$$.fragment, te), ie = !1
             },
             d(te) {
-                ssaoRow && (ssaoRow(), ssaoRow = null), acneRow && (acneRow(), acneRow = null), bloomToggleRow && (bloomToggleRow(), bloomToggleRow = null), skyFixRow && (skyFixRow(), skyFixRow = null), colors21Row && (colors21Row(), colors21Row = null), farTerrainRow && (farTerrainRow(), farTerrainRow = null), bloomRow && (bloomRow(), bloomRow = null), fogRow && (fogRow(), fogRow = null), fogDistRow && (fogDistRow(), fogDistRow = null), timeRows && (timeRows.forEach(f => f && f()), timeRows = null), imRowsUi && (imRowsUi.forEach(f => f()), imRowsUi = null), fxRowsUi && (fxRowsUi.forEach(f => f()), fxRowsUi = null);
+                ssaoRow && (ssaoRow(), ssaoRow = null), acneRow && (acneRow(), acneRow = null), bloomToggleRow && (bloomToggleRow(), bloomToggleRow = null), skyFixRow && (skyFixRow(), skyFixRow = null), colors21Row && (colors21Row(), colors21Row = null), oldColorsRow && (oldColorsRow(), oldColorsRow = null), farTerrainRow && (farTerrainRow(), farTerrainRow = null), bloomRow && (bloomRow(), bloomRow = null), fogRow && (fogRow(), fogRow = null), fogDistRow && (fogDistRow(), fogDistRow = null), timeRows && (timeRows.forEach(f => f && f()), timeRows = null), fxRowsUi && (fxRowsUi.forEach(f => f()), fxRowsUi = null);
                 te && (w(e), w(n), w(o), w(s), w(i), w(u), w(p), w(y), w(k), w(L), w(V), w(z), w(R), w(de), w(le), w(fe), w(ke), w(we), w(ze), w(he)), K(D, te), K(q, te), K(G, te), K(be, te), K(se, te), K(Oe, te), Ie = !1, ct(We)
             }
         }
@@ -23938,114 +23946,44 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         qh = t => {
             ti.set("gold", (ti.get("gold") || 0) + t)
         };
-    var imWater = ee(!0),
-        imGlint = ee(!0),
-        imRowsUi = null,
-        imU = {
-            imCam: {
-                value: new Float32Array(4)
-            },
-            imPly: {
-                value: new Float32Array(4)
-            },
-            imOpt2: {
-                value: new Float32Array(4)
-            },
-            imSunV: {
-                value: new Float32Array(4)
-            },
-            imR0: {
-                value: new Float32Array([0, 0, 9, 0])
-            },
-            imR1: {
-                value: new Float32Array([0, 0, 9, 0])
-            },
-            imR2: {
-                value: new Float32Array([0, 0, 9, 0])
-            },
-            imR3: {
-                value: new Float32Array([0, 0, 9, 0])
-            },
-            imR4: {
-                value: new Float32Array([0, 0, 9, 0])
-            },
-            imR5: {
-                value: new Float32Array([0, 0, 9, 0])
-            }
-        },
-        imWake = {
-            list: [],
-            lx: null,
-            lz: 0,
-            lt: 0,
-            ex: 0,
-            ez: 0,
-            et: 0,
-            mv: 0
-        },
-        imState = {
+    var imState = {
             night: 0
         };
-    [
-        ["imWater", imWater],
-        ["imGlint", imGlint]
-    ].forEach(([k, s]) => fw(k, s));
-    var imGlslW = "uniform vec4 imCam;uniform vec4 imPly;uniform vec4 imOpt2;uniform vec4 imSunV;uniform vec4 imR0;uniform vec4 imR1;uniform vec4 imR2;uniform vec4 imR3;uniform vec4 imR4;uniform vec4 imR5;float imRing(vec4 r,vec2 p,float nz){if(r.z>2.2||r.w<=0.0)return 0.0;float rad=0.25+r.z*1.5+(nz-0.5)*0.18;float dd=length(p-r.xy);float k=(dd-rad)*5.0;float ring=exp(-k*k)-0.45*exp(-(k+1.6)*(k+1.6));float fade=1.0-r.z/2.2;return ring*fade*fade*r.w;}float imNightF(){return clamp(-sin(daycycle*6.2832)*1.6,0.0,1.0);}",
-        imSwap = (src, a, b) => src.split(a).length === 2 ? src.replace(a, () => b) : src,
+    var imSwap = (src, a, b) => src.split(a).length === 2 ? src.replace(a, () => b) : src,
         imPatch = (name, n) => {
             if (!classicPlain || !n) return;
-            if (name === "water" && n.frag && n.frag.indexOf("imOpt2") < 0) {
-                let f = n.frag,
-                    i = f.indexOf("void main(");
-                if (i >= 0) {
-                    f = f.slice(0, i) + imGlslW + f.slice(i);
-                    f = imSwap(f, "float h=f;", "float h=f;float imWv=0.0;if(imOpt2.x>0.5){for(int k=0;k<2;++k){float off=float(k)/3.0;float tt=mod(time*0.2+off,1.0)*3.141;imWv+=texture(waterNoise,vUv.yx*0.5+vec2(off,0.2*tt+off)).r*abs(sin(tt));}}");
-                    f = imSwap(f, "float j=1.0-clamp(h/0.6,0.0,1.0);", "float j=1.0-clamp(h/(0.6*(0.85+0.3*imWv)),0.0,1.0);");
-                    f = imSwap(f, "float n=texture(waterLines,vUv.yx+b*0.15).r;", "float n=texture(waterLines,vUv.yx+b*0.15+(imOpt2.x>0.5?vec2(time*0.02)+imWv*0.1:vec2(0.0))).r;");
-                    f = imSwap(f, "vec4 s=vec4(r,1.0-i);", "vec4 s=vec4(r,1.0-i);if(imOpt2.x>0.5){float fd=1.0-smoothstep(60.0,90.0,a);float nq=imNightF();vec3 qd=mix(q,vec3(dot(q,vec3(0.299,0.587,0.114)))*vec3(0.88,0.98,1.12),nq*0.85);vec3 mc=(mix(watercolors[2],p*watercolors[2],m)+n*watercolors[0]*0.05)*qd;vec3 gr=p*mix(vec3(1.0),watercolors[1]*1.5,0.22);vec3 wc=mix(mc,gr,0.45);s.rgb=mix(s.rgb,wc,fd*(1.0-j));}");
-                    f = imSwap(f, "s.rgb+=t*worldlight[0];", "s.rgb+=t*worldlight[0];if(imOpt2.y>0.5){vec3 vd=normalize(cameraPosition-vWorldPos.xyz);float b2=texture(waterNoise,vUv.xy/3.0-time*0.07).r-0.5;vec3 nn=normalize(vec3(b*0.9,1.0,b2*0.9));float nf=imNightF();vec3 ld=normalize(imSunV.xyz+vec3(0.0,0.0001,0.0));float rd=max(dot(reflect(-ld,nn),vd),0.0);float spk=step(0.55,texture(waterNoise,vUv.xy*2.0+vec2(time*0.05,-time*0.04)).r);float sp=pow(rd,14.0)*0.22+pow(rd,120.0)*2.2*spk;vec3 gc=mix(vec3(1.0,0.93,0.78),vec3(0.62,0.72,0.95)*0.75,nf);s.rgb+=gc*sp*smoothstep(0.02,0.15,ld.y);}if(imOpt2.x>0.5){float pd=length(vWorldPos.xz-imPly.xz);float ph=abs(vWorldPos.y-imPly.y);if(pd<5.0&&ph<2.5){float nz=texture(waterNoise,vWorldPos.xz*0.15+time*0.05).r;float rw=imRing(imR0,vWorldPos.xz,nz)+imRing(imR1,vWorldPos.xz,nz)+imRing(imR2,vWorldPos.xz,nz)+imRing(imR3,vWorldPos.xz,nz)+imRing(imR4,vWorldPos.xz,nz)+imRing(imR5,vWorldPos.xz,nz);float ch=(1.0-smoothstep(0.25,0.85+0.2*nz,pd))*imPly.w*smoothstep(0.35,0.75,texture(waterNoise,vWorldPos.xz*0.6+vec2(time*0.6,-time*0.45)).r);float hf=1.0-ph/2.5;s.rgb+=watercolors[0]*(max(rw,-0.3)*0.22+ch*0.35)*hf;}s.rgb*=mix(mix(0.8,1.0,l),1.0,j);}");
-                    n.frag = f;
-                }
-            }
             name === "foliagePlant" && n.vert && (n.vert = imSwap(n.vert, "float e=sin(time+instPos.x+f.x)*0.1*f.y;", "float e=sin(time+instPos.x+f.x)*0.2*f.y;"));
         },
         imEnvAdjust = (l, t) => {
             imState.night = Math.max(0, Math.min(1, -Math.sin(t * 6.2832) * 1.6));
         },
-        imWakeTick = pl => {
-            let now = Date.now() / 1e3,
-                w = imWake,
-                u = [imU.imR0, imU.imR1, imU.imR2, imU.imR3, imU.imR4, imU.imR5];
-            if (pl) {
-                if (w.lx == null) w.lx = pl[0], w.lz = pl[2], w.lt = now, w.ex = pl[0], w.ez = pl[2];
-                let dt = Math.max(1e-3, now - w.lt),
-                    sp = Math.hypot(pl[0] - w.lx, pl[2] - w.lz) / dt;
-                sp > 30 && (sp = 0);
-                w.mv += (Math.min(1, sp / 6) - w.mv) * Math.min(1, dt * 6), w.lx = pl[0], w.lz = pl[2], w.lt = now;
-                let far = Math.hypot(pl[0] - w.ex, pl[2] - w.ez);
-                if (w.mv > .15 && far > .55 && now - w.et > .28) w.list.unshift([pl[0], pl[2], now, Math.min(1, .35 + w.mv)]), w.ex = pl[0], w.ez = pl[2], w.et = now, w.list.length > 6 && (w.list.length = 6);
-            }
-            for (let i = 0; i < 6; ++i) {
-                let r = w.list[i],
-                    v = u[i].value;
-                r ? (v[0] = r[0], v[1] = r[1], v[2] = now - r[2], v[3] = r[3]) : (v[2] = 9, v[3] = 0);
-            }
+        imGlowFrag = "#version 300 es\nprecision highp float;uniform sampler2D inputA;uniform sampler2D imVis;uniform vec4 imGlareU;uniform vec4 imSunCol;uniform float glAmt;in vec2 vUv;out vec4 fragColor;vec3 glW(vec3 c){float l=dot(c,vec3(0.299,0.587,0.114));float k=max(l-0.62,0.0);k=k*k/(k+0.12);return c*(k/max(l,0.001));}void main(){vec4 src=texture(inputA,vUv);vec2 px=1.0/vec2(textureSize(inputA,0));float sc=float(textureSize(inputA,0).y)/1080.0;vec3 g=vec3(0.0);float tw=0.0;for(int r=1;r<=2;++r){float rad=(float(r*r)*4.5+1.5)*sc;float w=1.0/float(r);for(int k=0;k<6;++k){float an=float(k)*1.0472+float(r)*0.5236;g+=glW(texture(inputA,vUv+vec2(cos(an),sin(an))*rad*px).rgb)*w;tw+=w;}}g/=tw;vec3 c=src.rgb+g*glAmt*1.5;if(imGlareU.z>0.0){vec2 sp=imGlareU.xy;float vis=clamp((texture(imVis,vec2(0.5)).r-0.03)/0.94,0.0,1.0);vec2 d=(vUv-sp)*vec2(imGlareU.w,1.0);float r=length(d);float g=exp(-r*9.0)*0.45+exp(-r*2.8)*0.12;vec2 ax=vec2(0.5)-sp;for(int k=1;k<4;k++){vec2 gp=sp+ax*float(k)*0.55;g+=smoothstep(0.05+0.02*float(k),0.0,length((vUv-gp)*vec2(imGlareU.w,1.0)))*0.05;}c+=imSunCol.rgb*g*vis*imGlareU.z;}fragColor=vec4(c,src.a);}",
+        imVisFrag = "#version 300 es\nprecision highp float;uniform sampler2D imDepth;uniform vec4 imGlareU;uniform float imVisA;in vec2 vUv;out vec4 fragColor;void main(){float vis=0.0;for(int k=0;k<32;k++){float f=float(k);float a=f*2.399963;float r=0.025*sqrt((f+0.5)/32.0);vec2 o=vec2(cos(a)/imGlareU.w,sin(a))*r;vis+=step(0.99999,texture(imDepth,clamp(imGlareU.xy+o,0.001,0.999)).r);}fragColor=vec4(vis/32.0,0.0,0.0,imVisA);}",
+        imVisT = null,
+        imVisP = null,
+        imVisAt = 0,
+        imVisRun = gl => {
+            let now = performance.now(),
+                dt = now - imVisAt;
+            if (!imVisT) imVisT = cr(1, 1), imVisP = kn({
+                vertex: hc,
+                fragment: imVisFrag,
+                depthWrite: !1,
+                depthTest: !1,
+                uniforms: {
+                    imVisA: {
+                        value: 1
+                    },
+                    imGlareU: {
+                        value: gl
+                    }
+                },
+                attributeLocations: ["position", "uv"]
+            }), Q4(imVisP, {}), Ju(imVisP, N.SRC_ALPHA, N.ONE_MINUS_SRC_ALPHA);
+            if (dt < 15) return;
+            imVisAt = now, imVisP.uniforms.imVisA.value = dt > 500 ? 1 : 1 - Math.exp(-dt / 180);
+            Gn("imDepth", ei.depthTexture, 0, imVisP), hm(imVisT), ks(np, imVisP);
         },
-        imFrame = () => {
-            if (!classicPlain || !_t || !_t.worldPosition) return;
-            let cam = _t.worldPosition,
-                pl = T && T.player ? T.player.visualPosition || T.player.pos : null,
-                u = imU.imCam.value,
-                q = imU.imPly.value,
-                o2 = imU.imOpt2.value;
-            u[0] = cam[0], u[1] = cam[1], u[2] = cam[2], u[3] = Date.now() / 1e3 % 86400;
-            q[0] = pl ? pl[0] : cam[0], q[1] = pl ? pl[1] : cam[1] - 12, q[2] = pl ? pl[2] : cam[2], q[3] = imWake.mv;
-            imWakeTick(pl);
-            o2[0] = oe.imWater ? 1 : 0, o2[1] = oe.imGlint ? 1 : 0, o2[2] = imState.night, o2[3] = 0;
-            let sv = imU.imSunV.value;
-            sv[0] = vf[0], sv[1] = vf[1], sv[2] = vf[2], sv[3] = 0;
-        },
-        imGlowFrag = "#version 300 es\nprecision highp float;uniform sampler2D inputA;uniform sampler2D imDepth;uniform vec4 imGlareU;uniform vec4 imSunCol;uniform float glAmt;in vec2 vUv;out vec4 fragColor;vec3 glW(vec3 c){float l=dot(c,vec3(0.299,0.587,0.114));float k=max(l-0.62,0.0);k=k*k/(k+0.12);return c*(k/max(l,0.001));}void main(){vec4 src=texture(inputA,vUv);vec2 px=1.0/vec2(textureSize(inputA,0));float sc=float(textureSize(inputA,0).y)/1080.0;vec3 g=vec3(0.0);float tw=0.0;for(int r=1;r<=2;++r){float rad=(float(r*r)*4.5+1.5)*sc;float w=1.0/float(r);for(int k=0;k<6;++k){float an=float(k)*1.0472+float(r)*0.5236;g+=glW(texture(inputA,vUv+vec2(cos(an),sin(an))*rad*px).rgb)*w;tw+=w;}}g/=tw;vec3 c=src.rgb+g*glAmt*1.5;if(imGlareU.z>0.0){vec2 sp=imGlareU.xy;float vis=0.0;for(int k=0;k<5;k++){vec2 o=k==1?vec2(0.01,0.0):k==2?vec2(-0.01,0.0):k==3?vec2(0.0,0.01):k==4?vec2(0.0,-0.01):vec2(0.0);vis+=step(0.99999,texture(imDepth,clamp(sp+o,0.001,0.999)).r);}vis/=5.0;vec2 d=(vUv-sp)*vec2(imGlareU.w,1.0);float r=length(d);float g=exp(-r*9.0)*0.45+exp(-r*2.8)*0.12;vec2 ax=vec2(0.5)-sp;for(int k=1;k<4;k++){vec2 gp=sp+ax*float(k)*0.55;g+=smoothstep(0.05+0.02*float(k),0.0,length((vUv-gp)*vec2(imGlareU.w,1.0)))*0.05;}c+=imSunCol.rgb*g*vis*imGlareU.z;}fragColor=vec4(c,src.a);}",
         imGlowP = null,
         imGlowProg = () => imGlowP = kn({
             vertex: hc,
@@ -24094,9 +24032,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     sc[0] = su[0] + (.62 - su[0]) * n, sc[1] = su[1] + (.72 - su[1]) * n, sc[2] = su[2] + (.95 - su[2]) * n;
                 }
             }
-            Gn("imDepth", ei.depthTexture, 0, p), Gn("inputA", ei.colorTexture, 0, p), hm(gr), ks(np, p), V1(gr, ei, N.COLOR_BUFFER_BIT);
-        },
-        imRows = (target, anchor) => classicPlain ? [checkRow("Translucent water", imWater, target, anchor), checkRow("Water reflections", imGlint, target, anchor)] : [];
+            imVisRun(gl), Gn("imVis", imVisT.colorTexture, 0, p), Gn("inputA", ei.colorTexture, 0, p), hm(gr), ks(np, p), V1(gr, ei, N.COLOR_BUFFER_BIT);
+        };
     var imUiHidden = !1;
     typeof document != "undefined" && document.addEventListener("keydown", e => {
         if (e.key !== "F8" || e.repeat) return;
@@ -31510,7 +31447,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             localStorage.getItem(from) !== null && localStorage.getItem(to) === null && localStorage.setItem(to, localStorage.getItem(from)), localStorage.removeItem(from);
         } catch (e) {}
     });
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("colors2021", colors2021), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -34745,7 +34682,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return classicEnvCache.set(key, classicOldPull(c, id)), c;
         },
         envAt = id => {
-            let env = Ic.get(id);
+            let env = Ic.get(id),
+                base = worldOverrideOff && !oe.oldColors;
+            if (env && base) return env05(id, env);
             if (env && oe.colors2021) {
                 let w21 = classicWorldFor(id) || "guardstone",
                     k21 = "21:" + id + ":" + w21,
@@ -34983,7 +34922,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         _1 = t => v1 = t,
         c7 = (t, e, n) => {
             let o = dayTime(e);
-            classicPlain ? o < .7 ? o = Vu(0, .7, o) * .4 : o = .4 + Vu(.7, 1, o) * .6 : o = o < .85 ? Vu(0, .85, o) * .5 : .5 + Vu(.85, 1, o) * .5, o7(o, v1, e, n), l7(o, v1, e, n), r7(o, v1), imFrame()
+            classicPlain ? o < .7 ? o = Vu(0, .7, o) * .4 : o = .4 + Vu(.7, 1, o) * .6 : o = o < .85 ? Vu(0, .85, o) * .5 : .5 + Vu(.85, 1, o) * .5, o7(o, v1, e, n), l7(o, v1, e, n), r7(o, v1)
         };
     var rm = () => [-0, -0, -0, -0, -0, -0],
         Oi = rm();
@@ -43048,7 +42987,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[13] !== void 0 && this.removeMesh(13) : (this.body[13] === void 0 && (this.mesh(13, 0, !1, 10, .8), this.body[13].position[1] = .8), this.changeMeshBaseColor(this.body[13], e)))
         }
         watersplash(e) {
-            if (classicPlain && oe.imWater) return;
+            if (classicPlain) return;
             let n = gn();
             ut(n.position, this.entity.pos), n.position[1] = this.entity.pos[1] + this.entity.inWater + .05 + (oe.classicWater ? classicWaveAt(n.position[0], n.position[2]) : 0), Gt(n), si(e, n, this.soundPrio, !0);
         }
