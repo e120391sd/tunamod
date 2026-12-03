@@ -34434,7 +34434,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 n = [];
             for (let s = 0, i = om.length; s < i; ++s) {
                 let r = om[s];
-                r.remove ? (om.splice(s, 1), --s, --i) : r.transform.visible && (J(e, r.transform.worldMatrix[12], r.transform.worldMatrix[13], r.transform.worldMatrix[14]), r.distance = r.first ? -1 : _o(_t.worldPosition, e), r.distance < (r.near || gy) && n.push(r))
+                r.remove ? (om.splice(s, 1), --s, --i) : r.transform.visible && (J(e, r.transform.worldMatrix[12], r.transform.worldMatrix[13], r.transform.worldMatrix[14]), r.distance = _o(_t.worldPosition, e), r.distance < (r.near || gy) && n.push(r))
             }
             n.sort((s, i) => s.distance - i.distance);
             let o = Math.min(n.length, 16);
@@ -34817,7 +34817,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         glowIds = null,
         glowInfo = new Map,
         glowFlashes = [],
-        glowPlayer = null,
         glowStick = new Set,
         glowMat = () => ({
             visible: !0,
@@ -34929,19 +34928,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
                 for (let c = 0; c < 3; ++c) l.value[c] = l.col[c] * k;
             }
-        },
-        glowPlayerTick = () => {
-            let p = T && T.player,
-                on = oe.effectGlow !== !1 && p && !p.rpHidden && p.visual && p.stats && p.stats.alive;
-            if (!on) return void(glowPlayer && (glowPlayer.transform.visible = !1));
-            glowPlayer && om.indexOf(glowPlayer) >= 0 || (glowPlayer = glowLight({
-                col: [.28, .25, .19],
-                range: 20.25
-            }), glowPlayer.first = !0);
-            let m = glowPlayer.transform.worldMatrix,
-                t = p.visual.transform.position,
-                v = p.mount ? p.mount.transform.position : t;
-            glowPlayer.transform.visible = !0, m[12] = v[0], m[13] = v[1] + .8, m[14] = v[2];
         };
     var Ho = [],
         Ca = [],
@@ -34977,7 +34963,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
                 s.visible && s.returnTransform && s.transform.parent === null && Gt(s.transform, !1), fxCur = null, glowTick(s, t, e)
             }
-            glowFlashTick(e), glowPlayerTick()
+            glowFlashTick(e)
         },
         xy = [],
         My = (t, e, n, o) => xy.length > 0 ? kN(xy.pop(), t, e, n, o) : yN(t, e, n, o),
