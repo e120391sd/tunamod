@@ -34813,7 +34813,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         ky, JE = t => {
             ky = t
         };
-    var glowSkip = new Set([7, 11, 103, 104, 105, 107, 108, 109, 111]),
+    var glowSkip = new Set([7, 11, 29, 103, 104, 105, 107, 108, 109, 111]),
         glowIds = null,
         glowInfo = new Map,
         glowFlashes = [],
@@ -34935,13 +34935,13 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 on = oe.effectGlow !== !1 && p && !p.rpHidden && p.visual && p.stats && p.stats.alive;
             if (!on) return void(glowPlayer && (glowPlayer.transform.visible = !1));
             glowPlayer && om.indexOf(glowPlayer) >= 0 || (glowPlayer = glowLight({
-                col: [.5, .44, .34],
-                range: 81
+                col: [.28, .25, .19],
+                range: 20.25
             }), glowPlayer.first = !0);
             let m = glowPlayer.transform.worldMatrix,
                 t = p.visual.transform.position,
                 v = p.mount ? p.mount.transform.position : t;
-            glowPlayer.transform.visible = !0, m[12] = v[0], m[13] = v[1] + 1.4, m[14] = v[2];
+            glowPlayer.transform.visible = !0, m[12] = v[0], m[13] = v[1] + .8, m[14] = v[2];
         };
     var Ho = [],
         Ca = [],
