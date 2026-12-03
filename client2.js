@@ -33998,6 +33998,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     k = 0;
                 for (let i = 0; i < ya.length; i += 3) Math.abs(ya[i + 1] - cx) <= classicMapScanReach && Math.abs(ya[i + 2] - cz) <= classicMapScanReach && (ya[k++] = ya[i], ya[k++] = ya[i + 1], ya[k++] = ya[i + 2]);
                 ya.length = k;
+                let next = classicMapScan.stops[classicMapScan.i + 1];
+                next && Math.max(Math.abs(next.x - cx), Math.abs(next.z - cz)) <= classicMapScanStep && next.ids.forEach(id => ya.push(id, id % e, Math.floor(id / e)));
             }
         };
     var rN = 0,
@@ -34817,14 +34819,13 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         glowIds = null,
         glowInfo = new Map,
         glowFlashes = [],
-        glowStick = new Set,
         glowMat = () => ({
             visible: !0,
             worldMatrix: new Float32Array(16)
         }),
         glowList = () => {
             glowIds = new Set;
-            let add = (id, stick) => id != null && !glowSkip.has(id) && (glowIds.add(id), stick && glowStick.add(id)),
+            let add = id => id != null && !glowSkip.has(id) && glowIds.add(id),
                 anim = id => {
                     let a = id != null && Hu.get(id);
                     a && (a.effects || []).forEach(v => add(v.id));
@@ -34838,7 +34839,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             [ml, wf, A1, E1].forEach(m => m.forEach(id => add(id)));
             ma.forEach(b => {
                 let fx = b.fx;
-                fx && (add(fx.stick, !0), add(fx.apply), anim(fx.anim));
+                fx && (glowIds.delete(fx.stick), glowIds.delete(fx.apply));
             });
         },
         glowAdd = (acc, c, w) => {
@@ -34881,7 +34882,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 c = c.map(v => v / m);
                 if (1 - Math.min(...c) > .25) {
                     let r = Math.max(5, Math.min(10, 4.4 + size * 2.2)),
-                        k = glowStick.has(info.id) ? .55 : 1.1;
+                        k = 1.1;
                     out = {
                         col: c.map(v => v * k),
                         range: r * r,
@@ -34908,7 +34909,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
             let g = s.glowOn;
             if (!g) return;
-            s.glow || (s.glow = glowLight(g), s.glowBorn = now);
+            s.glow || (s.glow = glowLight(g), s.glowBorn = now, s.glowScale && (s.glow.value[3] *= s.glowScale * s.glowScale));
             let l = s.glow,
                 m = g.slot >= 0 && s.periodData[g.slot] && s.periodData[g.slot].worldMatrix || s.transform.worldMatrix;
             l.transform.visible = !!s.visible;
@@ -34983,7 +34984,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         kN = (t, e, n, o, s) => (t.info = e, t.priority = o, t.transform = n, t.returnTransform = s, t),
         wN = t => (t.fxTag = void 0, t.visible = !0, t.fractionNow = 0, t.fractionLast = 0, t.timeEnd = 0, t.periodData.length = 0, t.done = !1, t.loops = 0, t),
         u1 = t => {
-            t.glow && (t.glow.remove = !0, t.glow = null), t.glowOn = void 0, PN(t), t.returnTransform && Ws(t.transform), xy.push(wN(t))
+            t.glow && (t.glow.remove = !0, t.glow = null), t.glowOn = t.glowScale = void 0, PN(t), t.returnTransform && Ws(t.transform), xy.push(wN(t))
         },
         si = (t, e, n, o) => {
             let s = ju.get(t),
@@ -35636,7 +35637,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     if (hide > 0 && dirtHash(Math.round((n.origin[0] + this.pos[0]) * 16), Math.round((n.origin[2] + this.pos[2]) * 16), 173) < hide) return this.loaded = !0, this.postGeometryLoad(e, n);
                     if (!Ys.has(this.id)) return this.loaded = !0, this.postGeometryLoad(e, n);
                     let o = Ys.get(this.id),
-                        cv = o.collisionGeometry == null ? o.geometry : o.collisionGeometry,
+                        cv = n.mapOnly ? 0 : o.collisionGeometry == null ? o.geometry : o.collisionGeometry,
                         c = n.liveShape ? 0 : cv,
                         collide = () => {
                             if (!c && n.liveShape && cv && !e.finishedLoadingChunks.has(n.id)) return void Wr(cv, (s, i) => {
@@ -38623,7 +38624,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         terrainJobsTick = () => {
             terrainFrame++;
             if (!terrainJobs.length) return;
-            let end = performance.now() + (T && T.state !== 4 && (oe.faivelRetexture || classicMapScan) ? terrainLoadBudget : 3);
+            let end = performance.now() + (T && T.state !== 4 && (oe.faivelRetexture || classicMapScan) ? classicMapScan ? 60 : terrainLoadBudget : 3);
             do {
                 try {
                     terrainJobs.shift()();
@@ -41470,7 +41471,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             classicMapCapturing || (j7(), classicCloudsDraw())
         },
         d9 = t => {
-            r9(t), OE(), VE()
+            r9(t), classicMapCapturing || (OE(), VE())
         },
         h9 = (t, e, n, o, s, i, r) => {
             if (t.state !== 8 && (K7(t, e, n), A7(t, o), s9(t, i), s))
@@ -41514,7 +41515,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         b9 = t => t.state >= 2 || classicWorldWait() || classicArenaWait() || classicMapFetchDelay(t) ? !1 : (classicWorldEnsureReg(), t.state = 2, cW(t), !0),
         cW = async t => {
             try {
-                t.abort = new AbortController, classicChunkAsk(t.id);
+                t.abort = new AbortController, t.mapOnly = !1, classicChunkAsk(t.id);
+                if (await classicMapOwnLoad(t)) return;
+                if (t.state > 2) return;
                 let key = classicChunkKey(t.id),
                     n = await classicChunkGet(key);
                 if (t.state > 2) return;
@@ -41583,13 +41586,35 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         };
     var classicMapCapturing = !1,
         classicMapEnvMemo = new Map,
-        classicMapWet = (x, z) => areaWorlds[T.getAreaId(x, z)] === "water",
+        classicMapCellMemo = new Map,
+        classicMapCell = id => {
+            let c = T.chunksMap.get(id);
+            if (c && c.deserialized) return c;
+            let key = T.file + ":" + id;
+            if (classicMapCellMemo.has(key)) return classicMapCellMemo.get(key);
+            let w = classicActiveWorld(),
+                d = w && w.chunks.get(id);
+            if (!d) return null;
+            let cell = {
+                data: {
+                    area: d.area.slice(),
+                    environment: d.environment.slice()
+                }
+            };
+            return classicMapCellMemo.set(key, cell), cell;
+        },
+        classicMapCellAt = (x, z) => classicMapCell(Math.floor(x / 64) + Math.floor(z / 64) * T.chunkAmount),
+        classicMapWet = (x, z) => {
+            let c = classicMapCellAt(x, z);
+            return !!c && areaWorlds[Ty(c, x % 64, z % 64)] === "water";
+        },
         classicMapEnvAt = (x, z) => {
             if ((T.sourceFile || T.file) !== "main" || !classicMapWet(x, z)) return T.getEnvironmentId(x, z);
             let key = T.file + ":" + Math.floor(x / 32) + ":" + Math.floor(z / 32);
             if (classicMapEnvMemo.has(key)) return classicMapEnvMemo.get(key);
             let lim = T.chunkAmount * 64,
-                id = T.getEnvironmentId(x, z);
+                id = T.getEnvironmentId(x, z),
+                whole = !0;
             ring: for (let r = 1; r <= 24; ++r) {
                 let n = r * 8,
                     best = null,
@@ -41598,8 +41623,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     let a = k / n * Math.PI * 2,
                         px = x + Math.cos(a) * r * 32,
                         pz = z + Math.sin(a) * r * 32;
-                    if (px < 0 || pz < 0 || px >= lim || pz >= lim || classicMapWet(px, pz)) continue;
-                    let e = T.getEnvironmentId(px, pz);
+                    if (px < 0 || pz < 0 || px >= lim || pz >= lim) continue;
+                    let c = classicMapCellAt(px, pz);
+                    if (!c) {
+                        whole = !1;
+                        continue;
+                    }
+                    if (classicMapWet(px, pz)) continue;
+                    let e = Py(c, px % 64, pz % 64);
                     e > 0 && r < bd && (bd = r, best = e);
                 }
                 if (best != null) {
@@ -41607,7 +41638,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     break ring;
                 }
             }
-            return classicMapEnvMemo.set(key, id), id;
+            return (whole || classicMapScan) && classicMapEnvMemo.set(key, id), id;
         },
         classicEnvIdAt = (x, z) => classicMapCapturing ? classicMapEnvAt(x, z) : T.getEnvironmentId(x, z),
         classicMapRes = 128,
@@ -41624,31 +41655,36 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let R = classicMapRes,
                 out = new Float32Array(R * R),
                 step = 64 / R,
+                pad = Math.round(1.5 / step),
+                G = R + pad * 2,
+                H = new Float32Array(G * G),
                 ox = t.origin[0],
                 oz = t.origin[2],
-                h0 = (x, z) => {
-                    let v = groundAt(x, z);
-                    return v === null ? null : v;
-                },
                 L = classicMapLight,
                 ll = Math.hypot(L[0], L[1], L[2]),
                 flat = L[1] / ll;
+            for (let r = 0; r < G; ++r)
+                for (let c = 0; c < G; ++c) {
+                    let x = ox + (c - pad + .5) * step,
+                        z = oz + (r - pad + .5) * step,
+                        v = x >= ox && z >= oz && x < ox + 64 && z < oz + 64 ? ii(t, x - ox, z - oz) : groundAt(x, z);
+                    H[r * G + c] = v === null ? NaN : v;
+                }
             for (let r = 0; r < R; ++r)
                 for (let c = 0; c < R; ++c) {
-                    let x = ox + (c + .5) * step,
-                        z = oz + 64 - (r + .5) * step,
-                        hc = h0(x, z),
+                    let k = (R - 1 - r + pad) * G + c + pad,
+                        hc = H[k],
                         f = 1;
-                    if (hc !== null) {
-                        let hx0 = h0(x - 1.5, z),
-                            hx1 = h0(x + 1.5, z),
-                            hz0 = h0(x, z - 1.5),
-                            hz1 = h0(x, z + 1.5),
-                            gx = ((hx1 === null ? hc : hx1) - (hx0 === null ? hc : hx0)) / 3,
-                            gz = ((hz1 === null ? hc : hz1) - (hz0 === null ? hc : hz0)) / 3,
-                            n = 1 / Math.hypot(gx, 1, gz),
-                            d = (-gx * L[0] + L[1] - gz * L[2]) * n / ll;
-                        f = 1 - classicMapShade * Math.max(0, Math.min(1, (flat - d) / flat));
+                    if (hc === hc) {
+                        let a = H[k - pad],
+                            b = H[k + pad],
+                            d = H[k - pad * G],
+                            e = H[k + pad * G],
+                            gx = ((b === b ? b : hc) - (a === a ? a : hc)) / 3,
+                            gz = ((e === e ? e : hc) - (d === d ? d : hc)) / 3,
+                            n = 1 / Math.sqrt(gx * gx + 1 + gz * gz),
+                            q = (-gx * L[0] + L[1] - gz * L[2]) * n / ll;
+                        f = 1 - classicMapShade * Math.max(0, Math.min(1, (flat - q) / flat));
                     }
                     out[r * R + c] = f;
                 }
@@ -41672,7 +41708,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         classicMapKey = id => "v8:" + T.file + ":" + id,
         classicMapWorld = null,
         classicMapSince = 0,
-        classicMapLook = 7,
+        classicMapLook = 8,
         classicMapNbrReady = t => {
             for (let dz = -1; dz <= 1; ++dz)
                 for (let dx = -1; dx <= 1; ++dx) {
@@ -41694,8 +41730,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             for (let i = 0; i < str.length; ++i) h = (h * 33 ^ str.charCodeAt(i)) >>> 0;
             return classicMapSigCache = [at, h.toString(36)], classicMapSigCache[1];
         },
-        classicMapPut = (key, c) => {
-            let sig = classicMapSig();
+        classicMapPut = (key, c, sig = classicMapSig()) => {
             classicMapSigOf.set(key, sig), c.toBlob(b => b && classicMapDb.then(db => {
                 try {
                     db && db.transaction("tiles", "readwrite").objectStore("tiles").put({
@@ -41740,28 +41775,115 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             });
         },
         classicMapReady = t => t && t.state >= 5 && t.data && t.data.aabb && t.ct && !t.ct.quick && !t.ct.partial && t.loadingProps === 0 && t.geometry && t.geometry.terrain,
+        classicMapBatchMax = 16,
+        classicMapBatch = null,
+        classicMapReads = [],
+        classicMapEnvCache = new Map,
+        classicMapBegin = () => {
+            let R = classicMapRes,
+                sd = on.shadows.data,
+                live = {};
+            classicMapFb || (classicMapFb = cr(R * 8, R * classicMapBatchMax / 4));
+            classicMapEnvCache.clear();
+            for (let w in classicPalettesDefault) live[w] = classicPalettes[w], classicPalettes[w] = classicPalettesDefault[w];
+            classicMapBatch = {
+                P: _t.projectionMatrix.slice(),
+                V: _t.viewMatrix.slice(),
+                PV: _t.projectionViewMatrix.slice(),
+                W: [..._t.worldPosition],
+                tp: [...tn.position],
+                sr: [...sd.shadowRange],
+                plc: on.pointlights.data.lightCount[0],
+                lists: [r1, l1, a1].map(L => L.slice()),
+                envs: classicEnvCache,
+                live,
+                items: []
+            };
+            classicEnvCache = classicMapEnvCache, classicMapCapturing = !0;
+            on.pointlights.data.lightCount[0] = 0, ko(on.pointlights);
+            hr(sd.shadowRange, [0, 0, 0], 0), ko(on.shadows);
+            [r1, l1, a1].forEach(L => classicMapOnly(L, o => !o.dynamic));
+        },
+        classicMapOnly = (L, ok) => {
+            let k = 0;
+            for (let i = 0; i < L.length; ++i) ok(L[i]) && (L[k++] = L[i]);
+            L.length = k;
+        },
+        classicMapEnd = () => {
+            let B = classicMapBatch;
+            if (!B) return;
+            classicMapBatch = null, classicMapCapturing = !1, classicEnvCache = B.envs;
+            for (let w in B.live) classicPalettes[w] = B.live[w];
+            [r1, l1, a1].forEach((L, i) => {
+                L.length = 0;
+                for (let o of B.lists[i]) L.push(o);
+            });
+            hr(on.shadows.data.shadowRange, B.sr, 0), ko(on.shadows);
+            on.pointlights.data.lightCount[0] = B.plc, ko(on.pointlights);
+            for (let i = 0; i < 16; ++i) _t.projectionMatrix[i] = B.P[i], _t.viewMatrix[i] = B.V[i], _t.projectionViewMatrix[i] = B.PV[i];
+            J(_t.worldPosition, B.W[0], B.W[1], B.W[2]), J(tn.position, B.tp[0], B.tp[1], B.tp[2]), gd(_t), wh(_t, !0);
+            if (!B.items.length) return;
+            let R = classicMapRes,
+                rows = Math.ceil(B.items.length * 2 / 8),
+                buf = N.createBuffer();
+            N.bindFramebuffer(N.READ_FRAMEBUFFER, classicMapFb.buffer), N.bindBuffer(N.PIXEL_PACK_BUFFER, buf);
+            N.bufferData(N.PIXEL_PACK_BUFFER, R * 8 * R * rows * 4, N.STREAM_READ), N.readPixels(0, 0, R * 8, R * rows, N.RGBA, N.UNSIGNED_BYTE, 0);
+            N.bindBuffer(N.PIXEL_PACK_BUFFER, null), N.bindFramebuffer(N.READ_FRAMEBUFFER, null);
+            classicMapReads.push({
+                buf,
+                rows,
+                items: B.items,
+                sync: N.fenceSync(N.SYNC_GPU_COMMANDS_COMPLETE, 0)
+            }), N.flush();
+        },
+        classicMapCollect = () => {
+            for (; classicMapReads.length;) {
+                let q = classicMapReads[0];
+                if (q.sync && N.getSyncParameter(q.sync, N.SYNC_STATUS) !== N.SIGNALED && !N.isContextLost()) return;
+                classicMapReads.shift();
+                let R = classicMapRes,
+                    W = R * 8,
+                    px = new Uint8Array(W * R * q.rows * 4);
+                N.bindBuffer(N.PIXEL_PACK_BUFFER, q.buf), N.getBufferSubData(N.PIXEL_PACK_BUFFER, 0, px), N.bindBuffer(N.PIXEL_PACK_BUFFER, null), N.deleteBuffer(q.buf), q.sync && N.deleteSync(q.sync);
+                q.items.forEach((it, n) => {
+                    let c = document.createElement("canvas");
+                    c.width = c.height = R;
+                    let g = c.getContext("2d"),
+                        img = g.createImageData(R, R),
+                        d = img.data,
+                        shade = it.shade,
+                        A = ((n >> 2) * R * W + (n & 3) * 2 * R) * 4,
+                        al = classicMapTreeAlpha / 255,
+                        gm = classicMapGamma;
+                    for (let y = 0; y < R; ++y) {
+                        let a = A + y * W * 4,
+                            b = a + R * 4,
+                            o = (R - 1 - y) * R * 4;
+                        for (let x = 0; x < R; ++x, a += 4, b += 4, o += 4) {
+                            let k = classicMapGain * shade[y * R + x],
+                                r = px[b] / 255 + (px[a] - px[b]) * al,
+                                e = px[b + 1] / 255 + (px[a + 1] - px[b + 1]) * al,
+                                u = px[b + 2] / 255 + (px[a + 2] - px[b + 2]) * al;
+                            gm !== 1 && (r = Math.pow(r, gm), e = Math.pow(e, gm), u = Math.pow(u, gm));
+                            r *= k, e *= k, u *= k;
+                            let l = r * .299 + e * .587 + u * .114;
+                            d[o] = Math.floor(Math.max(0, Math.min(255, (l + (r - l) * classicMapSat) * 255))), d[o + 1] = Math.floor(Math.max(0, Math.min(255, (l + (e - l) * classicMapSat) * 255))), d[o + 2] = Math.floor(Math.max(0, Math.min(255, (l + (u - l) * classicMapSat) * 255))), d[o + 3] = 255;
+                        }
+                    }
+                    g.putImageData(img, 0, 0), classicMapTiles.set(it.key, c), classicMapVer++, classicMapPut(it.key, c, it.sig);
+                });
+            }
+        },
         classicMapCapture = (t, smooth) => {
-            let cx = t.origin[0] + 32,
+            let B = classicMapBatch,
+                R = classicMapRes,
+                cx = t.origin[0] + 32,
                 cz = t.origin[2] + 32,
                 a = t.data.aabb,
                 top = a[4] + 250,
                 far = top - a[1] + 50,
-                P = _t.projectionMatrix.slice(),
-                V = _t.viewMatrix.slice(),
-                PV = _t.projectionViewMatrix.slice(),
-                W = [..._t.worldPosition],
-                tp = [...tn.position];
-            J(tn.position, cx, a[1], cz), classicMapCapturing = !0;
-            let livePal = {};
-            for (let w in classicPalettesDefault) livePal[w] = classicPalettes[w], classicPalettes[w] = classicPalettesDefault[w];
-            classicEnvCache.clear();
-            try {
-                o7(.25, 0, smooth, new Set);
-            } finally {
-                classicMapCapturing = !1;
-                for (let w in livePal) classicPalettes[w] = livePal[w];
-                classicEnvCache.clear();
-            }
+                n = B.items.length;
+            J(tn.position, cx, a[1], cz), o7(.25, 0, smooth, new Set);
             let env = on.environment.data;
             env.fog[3] = 1e5, env.fog[4] = 2e5, ko(on.environment);
             let p = _t.projectionMatrix,
@@ -41770,56 +41892,63 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             v.fill(0), v[0] = 1, v[6] = 1, v[9] = -1, v[12] = -cx, v[13] = cz, v[14] = -top, v[15] = 1;
             ld(_t.projectionViewMatrix, p, v);
             J(_t.worldPosition, cx, (a[1] + a[4]) / 2 + 30, cz), gd(_t), wh(_t, !0);
-            let sd = on.shadows.data,
-                sr = [...sd.shadowRange],
-                plc = on.pointlights.data.lightCount[0];
-            on.pointlights.data.lightCount[0] = 0, ko(on.pointlights);
-            hr(sd.shadowRange, [0, 0, 0], 0), ko(on.shadows);
-            let list = w9(Cf, _t, !0);
-            classicMapFb || (classicMapFb = cr(classicMapRes, classicMapRes));
-            let grab = () => {
-                    let out = new Uint8Array(classicMapRes * classicMapRes * 4);
-                    mW(list), dW(list), V1(ei, classicMapFb, N.COLOR_BUFFER_BIT, N.LINEAR);
-                    N.bindFramebuffer(N.READ_FRAMEBUFFER, classicMapFb.buffer), N.readPixels(0, 0, classicMapRes, classicMapRes, N.RGBA, N.UNSIGNED_BYTE, out), N.bindFramebuffer(N.READ_FRAMEBUFFER, null);
-                    return out;
+            let list = w9(Cf, _t, !0),
+                grab = slot => {
+                    mW(list), dW(list);
+                    let x = (slot & 7) * R,
+                        y = (slot >> 3) * R;
+                    N.bindFramebuffer(N.READ_FRAMEBUFFER, ei.buffer), N.bindFramebuffer(N.DRAW_FRAMEBUFFER, classicMapFb.buffer), N.blitFramebuffer(0, 0, ei.width, ei.height, x, y, x + R, y + R, N.COLOR_BUFFER_BIT, N.LINEAR);
                 },
-                px = (classicMapCapturing = !0, grab()),
-                keep = [r1.slice(), l1.slice(), a1.slice()];
-            [r1, l1, a1].forEach(L => {
-                let k = L.filter(o => o.program !== classicMapTreeProgram);
-                L.length = 0, L.push(...k);
-            });
-            let ground = grab();
-            classicMapCapturing = !1;
-            [r1, l1, a1].forEach((L, i) => (L.length = 0, L.push(...keep[i])));
-            hr(sd.shadowRange, sr, 0), ko(on.shadows);
-            on.pointlights.data.lightCount[0] = plc, ko(on.pointlights);
-            let shade = classicMapHillshade(t);
-            for (let i = 0; i < px.length; i += 4) {
-                let c = [0, 1, 2].map(k => Math.pow((ground[i + k] + (px[i + k] - ground[i + k]) * classicMapTreeAlpha) / 255, classicMapGamma) * classicMapGain * shade[i >> 2]),
-                    l = c[0] * .299 + c[1] * .587 + c[2] * .114;
-                for (let k = 0; k < 3; ++k) px[i + k] = Math.max(0, Math.min(255, (l + (c[k] - l) * classicMapSat) * 255));
+                all = [r1, l1, a1].map(L => L.slice());
+            grab(n * 2);
+            [r1, l1, a1].forEach(L => classicMapOnly(L, o => o.program !== classicMapTreeProgram));
+            try {
+                grab(n * 2 + 1);
+            } finally {
+                [r1, l1, a1].forEach((L, i) => {
+                    L.length = 0;
+                    for (let o of all[i]) L.push(o);
+                });
             }
-            _t.projectionMatrix.set ? (_t.projectionMatrix.set(P), _t.viewMatrix.set(V), _t.projectionViewMatrix.set(PV)) : (P.forEach((x, i) => _t.projectionMatrix[i] = x), V.forEach((x, i) => _t.viewMatrix[i] = x), PV.forEach((x, i) => _t.projectionViewMatrix[i] = x));
-            J(_t.worldPosition, W[0], W[1], W[2]), J(tn.position, tp[0], tp[1], tp[2]), gd(_t), wh(_t, !0);
-            let c = document.createElement("canvas");
-            c.width = c.height = classicMapRes;
-            let g = c.getContext("2d"),
-                d = g.createImageData(classicMapRes, classicMapRes),
-                row = classicMapRes * 4;
-            for (let y = 0; y < classicMapRes; ++y) d.data.set(px.subarray((classicMapRes - 1 - y) * row, (classicMapRes - y) * row), y * row);
-            for (let i = 3; i < d.data.length; i += 4) d.data[i] = 255;
-            g.putImageData(d, 0, 0);
-            return c;
+            B.items.push({
+                key: classicMapKey(t.id),
+                sig: classicMapSig(),
+                shade: classicMapHillshade(t)
+            });
+        },
+        classicMapScanView = wide => {
+            let v = 0;
+            wide ? kE(Math.max(700, classicFogFar - 10), oe.shadowmapResolution) : (Al.subscribe(x => v = x)(), kE(v ** 2 / 10, oe.shadowmapResolution));
+        },
+        classicMapOwn = t => {
+            if (!classicMapScan || !T.player) return null;
+            let w = classicActiveWorld();
+            return w && w.chunks.has(t.id) && Math.hypot(t.x * 64 + 32 - T.player.pos[0], t.z * 64 + 32 - T.player.pos[2]) > 320 ? w : null;
+        },
+        classicMapBlank = [0, 1, 2, 3].map(() => new Uint16Array(9216)),
+        classicMapOwnLoad = async t => {
+            let w = classicMapOwn(t);
+            if (!w) return !1;
+            let id = t.id,
+                f = T.file,
+                sig = t.abort.signal,
+                held = classicChunkWait(id);
+            await held;
+            if (sig.aborted || t.id !== id || t.state !== 2 || T.file !== f) return !0;
+            let c = classicMapScan && w.chunks.get(id);
+            if (!c) return !1;
+            w.wait || (c = classicCloneChunk(c)), c.texture.length || (c.texture = classicMapBlank);
+            t.mapOnly = !0, t.liveShape = null, t.state = 3, _7(t, c), By(t), stoneShaderEnabled && c.water && c.water.length > 0 && lakeClassify(T.file, t.x, t.z);
+            return !0;
         },
         classicMapScan = null,
-        classicMapScanStep = 5,
+        classicMapScanStep = 9,
         classicMapScanWait = 3e4,
-        classicMapScanReach = 4,
+        classicMapScanReach = 6,
         classicMapFetchGap = 150,
         classicMapFetchLast = 0,
         classicMapFetchDelay = t => {
-            if (!classicMapScan || classicChunkHave.has(classicChunkKey(t.id))) return !1;
+            if (!classicMapScan || classicChunkHave.has(classicChunkKey(t.id)) || classicMapOwn(t)) return !1;
             let now = performance.now();
             return now - classicMapFetchLast < classicMapFetchGap ? !0 : (classicMapFetchLast = now, !1);
         },
@@ -41856,6 +41985,13 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             });
             if (T.file !== file) return;
+            let w = classicActiveWorld();
+            if (w && w.wait) {
+                Qt("system", "Unpacking the world for the map..", !0);
+                await Promise.race([Promise.all([...w.chunks.keys()].map(id => w.wait(id))), new Promise(res => setTimeout(res, 2e4))]);
+            }
+            classicMapEnvMemo.clear();
+            if (classicMapScan || !T || T.file !== file) return;
             let stops = [],
                 h = classicMapScanStep >> 1,
                 block = (cx, cz) => {
@@ -41880,11 +42016,16 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 stops,
                 i: 0,
                 since: performance.now(),
+                idle: performance.now(),
+                seen: 0,
                 total: stops.length
-            }, _E = bE = -1 / 0, classicMapScanSync(), Qt("system", "Mapping the world - " + stops.length + " areas to visit" + (stale ? ", " + stale + " outdated tiles get redrawn" : "") + ". Stand still until it finishes.", !0);
+            }, classicMapScanView(!0), _E = bE = -1 / 0, classicMapScanSync(), Qt("system", "Mapping the world - " + stops.length + " areas to visit" + (stale ? ", " + stale + " outdated tiles get redrawn" : "") + ". Stand still until it finishes.", !0);
         },
         classicMapScanStop = msg => {
-            classicMapScan = null, _E = bE = -1 / 0, classicMapScanSync(), msg && Qt("system", msg, !0);
+            let was = classicMapScan;
+            classicMapScan = null, was && classicMapScanView(!1), was && T && T.chunksArray && T.chunksArray.forEach(t => {
+                t.mapOnly && t.state >= 3 && t.state !== 8 && (t.mapOnly = !1, y7(t), t.state === 7 && (Ry(t), dm(t, !1, !1)), g9(t), zy(t, t.id, t.x, t.z, T.chunkAmount), t.state = 1);
+            }), _E = bE = -1 / 0, classicMapScanSync(), msg && Qt("system", msg, !0);
         },
         classicMapScanSyncs = new Set,
         classicMapScanSync = () => classicMapScanSyncs.forEach(f => f()),
@@ -41899,7 +42040,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let s = classicMapScan,
                 stop = s.stops[s.i];
             if (!stop) return classicMapScanStop("Mapping finished - every chunk is saved in the map.");
-            if (stop.ids.every(id => classicMapDone.has(classicMapKey(id))) || time - s.since > classicMapScanWait) s.i++, s.since = time;
+            let n = classicMapDone.size,
+                busy = T.chunksArray.some(t => t.state < 3) || terrainJobs.length > 0;
+            (n !== s.seen || busy && time - s.since < classicMapScanWait) && (n !== s.seen && (s.since = time), s.seen = n, busy && (s.idle = time));
+            if (n !== s.seen || busy) s.idle = time;
+            if (stop.ids.every(id => classicMapDone.has(classicMapKey(id))) || time - s.since > classicMapScanWait || time - s.since > 4e3 && time - s.idle > 4e3) s.i++, s.since = s.idle = time;
             let txt = "Mapping world " + Math.floor(s.i / s.total * 100) + "%";
             T.state !== 4 ? qo.set(txt) : Os.set({
                 type: "area",
@@ -41909,6 +42054,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         },
         classicMapTick = (time, e) => {
             if (worldOverrideOff) return;
+            classicMapReads.length && classicMapCollect();
             if (!T || !T.player || time < classicMapNext) return;
             classicMapNext = time + (classicMapScan ? 0 : 300);
             T.file !== classicMapWorld && (classicMapWorld = T.file, classicMapSince = time);
@@ -41917,24 +42063,19 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let focus = classicMapScan && classicMapScan.stops[classicMapScan.i],
                 px = focus ? focus.x * 64 + 32 : T.player.pos[0],
                 pz = focus ? focus.z * 64 + 32 : T.player.pos[2];
-            for (let k = classicMapScan ? 3 : 1; k > 0; --k) {
-                let best = null,
-                    bd = 1 / 0;
-                for (let t of Cf) {
-                    if (!classicMapReady(t) || classicMapDone.has(classicMapKey(t.id)) || !classicMapNbrReady(t)) continue;
-                    let d = (t.origin[0] + 32 - px) ** 2 + (t.origin[2] + 32 - pz) ** 2;
-                    d < bd && (bd = d, best = t);
-                }
-                if (!best) return;
-                let key = classicMapKey(best.id);
-                classicMapDone.add(key);
-                try {
-                    let c = classicMapCapture(best, e.smoothtime);
-                    classicMapTiles.set(key, c), classicMapVer++, classicMapPut(key, c);
-                } catch (err) {
-                    classicMapCapturing = !1;
-                }
+            if (classicMapReads.length > 3) return;
+            let todo = [];
+            for (let t of Cf) classicMapDone.has(classicMapKey(t.id)) || classicMapReady(t) && classicMapNbrReady(t) && todo.push([(t.origin[0] + 32 - px) ** 2 + (t.origin[2] + 32 - pz) ** 2, t]);
+            if (!todo.length) return;
+            todo.sort((a, b) => a[0] - b[0]);
+            let end = performance.now() + (classicMapScan ? 40 : 0);
+            try {
+                classicMapBegin();
+                for (let i = 0; i < todo.length && i < classicMapBatchMax && (!i || performance.now() < end); ++i) classicMapDone.add(classicMapKey(todo[i][1].id)), classicMapCapture(todo[i][1], e.smoothtime);
+            } catch (err) {
+                console.warn("map capture failed", err);
             }
+            classicMapEnd();
         },
         classicMapBlock = (r, le, se, a) => {
             let c = document.createElement("canvas");
@@ -43291,7 +43432,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     let nd = gn();
                     Array.isArray(l.o) && J(nd.position, +l.o[0] || 0, +l.o[1] || 0, +l.o[2] || 0), l.s > 0 && Co(nd.scale, l.s), Rn(nd, tgt), Gt(nd, !1), tgt = nd;
                 }
-                this.effects.push(as(l.id, tgt, 0, !1))
+                this.effects.push(Object.assign(as(l.id, tgt, 0, !1), {
+                    glowOn: null
+                }))
             }
         }
         removeSkin() {
@@ -43378,7 +43521,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         if (n.fract >= r.start && n.fract <= r.end)
                             if (n.activeEffects[i] === void 0) {
                                 let l = r.body === 100 ? this.transform : this.body[r.body];
-                                l && (n.activeEffects[i] = r.type === 1 ? as(r.id, l, this.soundPrio, !1) : t7(r.id, l, this.soundPrio, !1))
+                                l && (n.activeEffects[i] = r.type === 1 ? as(r.id, l, this.soundPrio, !1) : t7(r.id, l, this.soundPrio, !1), n.id === 12 ? n.activeEffects[i].glowOn = null : n.id === 8 && (n.activeEffects[i].glowScale = .5))
                             } else {
                                 let l = n.activeEffects[i];
                                 r.type === 1 || (l.fractionLast = l.fractionNow, l.fractionNow = Math.min(1, Math.max(0, 1 - (r.end - n.fract) / (r.end - r.start))))
@@ -45664,7 +45807,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             ME(e, this.chunkAmount), folStream(this.chunksArray), classicWorld && this.file === classicWorld.source && classicWorldSaw();
             let n = 0,
                 o = !1,
-                s = 5,
+                s = classicMapScan ? 48 : 5,
                 i = s * 3,
                 r = 0;
             for (; n < ya.length && !(r >= s);) {
