@@ -1785,7 +1785,7 @@
         classicAoB = null,
         ssao = ee(!1),
         fixSkybox = ee(!1),
-        colors2021 = ee(!1),
+        colors2021 = ee(!0),
         oldColors = ee(!1),
         oldColorsRow = null,
         fixShadowAcne = ee(!1),
@@ -31447,6 +31447,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             localStorage.getItem(from) !== null && localStorage.getItem(to) === null && localStorage.setItem(to, localStorage.getItem(from)), localStorage.removeItem(from);
         } catch (e) {}
     });
+    localStorage.getItem("colors2021Default") || (localStorage.setItem("colors2021Default", "1"), localStorage.removeItem("colors2021"));
     fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
@@ -34433,7 +34434,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 n = [];
             for (let s = 0, i = om.length; s < i; ++s) {
                 let r = om[s];
-                r.remove ? (om.splice(s, 1), --s, --i) : r.transform.visible && (J(e, r.transform.worldMatrix[12], r.transform.worldMatrix[13], r.transform.worldMatrix[14]), r.distance = _o(_t.worldPosition, e), r.distance < gy && n.push(r))
+                r.remove ? (om.splice(s, 1), --s, --i) : r.transform.visible && (J(e, r.transform.worldMatrix[12], r.transform.worldMatrix[13], r.transform.worldMatrix[14]), r.distance = r.first ? -1 : _o(_t.worldPosition, e), r.distance < (r.near || gy) && n.push(r))
             }
             n.sort((s, i) => s.distance - i.distance);
             let o = Math.min(n.length, 16);
@@ -34812,6 +34813,136 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         ky, JE = t => {
             ky = t
         };
+    var glowSkip = new Set([7, 11, 103, 104, 105, 107, 108, 109, 111]),
+        glowIds = null,
+        glowInfo = new Map,
+        glowFlashes = [],
+        glowPlayer = null,
+        glowStick = new Set,
+        glowMat = () => ({
+            visible: !0,
+            worldMatrix: new Float32Array(16)
+        }),
+        glowList = () => {
+            glowIds = new Set;
+            let add = (id, stick) => id != null && !glowSkip.has(id) && (glowIds.add(id), stick && glowStick.add(id)),
+                anim = id => {
+                    let a = id != null && Hu.get(id);
+                    a && (a.effects || []).forEach(v => add(v.id));
+                };
+            Rt.forEach(sk => {
+                let fx = sk.fx;
+                if (!fx) return;
+                ["effectMissile", "effectImpact", "effectTarget", "effectDirImpact"].forEach(k => add(fx[k]));
+                ["animCast", "animChannel", "animImpact"].forEach(k => anim(fx[k]));
+            });
+            [ml, wf, A1, E1].forEach(m => m.forEach(id => add(id)));
+            ma.forEach(b => {
+                let fx = b.fx;
+                fx && (add(fx.stick, !0), add(fx.apply), anim(fx.anim));
+            });
+        },
+        glowAdd = (acc, c, w) => {
+            let r = Math.max(0, c[0]),
+                g = Math.max(0, c[1]),
+                b = Math.max(0, c[2]),
+                m = Math.max(r, g, b);
+            m > .25 && (w *= Math.min(1, m), acc[0] += r / m * w, acc[1] += g / m * w, acc[2] += b / m * w, acc[3] += w);
+        },
+        glowOf = info => {
+            if (glowInfo.has(info.id)) return glowInfo.get(info.id);
+            let acc = [0, 0, 0, 0],
+                size = 0,
+                slot = -1,
+                out = null,
+                part = id => {
+                    let q = k0.get(id);
+                    q && q.blend === 1 && (glowAdd(acc, q.colStart, .6), glowAdd(acc, q.colEnd, .4), size = Math.max(size, Math.max(q.scaleStart, q.scaleEnd) * .35));
+                };
+            info.periods.forEach((p, i) => {
+                if (p.id === 4) {
+                    let k = Math.max(Math.abs(p.params[4]), Math.abs(p.params[6]));
+                    for (let m of p.modifiers) {
+                        let q = m.params;
+                        m.id === 1 && q[0] === 0 && glowAdd(acc, [q[1], q[2], q[3]], 2);
+                        m.id === 2 && q[0] === 0 && (glowAdd(acc, [q[1], q[2], q[3]], 1), glowAdd(acc, [q[5], q[6], q[7]], 1));
+                        m.id === 3 && (k = Math.max(k, Math.min(6, (q[0] + q[3]) / 2)));
+                    }
+                    size = Math.max(size, k), slot < 0 && (slot = i);
+                } else if (p.id === 1 || p.id === 2 || p.id === 6 || p.id === 7) part(p.params[0]);
+                else if (p.id === 5) {
+                    let q = Uv.get(p.params[0]);
+                    q && (glowAdd(acc, q.colStart, 1), glowAdd(acc, q.colEnd, .3));
+                }
+            });
+            for (let v of info.events) v.id < 3 && part(v.params[0]);
+            if (acc[3] > 0 && !info.periods.some(p => p.id === 0)) {
+                let c = [acc[0] / acc[3], acc[1] / acc[3], acc[2] / acc[3]],
+                    m = Math.max(...c);
+                c = c.map(v => v / m);
+                if (1 - Math.min(...c) > .25) {
+                    let r = Math.max(5, Math.min(10, 4.4 + size * 2.2)),
+                        k = glowStick.has(info.id) ? .55 : 1.1;
+                    out = {
+                        col: c.map(v => v * k),
+                        range: r * r,
+                        slot
+                    };
+                }
+            }
+            return glowInfo.set(info.id, out), out;
+        },
+        glowLight = (g, near = 3600) => {
+            let l = WE(g.col, g.range, glowMat());
+            return l.near = near, l;
+        },
+        glowTick = (s, dt, now) => {
+            if (s.glowOn === void 0) {
+                glowIds || glowList();
+                let g = oe.effectGlow !== !1 && glowIds.has(s.info.id) ? glowOf(s.info) : null;
+                s.glowOn = g;
+                if (g && s.visible && s.info.duration <= .1) {
+                    let l = glowLight(g);
+                    l.transform.worldMatrix.set(s.transform.worldMatrix), l.born = now, l.col = g.col, l.value[3] = g.range, glowFlashes.push(l), s.glowOn = null;
+                    return;
+                }
+            }
+            let g = s.glowOn;
+            if (!g) return;
+            s.glow || (s.glow = glowLight(g), s.glowBorn = now);
+            let l = s.glow,
+                m = g.slot >= 0 && s.periodData[g.slot] && s.periodData[g.slot].worldMatrix || s.transform.worldMatrix;
+            l.transform.visible = !!s.visible;
+            if (!s.visible) return;
+            l.transform.worldMatrix.set(m);
+            let k = Math.min(1, (now - s.glowBorn) / .12 + .2);
+            s.timeEnd > 0 && (k *= Math.min(1, Math.max(0, s.timeEnd - now) / .25));
+            for (let i = 0; i < 3; ++i) l.value[i] = g.col[i] * k;
+        },
+        glowFlashTick = now => {
+            for (let i = glowFlashes.length; i--;) {
+                let l = glowFlashes[i],
+                    k = 1 - (now - l.born) / .35;
+                if (k <= 0 || k > 1.01 || l.remove) {
+                    l.remove = !0, glowFlashes.splice(i, 1);
+                    continue;
+                }
+                for (let c = 0; c < 3; ++c) l.value[c] = l.col[c] * k;
+            }
+        },
+        glowPlayerTick = () => {
+            let p = T && T.player,
+                on = oe.effectGlow !== !1 && p && !p.rpHidden && p.visual && p.stats && p.stats.alive;
+            if (!on) return void(glowPlayer && (glowPlayer.transform.visible = !1));
+            glowPlayer && om.indexOf(glowPlayer) >= 0 || (glowPlayer = glowLight({
+                col: [.5, .44, .34],
+                range: 81
+            }), glowPlayer.first = !0);
+            let m = glowPlayer.transform.worldMatrix,
+                t = p.visual.transform.position,
+                v = p.mount ? p.mount.transform.position : t;
+            glowPlayer.transform.visible = !0, m[12] = v[0], m[13] = v[1] + 1.4, m[14] = v[2];
+        };
     var Ho = [],
         Ca = [],
         Sa = [],
@@ -34844,8 +34975,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         }
                     }!f && c && (a.end(s, l.params, s.periodData[r]), s.periodData[r] = void 0)
                 }
-                s.visible && s.returnTransform && s.transform.parent === null && Gt(s.transform, !1), fxCur = null
+                s.visible && s.returnTransform && s.transform.parent === null && Gt(s.transform, !1), fxCur = null, glowTick(s, t, e)
             }
+            glowFlashTick(e), glowPlayerTick()
         },
         xy = [],
         My = (t, e, n, o) => xy.length > 0 ? kN(xy.pop(), t, e, n, o) : yN(t, e, n, o),
@@ -34865,7 +34997,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         kN = (t, e, n, o, s) => (t.info = e, t.priority = o, t.transform = n, t.returnTransform = s, t),
         wN = t => (t.fxTag = void 0, t.visible = !0, t.fractionNow = 0, t.fractionLast = 0, t.timeEnd = 0, t.periodData.length = 0, t.done = !1, t.loops = 0, t),
         u1 = t => {
-            PN(t), t.returnTransform && Ws(t.transform), xy.push(wN(t))
+            t.glow && (t.glow.remove = !0, t.glow = null), t.glowOn = void 0, PN(t), t.returnTransform && Ws(t.transform), xy.push(wN(t))
         },
         si = (t, e, n, o) => {
             let s = ju.get(t),
@@ -41319,6 +41451,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 aa(s.meshes.waterubo), s.meshes.waterHeight && (Gn("waterHeight", s.meshes.waterHeight, 0, e), oe.classicWaterLook && Gn("waterProps", s.meshes.waterProps || waterPropsEmpty || (waterPropsEmpty = waterPropsTexture(null)), 0, e), oe.classicWaterLook && Gn("waterTexH", s.meshes.waterTex || waterTexZero || (waterTexZero = waterTexTexture(1, 1, new Uint8Array(4))), 0, e), Zu(e)), classicWaterUniforms(e, s), Rc(n9, e, N.TRIANGLES)
             }
         };
+    var classicCamCorners = [
+        [-1, 1],
+        [1, 1],
+        [-1, -1],
+        [1, -1]
+    ];
     var l9 = t => {
             r5(), W6(), HE(t), a7(), o9(), RE(), $E(), O7(), N7(), e9()
         },
@@ -43151,7 +43289,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         setSkin(e, n, o) {
             this.skin !== void 0 && (this.removeSkin(), this.cDistLast = 0, this.hasDied = !1, this.deathTimer.reset(0, 0), this.removeColor(Qn.death)), this.skin = $v.get(e);
             let s = Bv.get(this.skin.soundset);
-            this.soundset = s.sounds, this.stepset = Ov.get(s.steps).steps, this.skeleton = Nv.get(this.skin.skeleton), this.animset = VI[this.animsetId = this.skin.animset], this.colPrim = n || this.skin.colPrim, this.colSec = o || this.skin.colSec;
+            this.soundset = s.sounds, this.stepset = Ov.get(s.steps).steps, this.skeleton = Nv.get(this.skin.skeleton), this.animset = VI[this.animsetId = this.skin.animset], this.canSwim = this.animset.includes(ms), this.colPrim = n || this.skin.colPrim, this.colSec = o || this.skin.colSec;
             let i = qI[this.skin.animset];
             for (let r = 0; r < this.skin.body.length; ++r) {
                 let l = this.skin.body[r],
@@ -43281,7 +43419,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     o = this.fraction(.2, e),
                     s = this.fraction(.7, e);
                 if (this.entity.inWater > 0) {
-                    if (this.entity.inWater < this.entity.radius * 2) this.walking ? this.entity.inWater < this.entity.radius ? (o || s) && (this.playSound(n ? 55 : this.entity.inWater > this.entity.radius / 2 ? 127 : 128, !1), this.watersplash(92)) : (o || s) && (o && this.playSound(129, !1), this.watersplash(93)) : (o || s) && this.watersplash(93);
+                    if (!this.canSwim || this.entity.inWater < this.entity.radius * 2) this.walking ? !this.canSwim || this.entity.inWater < this.entity.radius ? (o || s) && (this.playSound(n ? 55 : this.entity.inWater > this.entity.radius / 2 ? 127 : 128, !1), this.watersplash(92)) : (o || s) && (o && this.playSound(129, !1), this.watersplash(93)) : (o || s) && this.watersplash(93);
                     else if (this.entity.inWater > 3 && (o || s) && Math.random() < .5) {
                         let i = this.transform.position;
                         Ri(153, void 0, i[0], i[1], i[2], 0, 0, 0, !1)
@@ -43290,7 +43428,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
         }
         calculateCycleSpeed() {
-            this.falling ? this.speed = 1.5 : this.walking ? this.entity.inWater < this.entity.radius ? this.speed = this.entity.speed / 20 * (this.entity.steer[1] === -1 ? 1.3 : 1) * .45 / (.4 + this.entity.size * .6) : this.speed = this.entity.speed / 20 * .2 : this.speed = .5, this.speed *= this.speedMultiplier
+            this.falling ? this.speed = 1.5 : this.walking ? !this.canSwim || this.entity.inWater < this.entity.radius ? this.speed = this.entity.speed / 20 * (this.entity.steer[1] === -1 ? 1.3 : 1) * .45 / (.4 + this.entity.size * .6) : this.speed = this.entity.speed / 20 * .2 : this.speed = .5, this.speed *= this.speedMultiplier
         }
         fraction(e, n, o = this.cycleOne) {
             return o >= e && o - this.speed * n < e
@@ -44745,12 +44883,38 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             } else _1(0)
         }
+        classicCamZoom(e) {
+            let want = oe.cameraZoom,
+                near = [0, 0, 0],
+                corner = [0, 0, 0],
+                from = [0, 0, 0],
+                dir = [0, 0, 0],
+                inv = [0, 0, 0],
+                n = want;
+            J(_t.transform.position, 0, 1, -want), mc(_t, !1);
+            let base = Bo([0, 0, 0], [0, 1, 0], tn.worldMatrix);
+            Qi(_t, near, [0, 0]), rn(dir, near, base);
+            if (want > 0 && T.cameraGrid) {
+                fd(inv, dir);
+                for (let c of classicCamCorners) {
+                    Qi(_t, corner, c), rn(from, corner, near), Xn(from, base, from);
+                    for (let t of T.cameraGrid.queryRay(from, dir, inv)) {
+                        let k = $c(t[0], t[1], t[2], from, dir, !0);
+                        k < 1 && k >= 0 && (n = Math.min(n, want * k));
+                    }
+                }
+            }
+            n = n < want ? Math.max(.3, n - .15) : want;
+            let cur = this.smoothZoom;
+            this.camBlocked = n < want || this.camBlocked && cur < want - .01;
+            this.smoothZoom = this.camBlocked && cur < n ? Math.min(n, cur + e * 20) : n;
+        }
         handleCamera2023(e) {
             if (ut(tn.position, this.mount ? this.mount.transform.position : this.visual.transform.position), tn.rotation[0] = Math.max(-1.5, Math.min(1.5, Hn[1] * .7)), !it.lmb.down && !it.rmb.down && !ns.enabled && (this.steer[0] !== 0 || this.steer[1] !== 0)) {
                 let u = Jl(this.rot, Hn[0]) * Math.min(1, e * 2);
                 u !== 0 && (Math.abs(u) > .03 * e ? (u = u > 0 ? Math.max(u, Math.min(1, .6 * e)) : Math.min(u, Math.max(1, -.6 * e)), Hn[0] -= u) : Hn[0] = this.rot)
             }
-            tn.rotation[1] = Hn[0], Gt(tn, !1), this.smoothZoom = oe.cameraZoom, J(_t.transform.position, 0, 1, -oe.cameraZoom), mc(_t, !1);
+            tn.rotation[1] = Hn[0], Gt(tn, !1), this.classicCamZoom(e), J(_t.transform.position, 0, 1, -this.smoothZoom), mc(_t, !1);
             let m = _t.transform.worldMatrix,
                 cl = v => Math.max(0, Math.min(T.bounds, v));
             tn.position[1] += Math.max(0, T.getHeight(cl(m[12]), cl(m[14])) - m[13]) + 2 * Math.tan(_t.fov * Math.PI / 360) * (_t.near || .1), Gt(tn, !1), mc(_t, !1);
