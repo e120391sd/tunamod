@@ -1825,9 +1825,9 @@
         mountReskins = ee(!0),
         fullDistantTerrain = ee(!1),
         classicSsaoCamFrag = `#version 300 es
-precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform sampler2D aoDepth;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec2 vUv;out vec4 fragColor;const int zr=16;const float Ul=float(zr);const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));float zn;float K21;float ic;float lzc(vec2 uv){float d=texture(aoDepth,uv).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}float rand(vec2 co){return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);}const float Fc=0.03;const float Lc=0.0000005;const float radius=0.004;const vec2 dq=vec2(0.0,0.001);const vec2 ql=vec2(0.001,0.0);vec3 normal_from_depth(float BS,vec2 texcoords){vec3 p1=vec3(dq,K21*(ic-1.0/lzc(texcoords+dq)));vec3 p2=vec3(ql,K21*(ic-1.0/lzc(texcoords+ql)));vec3 Ip=cross(p1,p2);Ip.z=-Ip.z;return normalize(Ip);}void main(){zn=fog[1][1];K21=zn*0.1/(zn-0.1);float zc=lzc(vUv);ic=1.0/zc;float BS=clamp(((zn+0.1)/(zn-0.1)-2.0*zn*0.1/((zn-0.1)*zc))*0.5+0.5,0.0,1.0);vec3 tj=vec3(vUv.xy,BS);vec3 Ip=normal_from_depth(BS,vUv);float SB=zn;float qh=(2.0*0.1*SB)/(SB+0.1-BS*(SB-0.1))/SB;float XZ=radius/qh;float NJ=0.0;vec3 vpc=vec3((vUv*2.0-1.0)*zc/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-zc);vec3 wpc=transpose(mat3(viewMatrix))*(vpc-viewMatrix[3].xyz);float cs=exp2(ceil(log2(max(2.0*zc/(projectionMatrix[1][1]*resolution.y),1e-4))));vec3 cw=floor(wpc/cs);vec2 sd=fract(cw.xz*vec2(0.1031,0.1137)+cw.y*vec2(0.0973,0.0891)+cs*0.37);vec3 uH=normalize(vec3(rand(sd.xy),rand(sd.yx),rand(sd.xy*1.5)));for(int i=0;i<zr;i++){vec3 Jm=XZ*reflect(Rs[i],uH);vec3 HZ=tj+sign(dot(Jm,Ip))*Jm;float difference=K21*(1.0/lzc(clamp(HZ.xy,0.0,1.0))-ic);NJ+=step(Lc,difference)*(1.0-smoothstep(Lc,Fc,difference));}NJ*=(1.0-smoothstep(0.6,1.0,qh));NJ*=(1.0/Ul);NJ=pow(NJ,1.7);float QE=clamp(0.1+1.0-NJ,0.0,1.0);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
+precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform sampler2D aoDepth;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec2 vUv;out vec4 fragColor;const int zr=16;const float Ul=float(zr);const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));float zn;float K21;float ic;float lzc(vec2 uv){float d=textureLod(aoDepth,uv,0.0).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}float rand(vec2 co){return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);}const float Fc=0.03;const float Lc=0.0000005;const float radius=0.004;const vec2 dq=vec2(0.0,0.001);const vec2 ql=vec2(0.001,0.0);vec3 normal_from_depth(float BS,vec2 texcoords){vec3 p1=vec3(dq,K21*(ic-1.0/lzc(texcoords+dq)));vec3 p2=vec3(ql,K21*(ic-1.0/lzc(texcoords+ql)));vec3 Ip=cross(p1,p2);Ip.z=-Ip.z;return normalize(Ip);}void main(){zn=fog[1][1];K21=zn*0.1/(zn-0.1);float zc=lzc(vUv);ic=1.0/zc;float BS=clamp(((zn+0.1)/(zn-0.1)-2.0*zn*0.1/((zn-0.1)*zc))*0.5+0.5,0.0,1.0);vec3 tj=vec3(vUv.xy,BS);vec3 Ip=normal_from_depth(BS,vUv);float SB=zn;float qh=(2.0*0.1*SB)/(SB+0.1-BS*(SB-0.1))/SB;float XZ=radius/qh;float NJ=0.0;if(qh>=1.0){fragColor=vec4(1.0);return;}vec3 vpc=vec3((vUv*2.0-1.0)*zc/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-zc);vec3 wpc=transpose(mat3(viewMatrix))*(vpc-viewMatrix[3].xyz);float cs=exp2(ceil(log2(max(2.0*zc/(projectionMatrix[1][1]*resolution.y),1e-4))));vec3 cw=floor(wpc/cs);vec2 sd=fract(cw.xz*vec2(0.1031,0.1137)+cw.y*vec2(0.0973,0.0891)+cs*0.37);vec3 uH=normalize(vec3(rand(sd.xy),rand(sd.yx),rand(sd.xy*1.5)));for(int i=0;i<zr;i++){vec3 Jm=XZ*reflect(Rs[i],uH);vec3 HZ=tj+sign(dot(Jm,Ip))*Jm;float difference=K21*(1.0/lzc(clamp(HZ.xy,0.0,1.0))-ic);NJ+=step(Lc,difference)*(1.0-smoothstep(Lc,Fc,difference));}NJ*=(1.0-smoothstep(0.6,1.0,qh));NJ*=(1.0/Ul);NJ=pow(NJ,1.7);float QE=clamp(0.1+1.0-NJ,0.0,1.0);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
         classicSsaoBlurFrag = `#version 300 es
-precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform Screen{vec2 resolution;};in vec2 vUv;uniform int step;float weight[5]=float[5](0.227027,0.1945946,0.1216216,0.054054,0.016216);out vec4 fragColor;void main(){vec2 KQ=2.0/resolution;vec3 result=vec3(1.0);if(step==0){result=texture(inputA,vUv).rgb*weight[0];for(int i=1;i<5;++i){result+=0.5*(texture(inputA,clamp(vUv+vec2(KQ.x*float(i),0.0),0.0,1.0)).rgb+texture(inputA,clamp(vUv+vec2(KQ.x*(float(i)-0.5),0.0),0.0,1.0)).rgb)*weight[i];result+=0.5*(texture(inputA,clamp(vUv-vec2(KQ.x*float(i),0.0),0.0,1.0)).rgb+texture(inputA,clamp(vUv-vec2(KQ.x*(float(i)-0.5),0.0),0.0,1.0)).rgb)*weight[i];}}else{result=texture(inputA,vUv).rgb*weight[0];for(int i=1;i<5;++i){result+=0.5*(texture(inputA,clamp(vUv+vec2(0.0,KQ.y*float(i)),0.0,1.0)).rgb+texture(inputA,clamp(vUv+vec2(0.0,KQ.y*(float(i)-0.5)),0.0,1.0)).rgb)*weight[i];result+=0.5*(texture(inputA,clamp(vUv-vec2(0.0,KQ.y*float(i)),0.0,1.0)).rgb+texture(inputA,clamp(vUv-vec2(0.0,KQ.y*(float(i)-0.5)),0.0,1.0)).rgb)*weight[i];}}if(step==1){result=result*texture(inputB,vUv).rgb;}fragColor=vec4(result,1.0);}`,
+precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform Screen{vec2 resolution;};in vec2 vUv;uniform int step;const float weight[5]=float[5](0.227027,0.1945946,0.1216216,0.054054,0.016216);out vec4 fragColor;void main(){vec2 KQ=2.0/resolution;vec3 result=vec3(1.0);if(step==0){result=texture(inputA,vUv).rgb*weight[0];for(int i=1;i<5;++i){result+=0.5*(texture(inputA,clamp(vUv+vec2(KQ.x*float(i),0.0),0.0,1.0)).rgb+texture(inputA,clamp(vUv+vec2(KQ.x*(float(i)-0.5),0.0),0.0,1.0)).rgb)*weight[i];result+=0.5*(texture(inputA,clamp(vUv-vec2(KQ.x*float(i),0.0),0.0,1.0)).rgb+texture(inputA,clamp(vUv-vec2(KQ.x*(float(i)-0.5),0.0),0.0,1.0)).rgb)*weight[i];}}else{result=texture(inputA,vUv).rgb*weight[0];for(int i=1;i<5;++i){result+=0.5*(texture(inputA,clamp(vUv+vec2(0.0,KQ.y*float(i)),0.0,1.0)).rgb+texture(inputA,clamp(vUv+vec2(0.0,KQ.y*(float(i)-0.5)),0.0,1.0)).rgb)*weight[i];result+=0.5*(texture(inputA,clamp(vUv-vec2(0.0,KQ.y*float(i)),0.0,1.0)).rgb+texture(inputA,clamp(vUv-vec2(0.0,KQ.y*(float(i)-0.5)),0.0,1.0)).rgb)*weight[i];}}if(step==1){result=result*texture(inputB,vUv).rgb;}fragColor=vec4(result,1.0);}`,
         checkRow = (label, store, target, anchor, needsReload) => {
             let row = document.createElement("div"),
                 name = document.createElement("div"),
@@ -8918,20 +8918,24 @@ void main() {
                 attributeLocations: p
             };
             g.transparent && !g.blendFunc.src && Ju(g, N.SRC_ALPHA, N.ONE_MINUS_SRC_ALPHA);
+            let far = /gl_FragDepth=(0.99999d);/.exec(e);
+            far && t.trimEnd().endsWith("}") && (e = e.replace(far[0], ""), t = t.trimEnd().slice(0, -1) + "gl_Position.z=gl_Position.w*" + (2 * +far[1] - 1).toFixed(7) + ";}");
             let v = Y4(t, N.VERTEX_SHADER),
                 _ = Y4(e, N.FRAGMENT_SHADER);
             for (let b = 0; b < p.length; ++b) N.bindAttribLocation(g.program, b, p[b]);
-            if (N.attachShader(g.program, v), N.attachShader(g.program, _), N.linkProgram(g.program), !N.getProgramParameter(g.program, N.LINK_STATUS)) {
+            N.attachShader(g.program, v), N.attachShader(g.program, _), N.linkProgram(g.program);
+            g.checkLink = () => {
+                if (g.checkLink = null, N.getProgramParameter(g.program, N.LINK_STATUS)) return;
                 let b = N.getShaderParameter(v, N.COMPILE_STATUS),
                     y = N.getShaderParameter(_, N.COMPILE_STATUS),
                     k = `Shader program ${g.id} link failed: vertex=${b} fragment=${y} contextLost=${N.isContextLost()}`,
                     C = `link: ${N.getProgramInfoLog(g.program)}; vertex: ${N.getShaderInfoLog(v)}; fragment: ${N.getShaderInfoLog(_)}`;
                 console.warn(k, C), window.reportClientError && window.reportClientError("webgl", k, "", C)
-            }
+            };
             return N.deleteShader(v), N.deleteShader(_), g
         },
         Q4 = (t, e) => {
-            N.useProgram(t.program), lt.currentProgram = t.id;
+            t.checkLink && t.checkLink(), N.useProgram(t.program), lt.currentProgram = t.id;
             let n = N.getProgramParameter(t.program, N.ACTIVE_UNIFORMS),
                 o = 0,
                 s = 2;
@@ -9011,14 +9015,10 @@ void main() {
         classicShadowVertFrag = t => classicPlain || t.indexOf("vec3 b(vec3 c,vec3 d,vec3 e,vec3 f,float g,vec3 h,float i)") < 0 || t.indexOf("in vec3 vNormal;") < 0 || t.indexOf("uniform sampler2DShadow shadowMaps[2];") < 0 ? t : t.replace("uniform sampler2DShadow shadowMaps[2];", "uniform sampler2DShadow shadowMaps[2];in vec3 vShC0;").replace(/vec4 (\w+)=shw\(shadowPVMatrix\[0\]\*\(vWorldPos\+vec4\(normalize\(vNormal\)\*\([0-9.]+\),0\.0\)\)\);vec3 (\w+)=\(\1\.xyz\/\1\.w\)\*0\.5\+0\.5;/g, t.indexOf("if(o.a<0.7)discard;") >= 0 ? "vec3 $2=vShC0+vec3(0.0,0.0,-0.001);" : "vec3 $2=vShC0;"),
         classicShadowVert = t => classicPlain || t.indexOf("out vec3 vNormal;") < 0 || t.indexOf("vNormal=normalize(mat3(worldMatrix)*normal);") < 0 || t.indexOf("gl_Position=projectionViewMatrix*vWorldPos;}") < 0 || t.indexOf("uniform Shadows") >= 0 || t.indexOf("void main(){") < 0 ? t : t.replace("void main(){", "uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};out vec3 vShC0;vec4 shv(vec4 p){p.x=2.0/(1.0+exp(-10.0*p.x))-1.0;p.y=2.0/(1.0+exp(-10.0*p.y))-1.0;return p;}void main(){").replace("gl_Position=projectionViewMatrix*vWorldPos;}", "{vec4 shp=shv(shadowPVMatrix[0]*(vWorldPos+vec4(vNormal*" + ((t.indexOf("out vec4 vColor;") >= 0 ? .1 : .2) * classicShadowNormalScale).toFixed(4) + ",0.0)));vShC0=(shp.xyz/shp.w)*0.5+0.5;}gl_Position=projectionViewMatrix*vWorldPos;}"),
         Y4 = (t, e) => {
-            t = classicOceanShader(classicShadowVert(classicShadowNoFade(classicShadowVertFrag(classicShadowNormalOffset(classicShadowWarpSrc(t))))));
+            t = classicShadowVert(classicShadowNoFade(classicShadowVertFrag(classicShadowNormalOffset(classicShadowWarpSrc(t)))));
             if (Xv[t] !== void 0) return Xv[t];
             let n = Xv[t] = N.createShader(e);
-            if (N.shaderSource(n, t), N.compileShader(n), !N.getShaderParameter(n, N.COMPILE_STATUS)) {
-                let o = N.getShaderInfoLog(n),
-                    i = (e === N.VERTEX_SHADER ? "Vertex" : "Fragment") + " shader compile failed: " + o;
-                console.warn(i)
-            }
+            N.shaderSource(n, t), N.compileShader(n);
             return n
         },
         Oc = t => {
@@ -14010,13 +14010,13 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
 float wTerrBase(vec2 p){vec2 g=clamp((p-verts[0].xz)/2.6666667,vec2(0.0),vec2(23.999));ivec2 i=ivec2(g);vec2 f=g-vec2(i);if(f.x+f.y<1.0)return texelFetch(waterHeight,i,0).r*(1.0-f.x-f.y)+texelFetch(waterHeight,i+ivec2(0,1),0).r*f.y+texelFetch(waterHeight,i+ivec2(1,0),0).r*f.x;return texelFetch(waterHeight,i+ivec2(1,0),0).r*(1.0-f.y)+texelFetch(waterHeight,i+ivec2(0,1),0).r*(1.0-f.x)+texelFetch(waterHeight,i+ivec2(1,1),0).r*(f.x+f.y-1.0);}
 float wProp(vec2 p){vec2 g=clamp((p-verts[0].xz)*${(waterPropRes / 64).toFixed(1)}-0.5,vec2(0.0),vec2(${(waterPropRes - 1.001).toFixed(3)}));ivec2 i=ivec2(g);vec2 f=g-vec2(i);float a=texelFetch(waterProps,i,0).r;float b=texelFetch(waterProps,i+ivec2(1,0),0).r;float c=texelFetch(waterProps,i+ivec2(0,1),0).r;float d=texelFetch(waterProps,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}float wTerr(vec2 p){return max(wTerrBase(p)+${waterTexLift.toFixed(3)}*texture(waterTexH,clamp((p-verts[0].xz)/64.0,vec2(0.0),vec2(1.0))).r,wProp(p));}
 float wMask(vec2 p){vec2 g=clamp((p-verts[0].xz)/2.6666667,vec2(0.0),vec2(23.999));ivec2 i=ivec2(g);vec2 f=g-vec2(i);float a=mix(texelFetch(waterHeight,i,0).g,texelFetch(waterHeight,i+ivec2(1,0),0).g,f.x);float b=mix(texelFetch(waterHeight,i+ivec2(0,1),0).g,texelFetch(waterHeight,i+ivec2(1,1),0).g,f.x);return mix(a,b,f.y);}
-float wcH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wcH(i),wcH(i+vec2(1,0)),f.x),mix(wcH(i+vec2(0,1)),wcH(i+vec2(1,1)),f.x),f.y);}vec3 wcCol(int k,vec2 p){vec2 f=(p-verts[0].xz)/64.0;f+=vec2(wcN(p/19.0)-0.5,wcN(p/19.0+7.3)-0.5)*0.45+vec2(wcN(p/6.0+3.1)-0.5,wcN(p/6.0+9.7)-0.5)*0.12;f=clamp(f,0.0,1.0);return mix(mix(classicWCols[k],classicWCols[3+k],f.x),mix(classicWCols[6+k],classicWCols[9+k],f.x),f.y);}
+float wcH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wcH(i),wcH(i+vec2(1,0)),f.x),mix(wcH(i+vec2(0,1)),wcH(i+vec2(1,1)),f.x),f.y);}vec2 wcF(vec2 p){vec2 f=(p-verts[0].xz)/64.0;f+=vec2(wcN(p/19.0)-0.5,wcN(p/19.0+7.3)-0.5)*0.45+vec2(wcN(p/6.0+3.1)-0.5,wcN(p/6.0+9.7)-0.5)*0.12;return clamp(f,0.0,1.0);}vec3 wcCol(int k,vec2 f){return mix(mix(classicWCols[k],classicWCols[3+k],f.x),mix(classicWCols[6+k],classicWCols[9+k],f.x),f.y);}
 void main(){if(wMask(vWorldPos.xz)>0.5)discard;vec2 wUv=vUv/max(classicWUv,1.0);float dist=length(cameraPosition-vWorldPos.xyz);${classicFogCut.split("vCameraDistance").join("dist")}
 float depth=(
 #SHADOWS
 ==1)?max(0.0,vWorldPos.y-wTerr(vWorldPos.xz))*0.25:1.0;float speed=classicWSpeed*0.01;float vis=classicWVis/100.0;float wave=0.0;vec2 dir=vec2(1.0,0.0);float wiggle=1.0;
 for(int i=0;i<2;++i){float off=1.0/3.0*float(i);float t=mod(time*0.2+off,1.0)*3.141;float sppd=speed+0.2;vec2 shift=vec2(sppd*dir.y*t+off,sppd*dir.x*t+off);float curve=abs(sin(t));wave+=texture(waterWave,wUv.yx*0.5+shift).r*curve;wiggle+=((sin((wUv.x+shift.y)*10.0)+cos((wUv.y+shift.x)*10.0))*curve*(0.2+sppd*0.6));}
-vec3 colFoam=classicWOn>0.5?wcCol(0,vWorldPos.xz):watercolors[0];vec3 colShallow=classicWOn>0.5?wcCol(1,vWorldPos.xz):watercolors[1];vec3 colDeep=classicWOn>0.5?wcCol(2,vWorldPos.xz):watercolors[2];vec4 bigwave=texture(waterLines,wUv.yx+time*speed*2.0+wave*0.1);
+vec2 wcf=classicWOn>0.5?wcF(vWorldPos.xz):vec2(0.0);vec3 colFoam=classicWOn>0.5?wcCol(0,wcf):watercolors[0];vec3 colShallow=classicWOn>0.5?wcCol(1,wcf):watercolors[1];vec3 colDeep=classicWOn>0.5?wcCol(2,wcf):watercolors[2];vec4 bigwave=texture(waterLines,wUv.yx+time*speed*2.0+wave*0.1);
 vec4 wet_c=vec4(colFoam,0.0);vec4 foam_c=vec4(colFoam,0.9);vec4 blub_c=vec4(mix(colFoam,colShallow,0.9)*0.8,0.5)+speed*0.1;vec4 shallow_c=vec4(colShallow,0.4)+bigwave*0.05;vec4 water_c=vec4(mix(colShallow,colDeep,0.5),0.8-vis*0.4)+bigwave*0.08;vec4 deep_c=vec4(colDeep,1.4-vis*0.8)+bigwave*0.12;
 float wet_r=0.03+0.01*wave;float foam_r=wet_r+0.02+speed*0.05+0.03*wave+wiggle*0.02;float blub_r=foam_r+(0.05+speed*0.5*wave+wiggle*0.05)*vis;float shallow_r=blub_r+(0.2+speed*0.2-wave*0.1)*vis;float water_r=shallow_r+(0.2)*vis;
 vec4 result=vec4(0.0);if(depth<wet_r){result=mix(wet_c,foam_c,smoothstep(0.0,wet_r,depth));}else if(depth<foam_r){result=mix(foam_c,blub_c,smoothstep(wet_r,foam_r,depth));}else if(depth<blub_r){result=mix(blub_c,shallow_c,smoothstep(foam_r+(blub_r-foam_r)*0.3,blub_r,depth));}else if(depth<shallow_r){result=mix(shallow_c,water_c,smoothstep(blub_r+(shallow_r-blub_r)*0.4,shallow_r,depth));}else{result=mix(water_c,deep_c,smoothstep(water_r,1.0,depth));}
@@ -14072,7 +14072,7 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
     }).join("");
     var ctTerrainFrag = `#version 300 es
 precision highp float;precision highp int;uniform Circle{vec4 circlePos;vec4 circleInfo;};precision highp sampler2DShadow;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
-#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;uniform MeshTerrain{mat4 modelMatrix;vec4 ctInfo[16];vec4 ctLayer[4];vec4 ctMeta;int quadrant;};precision highp sampler2DArray;uniform sampler2DArray atlas;uniform sampler2DArray ctWeights;uniform sampler2DArray ctDiffuse;uniform float ctUvMul;in vec3 vLight;in vec3 vNormal;in vec3 vViewDir;in vec3 vUvChannel;in vec2 vCt;vec4 R;float D;vec2 ut;vec2 gx;vec2 gy;void cc(vec4 c,float v,vec4 i){float b=max(max(c.r,c.g),c.b);float w=pow(smoothstep(i.y,max(i.z,i.y+0.001),b)*v,2.5);D+=i.w*w;R+=vec4(c.rgb*min(1.0,v*0.5+0.7)*w,w);}vec4 ct(float sc,float ly){return textureGrad(ctDiffuse,vec3(ut*sc,ly),gx*sc,gy*sc);}out vec4 fragColor;void main(){ut=vec2(vWorldPos.x,vWorldPos.z)/(4.0*max(ctUvMul,1.0));gx=dFdx(ut)*${classicTerrainBlur.toFixed(2)};gy=dFdy(ut)*${classicTerrainBlur.toFixed(2)};${classicFogCut}vec4 x=textureLod(atlas,vUvChannel,0.0);if(x.r==1.0&&x.g==1.0&&x.b==1.0)discard;R=vec4(0.0);D=0.0;int n=int(ctMeta.y+0.5);float bw=-1.0;vec3 bs=vec3(1.0,0.0,0.0);vec4 w0=textureLod(ctWeights,vec3(vCt,ctMeta.x),0.0);vec4 w1=n>4?textureLod(ctWeights,vec3(vCt,ctMeta.x+1.0),0.0):vec4(0.0);vec4 w2=n>8?textureLod(ctWeights,vec3(vCt,ctMeta.x+2.0),0.0):vec4(0.0);vec4 w3=n>12?textureLod(ctWeights,vec3(vCt,ctMeta.x+3.0),0.0):vec4(0.0);${ctSlotsGlsl}if(R.a<1e-5){vec4 c=ct(bs.x,bs.y);R=vec4(c.rgb,1.0);D=bs.z;}vec3 col=R.rgb/(R.a*0.85);float det=D/R.a;float y=1.0;if(a==1&&vCameraDistance<shadowRange[2]){float az=smoothstep(shadowRange[1],shadowRange[2],vCameraDistance);if(vCameraDistance>shadowRange[0]){vec4 aa=shadowPVMatrix[1]*(vWorldPos);vec3 ab=(aa.xyz/aa.w)*0.5+0.5;y=texture(shadowMaps[1],ab);}else{vec4 aa=shadowPVMatrix[0]*(vWorldPos);vec3 ab=(aa.xyz/aa.w)*0.5+0.5;y=texture(shadowMaps[0],ab);}y=max(y,az);}vec3 nm=normalize(vNormal);float lam=max(0.0,dot(nm,worldlight[2]));float sc=0.0;if(lam>0.0){lam=min(clamp(lam,0.0,1.0),y);sc=pow(max(dot(reflect(-worldlight[2],nm),vViewDir),0.0),8.5)*2.0;}float db=length(col)*3.0*det;float lb=db-0.5;float li=lb*lb*lb*0.7+0.25;float sb=max(lb*lam,0.0);float sp=sb*sb*sb*1.2;if(db>1.2){sp*=1.3;li*=1.3;}sc*=sp*(ctUvMul>1.5?0.0:1.0);vec3 r=col*worldlight[1]+col*worldlight[0]*lam*0.65+vec3(sc)*0.15+vLight*li;float ac=distance(vWorldPos.xz,circlePos.xz);float ad=min(1.0,max(0.0,4.0-abs(vWorldPos.y-circlePos.y)));if(ac<circlePos.w+0.1&&ad>0.0){r=mix(r,circleInfo.rgb,ad*circleInfo.a*((ac<circlePos.w?ac/circlePos.w*0.5:0.0)+max(0.,(0.1-abs(circlePos.w-ac))/0.1)));}float ae=(1.0-smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=vec4(mix(fog[0],r,ae),1.0);}`;
+#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;uniform MeshTerrain{mat4 modelMatrix;vec4 ctInfo[16];vec4 ctLayer[4];vec4 ctMeta;int quadrant;};precision highp sampler2DArray;uniform sampler2DArray atlas;uniform sampler2DArray ctWeights;uniform sampler2DArray ctDiffuse;uniform float ctUvMul;in vec3 vLight;in vec3 vNormal;in vec3 vViewDir;in vec3 vUvChannel;in vec2 vCt;vec4 R;float D;vec2 ut;vec2 gx;vec2 gy;void cc(vec4 c,float v,vec4 i){float b=max(max(c.r,c.g),c.b);float w=smoothstep(i.y,max(i.z,i.y+0.001),b)*v;w*=w*sqrt(w);D+=i.w*w;R+=vec4(c.rgb*min(1.0,v*0.5+0.7)*w,w);}vec4 ct(float sc,float ly){return textureGrad(ctDiffuse,vec3(ut*sc,ly),gx*sc,gy*sc);}out vec4 fragColor;void main(){ut=vec2(vWorldPos.x,vWorldPos.z)/(4.0*max(ctUvMul,1.0));gx=dFdx(ut)*${classicTerrainBlur.toFixed(2)};gy=dFdy(ut)*${classicTerrainBlur.toFixed(2)};${classicFogCut}vec4 x=textureLod(atlas,vUvChannel,0.0);if(x.r==1.0&&x.g==1.0&&x.b==1.0)discard;R=vec4(0.0);D=0.0;int n=int(ctMeta.y+0.5);float bw=-1.0;vec3 bs=vec3(1.0,0.0,0.0);vec4 w0=textureLod(ctWeights,vec3(vCt,ctMeta.x),0.0);vec4 w1=n>4?textureLod(ctWeights,vec3(vCt,ctMeta.x+1.0),0.0):vec4(0.0);vec4 w2=n>8?textureLod(ctWeights,vec3(vCt,ctMeta.x+2.0),0.0):vec4(0.0);vec4 w3=n>12?textureLod(ctWeights,vec3(vCt,ctMeta.x+3.0),0.0):vec4(0.0);${ctSlotsGlsl}if(R.a<1e-5){vec4 c=ct(bs.x,bs.y);R=vec4(c.rgb,1.0);D=bs.z;}vec3 col=R.rgb/(R.a*0.85);float det=D/R.a;float y=1.0;if(a==1&&vCameraDistance<shadowRange[2]){float az=smoothstep(shadowRange[1],shadowRange[2],vCameraDistance);if(vCameraDistance>shadowRange[0]){vec4 aa=shadowPVMatrix[1]*(vWorldPos);vec3 ab=(aa.xyz/aa.w)*0.5+0.5;y=texture(shadowMaps[1],ab);}else{vec4 aa=shadowPVMatrix[0]*(vWorldPos);vec3 ab=(aa.xyz/aa.w)*0.5+0.5;y=texture(shadowMaps[0],ab);}y=max(y,az);}vec3 nm=normalize(vNormal);float lam=max(0.0,dot(nm,worldlight[2]));float sc=0.0;if(lam>0.0){lam=min(clamp(lam,0.0,1.0),y);sc=pow(max(dot(reflect(-worldlight[2],nm),vViewDir),0.0),8.5)*2.0;}float db=length(col)*3.0*det;float lb=db-0.5;float li=lb*lb*lb*0.7+0.25;float sb=max(lb*lam,0.0);float sp=sb*sb*sb*1.2;if(db>1.2){sp*=1.3;li*=1.3;}sc*=sp*(ctUvMul>1.5?0.0:1.0);vec3 r=col*worldlight[1]+col*worldlight[0]*lam*0.65+vec3(sc)*0.15+vLight*li;float ac=distance(vWorldPos.xz,circlePos.xz);float ad=min(1.0,max(0.0,4.0-abs(vWorldPos.y-circlePos.y)));if(ac<circlePos.w+0.1&&ad>0.0){r=mix(r,circleInfo.rgb,ad*circleInfo.a*((ac<circlePos.w?ac/circlePos.w*0.5:0.0)+max(0.,(0.1-abs(circlePos.w-ac))/0.1)));}float ae=(1.0-smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=vec4(mix(fog[0],r,ae),1.0);}`;
     var ctTerrainVert = `#version 300 es
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};out float vCameraDistance;out vec4 vWorldPos;uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};out vec3 vLight;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform MeshTerrain{mat4 modelMatrix;vec4 ctInfo[16];vec4 ctLayer[4];vec4 ctMeta;int quadrant;};in vec3 position;in vec3 normal;out vec3 vNormal;out vec3 vUvChannel;out vec2 vCt;out vec3 vViewDir;void main(){vNormal=normal;vWorldPos=modelMatrix*vec4(position,1.0);vUvChannel=vec3(position[0],position[2],0.0)/32.0;int c=quadrant%2;int d=int(quadrant%4);if(c==1)vUvChannel.x-=1.0;if(d>1)vUvChannel.y-=1.0;vUvChannel.z=float(quadrant);vCt=(position.xz+0.5)/65.0;vLight=vec3(0.0);for(int f=0;f<lightCount;++f){vec3 g=lightPos[f]-vWorldPos.xyz;float h=lightCols[f].w-dot(g,g);if(h>0.0){h/=(lightCols[f].w);h=h*h;vLight+=0.25*lightCols[f].rgb*h;}}vViewDir=-normalize(vWorldPos.xyz-cameraPosition);vCameraDistance=length(cameraPosition-vWorldPos.xyz);gl_Position=projectionViewMatrix*vWorldPos;}`;
     var baseTerrainFrag = `#version 300 es
@@ -14085,7 +14085,7 @@ precision highp float;precision highp int;uniform Circle{vec4 circlePos;vec4 cir
                 if (f.split(a).length !== 2) throw new Error("ng terrain shader anchor missing: " + a.slice(0, 40));
                 f = f.replace(a, () => b);
             };
-        sw("void cc(vec4 c,float v,vec4 i){float b=max(max(c.r,c.g),c.b);float w=pow(smoothstep(i.y,max(i.z,i.y+0.001),b)*v,2.5);D+=i.w*w;R+=vec4(c.rgb*min(1.0,v*0.5+0.7)*w,w);}", "void cc(vec4 c,float v,vec4 i){D+=i.w*smoothstep(i.y*3.0,max(i.z*3.0,i.y*3.0+0.001),c.r+c.g+c.b)*v;R+=vec4(c.rgb*v,v);}vec3 ngL(vec3 g,vec3 h,vec3 i,vec3 j,float k,vec3 l,float m){j=normalize(j);float n=clamp(dot(j,worldlight[2]),0.0,k);vec3 o=g*mix(0.7,1.1,0.5+(0.5*n));vec3 p=normalize(worldlight[2]+vViewDir);vec3 q=h*pow(max(0.0,dot(p,j)),20.0)*m*max(k*0.7+0.2,0.2)*20.0;vec3 r=o+h*n+l;return r*i+q;}");
+        sw("void cc(vec4 c,float v,vec4 i){float b=max(max(c.r,c.g),c.b);float w=smoothstep(i.y,max(i.z,i.y+0.001),b)*v;w*=w*sqrt(w);D+=i.w*w;R+=vec4(c.rgb*min(1.0,v*0.5+0.7)*w,w);}", "void cc(vec4 c,float v,vec4 i){D+=i.w*smoothstep(i.y*3.0,max(i.z*3.0,i.y*3.0+0.001),c.r+c.g+c.b)*v;R+=vec4(c.rgb*v,v);}vec3 ngL(vec3 g,vec3 h,vec3 i,vec3 j,float k,vec3 l,float m){j=normalize(j);float n=clamp(dot(j,worldlight[2]),0.0,k);vec3 o=g*mix(0.7,1.1,0.5+(0.5*n));vec3 p=normalize(worldlight[2]+vViewDir);vec3 q=h*pow(max(0.0,dot(p,j)),20.0)*m*max(k*0.7+0.2,0.2)*20.0;vec3 r=o+h*n+l;return r*i+q;}");
         f = f.split("if(v>0.1)cc(").join("if(v>0.0)cc(");
         sw("vec3 col=R.rgb/(R.a*0.85);", "vec3 col=R.rgb/R.a;");
         let a = f.indexOf("vec3 nm=normalize(vNormal);"),
@@ -31599,7 +31599,345 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             c && v && v.set(ws.v);
             N.uniform1f(L.on, c ? 1 : 0), c && v && N.uniform3fv(L.cols, v);
         };
+    var cwzCodec = () => {
+        let NI = 3,
+            BITS = 16,
+            SETS = 2560,
+            stretchT = new Int16Array(4096),
+            squashT = new Int16Array(4096),
+            knots = [1, 2, 3, 6, 10, 16, 27, 45, 73, 120, 194, 310, 488, 747, 1101, 1546, 2047, 2549, 2994, 3348, 3607, 3785, 3901, 3975, 4022, 4050, 4068, 4079, 4085, 4089, 4092, 4093, 4094],
+            recip = new Int32Array(256),
+            q8 = new Uint8Array(256),
+            squash = d => squashT[(d > 2047 ? 2047 : d < -2047 ? -2047 : d) + 2048];
+        for (let d = -2048; d < 2048; ++d) {
+            let w = d & 127,
+                k = (d >> 7) + 16;
+            squashT[d + 2048] = knots[k] * (128 - w) + knots[k + 1] * w + 64 >> 7;
+        }
+        for (let x = -2047, pi = 0; x <= 2047; ++x) {
+            let v = squash(x);
+            for (let i = pi; i <= v; ++i) stretchT[i] = x;
+            pi = Math.max(pi, v + 1);
+        }
+        for (let i = squash(2047) + 1; i < 4096; ++i) stretchT[i] = 2047;
+        for (let i = 0; i < 256; ++i) recip[i] = Math.floor(16384 / (i + 1.6)), q8[i] = i === 0 ? 0 : i < 8 ? 1 : i < 32 ? 2 : i < 80 ? 3 : i < 176 ? 4 : i < 224 ? 5 : i < 248 ? 6 : i < 255 ? 7 : 8;
+        let SIZE = 1 << BITS,
+            SH = 32 - BITS,
+            t0 = new Uint32Array(SIZE),
+            t1 = new Uint32Array(SIZE),
+            t2 = new Uint32Array(SIZE),
+            wts = new Int32Array(NI * SETS),
+            apm = new Uint16Array(1024 * 33),
+            c0 = 0,
+            c1 = 0,
+            c2 = 0,
+            buf = null,
+            pos = 0,
+            end = 0,
+            lo = 0,
+            hi = 0,
+            x = 0,
+            enc = !1,
+            start = (e, b) => {
+                t0.fill(0x80000000), t1.fill(0x80000000), t2.fill(0x80000000), wts.fill(7300);
+                for (let i = 0; i < 1024; ++i)
+                    for (let j = 0; j < 33; ++j) apm[i * 33 + j] = squash((j - 16) * 128) * 16;
+                enc = e, lo = 0, hi = 0xffffffff, pos = 0;
+                if (e) buf = new Uint8Array(1 << 20);
+                else {
+                    buf = b, end = b.length, x = 0;
+                    for (let i = 0; i < 4; ++i) x = (x << 8 | (pos < end ? buf[pos++] : 0)) >>> 0;
+                }
+            },
+            put = v => {
+                if (pos >= buf.length) {
+                    let nb = new Uint8Array(buf.length * 2);
+                    nb.set(buf), buf = nb;
+                }
+                buf[pos++] = v;
+            },
+            finish = () => {
+                for (let i = 0; i < 4; ++i) put(lo >>> 24), lo = lo << 8 >>> 0;
+                return buf.slice(0, pos);
+            },
+            code = (bit, set, ap) => {
+                let h0 = Math.imul(c0, 0x9E3779B1),
+                    h1 = Math.imul(c1, 0x9E3779B1),
+                    h2 = Math.imul(c2, 0x9E3779B1);
+                h0 = Math.imul(h0 ^ h0 >>> 15, 0x85EBCA6B) >>> SH, h1 = Math.imul(h1 ^ h1 >>> 15, 0x85EBCA6B) >>> SH, h2 = Math.imul(h2 ^ h2 >>> 15, 0x85EBCA6B) >>> SH;
+                let v0 = t0[h0],
+                    v1 = t1[h1],
+                    v2 = t2[h2],
+                    s0 = stretchT[v0 >>> 20],
+                    s1 = stretchT[v1 >>> 20],
+                    s2 = stretchT[v2 >>> 20],
+                    wi = set * 3,
+                    dot = s0 * wts[wi] + s1 * wts[wi + 1] + s2 * wts[wi + 2] >> 14;
+                dot = dot > 2047 ? 2047 : dot < -2047 ? -2047 : dot;
+                let p = squashT[dot + 2048],
+                    a = dot + 2048,
+                    aw = a & 127,
+                    ai = ap * 33 + (a >> 7),
+                    pf = p * 16 + (apm[ai] * (128 - aw) + apm[ai + 1] * aw >> 7) * 3 >> 2;
+                pf = pf < 24 ? 24 : pf > 65512 ? 65512 : pf;
+                let r = hi - lo,
+                    mid = lo + (r >>> 16) * pf + ((r & 65535) * pf >>> 16) >>> 0;
+                enc || (bit = x <= mid ? 1 : 0);
+                bit ? hi = mid : lo = mid + 1 >>> 0;
+                while (((lo ^ hi) & 0xff000000) === 0) enc ? put(hi >>> 24) : x = (x << 8 | (pos < end ? buf[pos++] : 0)) >>> 0, lo = lo << 8 >>> 0, hi = (hi << 8 | 255) >>> 0;
+                let e = ((bit << 12) - p) * 10,
+                    full = bit ? 4194303 : 0,
+                    n = v0 & 255,
+                    q = v0 >>> 10;
+                wts[wi] += s0 * e + 0x8000 >> 16, wts[wi + 1] += s1 * e + 0x8000 >> 16, wts[wi + 2] += s2 * e + 0x8000 >> 16;
+                q += (full - q >> 6) * recip[n] >> 8, t0[h0] = q << 10 | (n < 60 ? n + 1 : n);
+                n = v1 & 255, q = v1 >>> 10, q += (full - q >> 6) * recip[n] >> 8, t1[h1] = q << 10 | (n < 60 ? n + 1 : n);
+                n = v2 & 255, q = v2 >>> 10, q += (full - q >> 6) * recip[n] >> 8, t2[h2] = q << 10 | (n < 60 ? n + 1 : n);
+                aw >= 64 && ++ai, apm[ai] += (bit ? 65535 : 0) - apm[ai] >> 6;
+                return bit;
+            },
+            byteTree = (v, a, b, c, base) => {
+                let node = 1;
+                for (let k = 7; k >= 0; --k) {
+                    c0 = a ^ node << 16, c1 = b ^ node * 0x1000193, c2 = c ^ node * 0x10000d7;
+                    node = node << 1 | code(v >> k & 1, base + node, node & 255);
+                }
+                return node & 255;
+            },
+            flat = (v, n) => {
+                let o = 0;
+                for (let k = n - 1; k >= 0; --k) c0 = 0x1e000000 | k, c1 = 0x1e000100 | k << 1, c2 = 0x1e000200, o = o << 1 | code(v >>> k & 1, 2559, 0);
+                return o >>> 0;
+            },
+            golomb = (v, ctx) => {
+                let nb = 0,
+                    m = 17;
+                if (enc)
+                    for (; v + 1 >> nb + 1;) ++nb;
+                for (let k = 0; k < 17; ++k) {
+                    c0 = 0x21000000 | k << 12 | ctx, c1 = 0x22000000 | k << 8 | ctx & 31, c2 = 0x23000000 | k << 8 | ctx >> 5;
+                    if (!code(nb > k ? 1 : 0, 2304 + k, 800 + k)) {
+                        m = k;
+                        break;
+                    }
+                }
+                let o = 1;
+                for (let k = m - 1; k >= 0; --k) {
+                    let hiBits = m - k <= 3 ? o : 0;
+                    c0 = 0x24000000 | m << 16 | k << 10 | hiBits, c1 = 0x25000000 | (hiBits << 8 | k) ^ ctx << 16, c2 = 0x26000000 | m << 8 | k;
+                    o = o << 1 | code(v + 1 >> k & 1, 2336 + m, 820 + m);
+                }
+                return o - 1;
+            },
+            doRest = (u, prevU) => {
+                let n = golomb(u ? u.length : 0, 2047),
+                    out = enc ? u : new Uint8Array(n);
+                for (let i = 0; i < n; ++i) {
+                    let a = i > 0 ? out[i - 1] : 0,
+                        b = i > 1 ? out[i - 2] : 0,
+                        r = i > 19 ? out[i - 20] : 0,
+                        pv = prevU && i < prevU.length ? prevU[i] : 256,
+                        v = byteTree(enc ? u[i] : 0, 0x41000000 | a | b << 8, 0x42000000 | r | a << 8 | (i < 120 ? i + 1 : 0) << 17, 0x43000000 | pv | (i < 120 ? i + 1 : 0) << 10, 1792);
+                    out[i] = v;
+                }
+                return out;
+            },
+            doTerrain = (t, left, up) => {
+                let o = new Uint16Array(625),
+                    e1 = 0,
+                    e2 = 0;
+                for (let z = 0; z < 25; ++z)
+                    for (let xx = 0; xx < 25; ++xx) {
+                        let i = z * 25 + xx,
+                            W = xx ? o[i - 1] : left ? left[z * 25 + 24] : z ? o[i - 25] : 0,
+                            N = z ? o[i - 25] : up ? up[600 + xx] : xx ? o[i - 1] : W,
+                            NW = xx && z ? o[i - 26] : xx && up ? up[600 + xx - 1] : z && left ? left[(z - 1) * 25 + 24] : N,
+                            WW = xx > 1 ? o[i - 2] : W,
+                            NN = z > 1 ? o[i - 50] : N,
+                            pr = xx === 0 && left ? left[z * 25 + 24] : z === 0 && up ? up[600 + xx] : xx && z ? W + N - NW : xx ? W + (xx > 1 ? W - WW >> 1 : 0) : N;
+                        pr = pr < 0 ? 0 : pr > 65535 ? 65535 : pr;
+                        let edge = xx === 0 && left ? 1 : z === 0 && up ? 2 : xx && z ? 0 : 3,
+                            mag = Math.min(15, 32 - Math.clz32(e1 + e2 >> 1)),
+                            rough = Math.min(15, 32 - Math.clz32(Math.abs(W - NW) + Math.abs(N - NW) + (Math.abs(WW - W) + Math.abs(NN - N) >> 1) >> 2)),
+                            d = enc ? t[i] - pr : 0,
+                            sg = golomb(d < 0 ? -d * 2 - 1 : d * 2, edge ? 1024 + edge * 32 + mag : mag | rough << 5);
+                        d = sg & 1 ? -(sg + 1 >> 1) : sg >> 1, o[i] = pr + d, e2 = e1, e1 = Math.abs(d);
+                    }
+                return o;
+            },
+            P = 67,
+            prs = new Int32Array(256),
+            doCtw = (t, left, up) => {
+                let n = golomb(t ? t.ids.length : 0, 2046),
+                    ids = [];
+                if (!n) return null;
+                for (let j = 0; j < n; ++j) {
+                    let v = t ? t.ids[j] : 0,
+                        prev = j ? ids[j - 1] : 0,
+                        a = byteTree(v >>> 8 & 255, 0x51000000 | prev, 0x52000000 | j, 0x53000000, 1792),
+                        b = byteTree(v & 255, 0x54000000 | a | prev << 8, 0x55000000 | a, 0x56000000 | a | j << 8, 1792),
+                        big = enc ? v >>> 16 ? 1 : 0 : 0;
+                    c0 = 0x57000000, c1 = 0x57000001, c2 = 0x57000002, big = code(big, 2558, 0);
+                    ids.push((a << 8 | b) + (big ? flat(v >>> 16, 16) * 65536 : 0));
+                }
+                let w = new Uint8Array(4096 * n),
+                    src = t && t.w,
+                    pad = new Uint8Array(P * 66 * n),
+                    row = P * n;
+                if (left) {
+                    let m = left.ids.length;
+                    for (let j = 0; j < n; ++j) {
+                        let k = left.ids.indexOf(ids[j]);
+                        if (k >= 0)
+                            for (let y = 0; y < 64; ++y) pad[(y + 2) * row + j] = left.w[(y * 64 + 62) * m + k], pad[((y + 2) * P + 1) * n + j] = left.w[(y * 64 + 63) * m + k];
+                    }
+                }
+                if (up) {
+                    let m = up.ids.length;
+                    for (let j = 0; j < n; ++j) {
+                        let k = up.ids.indexOf(ids[j]);
+                        if (k >= 0)
+                            for (let xx = 0; xx < 64; ++xx) pad[(xx + 2) * n + j] = up.w[(62 * 64 + xx) * m + k], pad[(P + xx + 2) * n + j] = up.w[(63 * 64 + xx) * m + k];
+                    }
+                }
+                for (let y = 0; y < 64; ++y)
+                    for (let xx = 0; xx < 64; ++xx) {
+                        let o = ((y + 2) * P + xx + 2) * n,
+                            wo = (y * 64 + xx) * n,
+                            esc = 0,
+                            sp = 0,
+                            rem = 255,
+                            hist = 0;
+                        if (enc) {
+                            let s = 0;
+                            for (let j = 0; j < n; ++j) s += src[wo + j];
+                            esc = s === 255 ? 0 : 1;
+                        }
+                        c0 = 0x61000000, c1 = 0x61000001, c2 = 0x61000002, esc = code(esc, 0, 0);
+                        for (let j = 0; j < n; ++j) {
+                            let a = pad[o - n + j],
+                                b = pad[o - row + j],
+                                d = pad[o - row - n + j],
+                                mx = a > b ? a : b,
+                                mn = a > b ? b : a;
+                            sp += prs[j] = d >= mx ? mn : d <= mn ? mx : a + b - d;
+                        }
+                        for (let j = 0; j < n; ++j) {
+                            if (!esc && (rem === 0 || j === n - 1)) {
+                                w[wo + j] = pad[o + j] = rem;
+                                rem = 0;
+                                continue;
+                            }
+                            let v = enc ? src[wo + j] : 0,
+                                a = pad[o - n + j],
+                                b = pad[o - row + j],
+                                d = pad[o - row - n + j],
+                                e = xx < 63 ? pad[o - row + n + j] : b,
+                                aa = pad[o - 2 * n + j],
+                                bb = pad[o - 2 * row + j],
+                                pr = prs[j],
+                                cap = rem < 0 ? 0 : rem,
+                                ex = sp > 0 ? Math.min(cap, (pr * cap * 2 + sp) / (2 * sp) | 0) : 0,
+                                qa = q8[a],
+                                qb = q8[b],
+                                rs = cap === 255 ? 31 : cap >> 3,
+                                s9 = qa * 9 + qb;
+                            sp -= pr;
+                            c0 = 0x10000000 | s9 * 81 + q8[d] * 9 + q8[e], c1 = 0x20000000 | ex << 8 | rs | (j === n - 2 ? 1 << 20 : 0), c2 = 0x30000000 | (q8[aa] * 9 + q8[bb]) * 81 + s9 + (hist << 14);
+                            if (code(v === 0 ? 1 : 0, 1 + s9, s9)) {
+                                hist = Math.min(80, hist * 3) & 127;
+                                continue;
+                            }
+                            if (!esc) {
+                                c0 |= 0x8000000, c1 |= 0x8000000, c2 |= 0x8000000;
+                                if (code(v === rem ? 1 : 0, 82 + s9, 81 + s9)) {
+                                    w[wo + j] = pad[o + j] = rem, rem = 0, hist = Math.min(80, hist * 3 + 1);
+                                    continue;
+                                }
+                            }
+                            hist = Math.min(80, hist * 3 + 2);
+                            let act = Math.min(7, 31 - Math.clz32(1 + Math.abs(a - d) + Math.abs(b - d) + Math.abs(e - b))),
+                                r = v - ex & 255,
+                                node = 1,
+                                k0 = 0x80000000 | act << 8 | rs << 12,
+                                k1 = 0x90000000 | ex << 8 | Math.min(15, j) << 16,
+                                k2 = 0xA0000000 | (a - d >> 2 & 127) << 8 | (b - d >> 2 & 127) << 15,
+                                set = 256 + Math.min(5, act) * 256,
+                                ap = act > 3 ? 512 : 256;
+                            for (let k = 7; k >= 0; --k) c0 = k0 | node, c1 = k1 | node, c2 = k2 | node, node = node << 1 | code(r >> k & 1, set + node, ap + node);
+                            v = ex + node & 255, w[wo + j] = pad[o + j] = v, rem -= v;
+                        }
+                    }
+                return {
+                    ids,
+                    w
+                };
+            },
+            coder = (e, bytes, N) => {
+                start(e, bytes);
+                let done = new Map,
+                    prev = null;
+                return (id, c) => {
+                    let left = id % N ? done.get(id - 1) : null,
+                        up = done.get(id - N),
+                        o = {
+                            id
+                        };
+                    o.terrain = doTerrain(c && c.terrain, left && left.terrain, up && up.terrain), o.rest = doRest(c && c.rest, prev), o.ctw = doCtw(c && c.ctw, left && left.ctw, up && up.ctw), prev = o.rest;
+                    return done.set(id, o), o;
+                };
+            };
+        return {
+            decoder: (bytes, N) => coder(!1, bytes, N),
+            encode: (list, N) => {
+                let step = coder(!0, null, N);
+                for (let c of list) step(c.id, c);
+                return finish();
+            }
+        };
+    },
+        cwzWasm = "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",
+        cwzFast = b64 => {
+            let bin = atob(b64),
+                u8 = new Uint8Array(bin.length);
+            for (let i = 0; i < u8.length; ++i) u8[i] = bin.charCodeAt(i);
+            let X = new WebAssembly.Instance(new WebAssembly.Module(u8), {}).exports,
+                at = X.init();
+            return {
+                decoder: (bytes, N) => {
+                    new Uint8Array(X.memory.buffer).set(bytes, at), X.open(bytes.length);
+                    let slot = new Map,
+                        s = 0;
+                    return id => {
+                        let l = id % N ? slot.get(id - 1) : null,
+                            u = slot.get(id - N);
+                        X.step(s, l == null ? -1 : l, u == null ? -1 : u), slot.set(id, s);
+                        let m = X.memory.buffer,
+                            n = X.nIds(s),
+                            o = {
+                                id,
+                                terrain: new Uint16Array(m, X.pTerrain(s), 625).slice(),
+                                rest: new Uint8Array(m, X.pRest(s), X.nRest(s)).slice(),
+                                ctw: n ? {
+                                    ids: Array.from(new Uint32Array(m, X.pIds(s), n)),
+                                    w: new Uint8Array(m, X.pW(s), 4096 * n).slice()
+                                } : null
+                            };
+                        return ++s, o;
+                    };
+                }
+            };
+        },
+        cwzMake = (slow, fast, b64) => {
+            try {
+                return fast(b64);
+            } catch (e) {
+                return slow();
+            }
+        };
+
     var classicWorldUrl = "https://raw.githubusercontent.com/e120391sd/tunamod/refs/heads/main/world.hworld",
+        classicWorldUrl2 = classicWorldUrl.replace("world.hworld", "world2.hworld"),
         classicWorld = null,
         classicWorldApplied = !1,
         classicTexPresets = new Map,
@@ -31702,39 +32040,236 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         classicWorldLoading = typeof fetch != "undefined",
         classicWorldT0 = Date.now(),
         classicWorldWait = () => classicWorldLoading && Date.now() - classicWorldT0 < 2e4,
-        classicWorldCache = (write, v) => new Promise(r => {
+        classicWorldCache = (write, v, name = "world") => new Promise(r => {
             try {
                 let q = indexedDB.open("classicWorld", 1);
                 q.onupgradeneeded = () => q.result.createObjectStore("w"), q.onerror = () => r(null), q.onsuccess = () => {
                     let db = q.result,
                         tx = db.transaction("w", write ? "readwrite" : "readonly"),
                         st = tx.objectStore("w"),
-                        g = write ? st.put(v, "world") : st.get("world");
+                        g = write ? v == null ? st.delete(name) : st.put(v, name) : st.get(name);
                     tx.oncomplete = () => (db.close(), r(write ? !0 : g.result || null)), tx.onerror = tx.onabort = () => (db.close(), r(null));
                 };
             } catch (e) {
                 r(null);
             }
         }),
-        classicWorldRange = async (from, to) => {
+        classicWorldRange = async (from, to, url = classicWorldUrl) => {
             let abort = new AbortController(),
                 timer = setTimeout(() => abort.abort(), 15e3);
             try {
-                let res = await fetch(classicWorldUrl + "?t=" + Date.now(), {
+                let res = await fetch(url + "?t=" + Date.now(), {
                     cache: "no-store",
                     headers: {
                         Range: "bytes=" + from + "-" + to
                     },
                     signal: abort.signal
                 });
-                if (res.status !== 206) throw abort.abort(), new Error("no range support");
+                if (res.status !== 206) {
+                    abort.abort();
+                    throw Object.assign(new Error("no range support"), {
+                        status: res.status
+                    });
+                }
                 return new Uint8Array(await res.arrayBuffer());
             } finally {
                 clearTimeout(timer);
             }
         },
         classicWorldHead = u8 => u8.length < 12 || u8[0] !== 72 || u8[1] !== 87 || u8[2] !== 76 || u8[3] !== 68 ? null : new DataView(u8.buffer, u8.byteOffset).getUint32(8, !0),
+        cwzWorkerMain = (make, slow, fast, b64) => {
+            let codec = make(slow, fast, b64);
+            onmessage = e => {
+                let {
+                    job,
+                    bytes,
+                    ids,
+                    N
+                } = e.data;
+                try {
+                    let step = codec.decoder(bytes, N);
+                    for (let id of ids) {
+                        let o = step(id),
+                            m = {
+                                job,
+                                id,
+                                terrain: codec.encode ? o.terrain.slice() : o.terrain,
+                                rest: codec.encode ? o.rest.slice() : o.rest,
+                                ids: o.ctw && o.ctw.ids,
+                                w: o.ctw && (codec.encode ? o.ctw.w.slice() : o.ctw.w)
+                            };
+                        postMessage(m, m.w ? [m.terrain.buffer, m.rest.buffer, m.w.buffer] : [m.terrain.buffer, m.rest.buffer]);
+                    }
+                    postMessage({
+                        job,
+                        done: 1
+                    });
+                } catch (err) {
+                    postMessage({
+                        job,
+                        done: 1,
+                        error: String(err)
+                    });
+                }
+            };
+        },
+        cwzPool = null,
+        cwzUrl = null,
+        cwzSpawn = () => {
+            let worker = new Worker(cwzUrl),
+                slot = {
+                    run: (job, on) => new Promise((res, rej) => {
+                        worker.onmessage = e => e.data.done ? e.data.error ? rej(new Error(e.data.error)) : res() : on(e.data), worker.onerror = e => (e.preventDefault && e.preventDefault(), slot.dead = !0, rej(new Error("worker failed"))), worker.postMessage(job);
+                    })
+                };
+            return slot;
+        },
+        cwzLocal = () => {
+            let codec = null;
+            return {
+                local: !0,
+                run: async (job, on) => {
+                    codec = codec || cwzMake(cwzCodec, cwzFast, cwzWasm);
+                    let step = codec.decoder(job.bytes, job.N);
+                    for (let id of job.ids) {
+                        let o = step(id);
+                        on({
+                            id,
+                            terrain: o.terrain,
+                            rest: o.rest,
+                            ids: o.ctw && o.ctw.ids,
+                            w: o.ctw && o.ctw.w
+                        });
+                        await new Promise(r => setTimeout(r));
+                    }
+                }
+            };
+        },
+        cwzSlots = () => {
+            if (cwzPool) return cwzPool;
+            cwzPool = [];
+            try {
+                cwzUrl = URL.createObjectURL(new Blob(["(" + cwzWorkerMain + ")(" + cwzMake + "," + cwzCodec + "," + cwzFast + ",\"" + cwzWasm + "\")"], {
+                    type: "text/javascript"
+                }));
+                let n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 2));
+                for (let i = 0; i < n; ++i) cwzPool.push(cwzSpawn());
+            } catch (e) {
+                cwzPool = [];
+            }
+            return cwzPool.length || cwzPool.push(cwzLocal()), cwzPool;
+        },
+        cwzQueue = [],
+        cwzPump = () => {
+            for (let slot of cwzSlots()) {
+                if (slot.busy || slot.dead) continue;
+                let k = -1;
+                for (let i = 0; i < cwzQueue.length; ++i) cwzQueue[i].have() && (k < 0 || cwzQueue[i].rank > cwzQueue[k].rank) && (k = i);
+                if (k < 0) return;
+                let g = cwzQueue.splice(k, 1)[0];
+                slot.busy = !0, g.state = 2, slot.run({
+                    job: 0,
+                    bytes: g.bytes(),
+                    ids: g.ids,
+                    N: g.N
+                }, g.add).then(() => (g.state = 3, g.finish())).catch(e => {
+                    g.state = 1, g.fails = (g.fails || 0) + 1;
+                    if (slot.dead || g.fails > 1) {
+                        let i = cwzPool.indexOf(slot);
+                        i >= 0 && cwzPool.splice(i, 1), cwzPool.some(s => s.local) || cwzPool.push(cwzLocal());
+                    }
+                    g.fails < 4 ? cwzQueue.push(g) : (console.warn("classic world: group failed", e), g.state = 3, g.finish());
+                }).then(() => (slot.busy = !1, cwzPump()));
+            }
+        },
+        cwzOpen = async (bytes, have) => {
+            let dv = new DataView(bytes.buffer, bytes.byteOffset),
+                metaLen = dv.getUint32(8, !0),
+                header = JSON.parse(new TextDecoder().decode(await classicInflate(bytes.subarray(24, 24 + metaLen), !0))),
+                N = header.chunkAmount,
+                index = new Map,
+                raw = new Map,
+                waits = new Map,
+                off = 24 + metaLen,
+                byCell = new Map,
+                settle = id => {
+                    let l = waits.get(id);
+                    l && (waits.delete(id), l.forEach(f => f()));
+                },
+                ask = (g, rank) => {
+                    if (g.state > 1) return;
+                    g.rank = Math.max(g.rank, rank), g.state || (g.state = 1, cwzQueue.push(g)), cwzPump();
+                };
+            for (let [n, ...d] of header.groups) {
+                let ids = [],
+                    from = off,
+                    to = off += n;
+                d.reduce((a, v) => (ids.push(a + v), a + v), 0);
+                let g = {
+                    N,
+                    ids,
+                    state: 0,
+                    rank: 0,
+                    have: () => have() >= to,
+                    bytes: () => bytes.slice(from, to),
+                    add: m => (raw.set(m.id, m), settle(m.id)),
+                    finish: () => ids.forEach(settle)
+                };
+                byCell.set(Math.floor(ids[0] % N / 8) + Math.floor(ids[0] / N / 8) * 1e3, g);
+                for (let id of ids) index.set(id, g);
+            }
+            let order = 0,
+                read = id => {
+                    let m = raw.get(id);
+                    if (!m) return null;
+                    let c = classicRead(m.rest);
+                    return c.terrain = m.terrain.slice(), m.w && (c.ctw = {
+                        ids: m.ids,
+                        w: m.w
+                    }), c;
+                },
+                want = id => {
+                    let g = index.get(id);
+                    if (!g) return;
+                    ask(g, 1e9 - order++);
+                    let x = Math.floor(id % N / 8),
+                        z = Math.floor(id / N / 8);
+                    for (let dz = -1; dz <= 1; ++dz)
+                        for (let dx = -1; dx <= 1; ++dx) {
+                            let o = (dx || dz) && byCell.get(x + dx + (z + dz) * 1e3);
+                            o && o.state === 0 && ask(o, 1);
+                        }
+                };
+            return {
+                header,
+                source: header.source || "main",
+                prefetch: want,
+                giveUp: () => {
+                    for (let g of byCell.values()) g.have() || (g.state = 3, g.finish());
+                    for (let i = cwzQueue.length - 1; i >= 0; --i) cwzQueue[i].state === 3 && cwzQueue.splice(i, 1);
+                },
+                wait: id => {
+                    if (!index.has(id) || raw.has(id)) return null;
+                    let g = index.get(id);
+                    if (g.state === 3) return null;
+                    return want(id), new Promise(r => waits.has(id) ? waits.get(id).push(r) : waits.set(id, [r]));
+                },
+                chunks: {
+                    has: id => index.has(id),
+                    get: read,
+                    keys: () => index.keys()
+                }
+            };
+        },
+        classicWorldPacked = u8 => u8.length >= 24 && classicWorldHead(u8) != null && new DataView(u8.buffer, u8.byteOffset).getUint32(4, !0) === 2,
+        classicWorldSame = (a, b) => {
+            if (!a || !b) return !1;
+            for (let i = 0; i < 24; ++i)
+                if (a[i] !== b[i]) return !1;
+            return !0;
+        },
         classicWorldParse = async u8 => {
+            if (classicWorldPacked(u8)) return cwzOpen(u8, () => u8.length);
             let len = classicWorldHead(u8);
             if (len == null) return null;
             let text = new TextDecoder().decode(u8.subarray(12, 12 + len)),
@@ -31756,6 +32291,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return classicWorld = w, classicWorldApply(), w.text;
         },
         classicWorldParts = async u8 => {
+            if (classicWorldPacked(u8)) return u8;
             let len = classicWorldHead(u8);
             if (len == null) return u8;
             let header = JSON.parse(new TextDecoder().decode(u8.subarray(12, 12 + len)));
@@ -31777,10 +32313,120 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             if (out.length !== need) throw new Error("classic world: parts do not match (" + out.length + " of " + need + " bytes)");
             return out;
         },
+        classicWorldLast = () => {
+            try {
+                return +localStorage.getItem("classicWorldLast");
+            } catch (e) {
+                return 0;
+            }
+        },
+        classicWorldSaw = () => {
+            let now = Date.now();
+            if (now - (classicWorldSaw.t || 0) < 5e3 || !T.player || !T.player.pos) return;
+            classicWorldSaw.t = now;
+            try {
+                localStorage.setItem("classicWorldLast", Math.floor(T.player.pos[0] / 64) + Math.floor(T.player.pos[2] / 64) * T.chunkAmount);
+            } catch (e) {}
+        },
+        classicWorldSet = async (bytes, have) => {
+            let w = await cwzOpen(bytes, have);
+            return classicWorld = w, classicWorldLoading = !1, w.prefetch(classicWorldLast()), classicWorldApply(), w;
+        },
+        classicWorldStream = async onHead => {
+            let first = new Uint8Array(0),
+                out = null,
+                got = 0,
+                opened = null,
+                metaEnd = 0,
+                last = null;
+            for (let attempt = 0; attempt < 4; ++attempt) try {
+                attempt && await new Promise(r => setTimeout(r, 1500 * attempt));
+                let res = await fetch(classicWorldUrl2 + "?t=" + Date.now(), {
+                    cache: "no-store",
+                    headers: out && got ? {
+                        Range: "bytes=" + got + "-"
+                    } : {}
+                });
+                if (!res.ok) throw Object.assign(new Error("classic world: http " + res.status), {
+                    status: res.status
+                });
+                let reader = res.body.getReader(),
+                    skip = out && res.status !== 206 ? got : 0;
+                for (first = new Uint8Array(0);;) {
+                    let {
+                        done,
+                        value
+                    } = await reader.read();
+                    if (done) break;
+                    if (skip) {
+                        let k = Math.min(skip, value.length);
+                        if (skip -= k, value = value.subarray(k), !value.length) continue;
+                    }
+                    if (!out) {
+                        let j = new Uint8Array(first.length + value.length);
+                        j.set(first), j.set(value, first.length), first = j;
+                        if (first.length < 24) continue;
+                        if (!classicWorldPacked(first)) throw Object.assign(new Error("classic world: not a packed world"), {
+                            status: 404
+                        });
+                        let dv = new DataView(first.buffer);
+                        out = new Uint8Array(dv.getUint32(12, !0)), metaEnd = 24 + dv.getUint32(8, !0), value = first;
+                    }
+                    if (got + value.length > out.length) throw new Error("classic world: too many bytes");
+                    out.set(value, got), got += value.length;
+                    if (!opened && got >= metaEnd && onHead) opened = await onHead(out, () => got);
+                    opened && cwzPump();
+                }
+                if (out && got === out.length) return out;
+                throw new Error("classic world: incomplete download");
+            } catch (e) {
+                last = e, console.warn("classic world: attempt " + (attempt + 1) + " failed", e);
+                if (e && e.status === 404) break;
+            }
+            opened && opened.giveUp();
+            throw last;
+        },
+        classicWorldKeep = u8 => classicWorldCache(!0, {
+            bytes: u8.buffer
+        }, "world2").then(() => classicWorldCache(!0, null)),
+        classicWorldLoad2 = async () => {
+            let check = classicWorldRange(0, 23, classicWorldUrl2).catch(e => e),
+                cached = await classicWorldCache(!1, null, "world2"),
+                bytes = cached && cached.bytes && new Uint8Array(cached.bytes);
+            bytes && !classicWorldPacked(bytes) && (bytes = null);
+            if (bytes) {
+                let head = await Promise.race([check, new Promise(r => setTimeout(r, 2500, null))]);
+                if (head && head.status === 404) return !1;
+                if (!(head instanceof Uint8Array) || classicWorldSame(head, bytes)) {
+                    await classicWorldSet(bytes, () => bytes.length);
+                    head || check.then(h => h instanceof Uint8Array && !classicWorldSame(h, bytes) && classicWorldStream().then(classicWorldKeep).catch(() => {}));
+                    return !0;
+                }
+            }
+            let opened = !1;
+            try {
+                let u8 = await classicWorldStream((b, have) => (opened = !0, classicWorldSet(b, have)));
+                return classicWorldKeep(u8), !0;
+            } catch (e) {
+                if (opened) return !0;
+                if (e && e.status === 404 || !bytes) return !1;
+                return await classicWorldSet(bytes, () => bytes.length), !0;
+            }
+        },
+        classicChunkAsk = id => {
+            let w = classicActiveWorld();
+            w && w.wait && w.prefetch(id);
+        },
+        classicChunkWait = id => {
+            let w = classicActiveWorld();
+            let p = w && w.wait ? w.wait(id) : null;
+            return p && Promise.race([p, new Promise(r => setTimeout(r, 3e4))]);
+        },
         classicWorldLoad = async () => {
             if (typeof fetch == "undefined") return;
             classicWorldT0 = Date.now();
             try {
+                if (await classicWorldLoad2()) return;
                 let cached = await classicWorldCache(!1),
                     head = null;
                 try {
@@ -32225,7 +32871,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             for (let id in h.waterChunkColors || {}) ok(h.waterChunkColors[id]) && classicWaterChunkCols.set(+id, h.waterChunkColors[id]);
             for (let id in h.waterAreaColors || {}) ok(h.waterAreaColors[id]) && classicWaterAreaCols.set(+id, h.waterAreaColors[id]);
             for (let w in h.waterDefaults || {}) ok(h.waterDefaults[w]) && (classicWaterDefaults[w] = h.waterDefaults[w]);
-            h.creatures && h.creatures.rules && (ocData = h.creatures, ocBossData = null), classicWorldExtras(h), classicTreeSet(h.treeScales), classicRealmLightSet(h.realmLight), classicOceanBuild(classicWorld);
+            h.creatures && h.creatures.rules && (ocData = h.creatures, ocBossData = null), classicWorldExtras(h), classicTreeSet(h.treeScales), classicRealmLightSet(h.realmLight);
             classicEnvCache.clear();
             if (!T || T.file !== classicWorld.source) return;
             for (let id of classicWorld.chunks.keys()) {
@@ -32304,7 +32950,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return e.liveShape = null, c ? (e.liveShape = {
                 data: live,
                 normals: new Float32Array(3456)
-            }, b7(e.liveShape), classicCloneChunk(c)) : (aw && aw.header && aw.header.freshBase && (live.ctw = classicFreshCt(live, e.id)), classicBasePatch(e.id, live));
+            }, b7(e.liveShape), aw.wait ? (c.texture.length || (c.texture = live.texture), c) : classicCloneChunk(c)) : (aw && aw.header && aw.header.freshBase && (live.ctw = classicFreshCt(live, e.id)), classicBasePatch(e.id, live));
         },
         classicLiveColliders = t => {
             let L = t.liveShape;
@@ -33257,158 +33903,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         hy = 0,
         gy = 0,
         classicFogFar = 132.5,
-        classicOceanD = null,
-        classicOceanOpen = null,
-        classicOceanN = 0,
-        classicOceanSrc = null,
-        classicOceanReach = 220,
-        classicOceanMin = 160,
-        classicViewWant = 0,
-        classicViewCur = 0,
-        classicOceanBuild = w => {
-            classicOceanD = classicOceanOpen = null, classicOceanSrc = w && w.source;
-            let h = w && w.header,
-                N = h && h.chunkAmount;
-            if (!N) return;
-            let wet = new Uint8Array(N * N);
-            for (let id = 0; id < N * N; ++id) {
-                let c = w.chunks.get(id);
-                if (!c) {
-                    wet[id] = 1;
-                    continue
-                }
-                if (!c.water || !c.water.length || !c.terrain) continue;
-                let top = 0,
-                    lvl = 0;
-                for (let k = 0; k < c.terrain.length; ++k) c.terrain[k] > top && (top = c.terrain[k]);
-                for (let k = 0; k < c.water.length; ++k) c.water[k] > lvl && (lvl = c.water[k]);
-                top < lvl && (wet[id] = 1)
-            }
-            let open = new Uint8Array(N * N),
-                q = [];
-            for (let i = 0; i < N; ++i)
-                for (let id of [i, i + (N - 1) * N, i * N, i * N + N - 1]) wet[id] && !open[id] && (open[id] = 1, q.push(id));
-            for (let k = 0; k < q.length; ++k) {
-                let id = q[k],
-                    x = id % N,
-                    z = (id - x) / N;
-                for (let [dx, dz] of [
-                        [1, 0],
-                        [-1, 0],
-                        [0, 1],
-                        [0, -1]
-                    ]) {
-                    let X = x + dx,
-                        Z = z + dz,
-                        j = X + Z * N;
-                    X >= 0 && Z >= 0 && X < N && Z < N && wet[j] && !open[j] && (open[j] = 1, q.push(j))
-                }
-            }
-            let comp = new Int32Array(N * N).fill(-1),
-                sizes = [];
-            for (let id = 0; id < N * N; ++id) {
-                if (open[id] || comp[id] >= 0) continue;
-                let c = sizes.length,
-                    st = [id],
-                    n = 0;
-                comp[id] = c;
-                for (; st.length;) {
-                    let j = st.pop(),
-                        x = j % N,
-                        z = (j - x) / N;
-                    ++n;
-                    for (let k of [x > 0 ? j - 1 : -1, x < N - 1 ? j + 1 : -1, z > 0 ? j - N : -1, z < N - 1 ? j + N : -1]) k >= 0 && !open[k] && comp[k] < 0 && (comp[k] = c, st.push(k))
-                }
-                sizes.push(n)
-            }
-            let main = sizes.indexOf(Math.max(...sizes));
-            for (let id = 0; id < N * N; ++id) !open[id] && comp[id] !== main && (open[id] = 1);
-            let edge = [];
-            for (let id = 0; id < N * N; ++id) {
-                if (!open[id]) continue;
-                let x = id % N,
-                    z = (id - x) / N;
-                (x > 0 && !open[id - 1] || x < N - 1 && !open[id + 1] || z > 0 && !open[id - N] || z < N - 1 && !open[id + N]) && edge.push(x, z)
-            }
-            if (!edge.length) return;
-            let D = new Float32Array(N * N);
-            for (let id = 0; id < N * N; ++id) {
-                if (open[id]) continue;
-                let x = id % N,
-                    z = (id - x) / N,
-                    m = 1e9;
-                for (let k = 0; k < edge.length; k += 2) {
-                    let dx = Math.max(0, Math.abs(edge[k] - x) - .5),
-                        dz = Math.max(0, Math.abs(edge[k + 1] - z) - .5),
-                        d = dx * dx + dz * dz;
-                    d < m && (m = d)
-                }
-                D[id] = Math.sqrt(m) * 64
-            }
-            classicOceanD = D, classicOceanOpen = open, classicOceanN = N
-        },
-        classicOceanAt = (x, z) => {
-            let D = classicOceanD,
-                N = classicOceanN;
-            if (!D) return 1e9;
-            let fx = Math.max(0, Math.min(N - 1.001, x / 64 - .5)),
-                fz = Math.max(0, Math.min(N - 1.001, z / 64 - .5)),
-                ix = Math.floor(fx),
-                iz = Math.floor(fz),
-                ax = fx - ix,
-                az = fz - iz,
-                g = (a, b) => D[a + b * N];
-            return (g(ix, iz) * (1 - ax) + g(ix + 1, iz) * ax) * (1 - az) + (g(ix, iz + 1) * (1 - ax) + g(ix + 1, iz + 1) * ax) * az
-        },
-        classicOceanK = new Float32Array(16).fill(1),
-        classicOceanFogSet = (l, n) => {
-            let o = l.oceanFog;
-            if (!o) return;
-            let p = on.camera && on.camera.data.cameraPosition;
-            if (!fogOn || n > 0 || !classicOceanOpen || !T || T.file !== classicOceanSrc || !p) return o[18] = 0, classicOceanK.fill(1), void classicViewTick(1e9);
-            let N = classicOceanN,
-                wet = classicOceanOpen,
-                base = l.fog[4],
-                reach = classicOceanReach * fogDistMul,
-                lo = classicOceanMin * fogDistMul,
-                most = 0,
-                isWet = (x, z) => {
-                    let cx = Math.floor(x / 64),
-                        cz = Math.floor(z / 64);
-                    return cx < 0 || cz < 0 || cx >= N || cz >= N || wet[cx + cz * N] === 1
-                };
-            for (let i = 0; i < 16; ++i) {
-                let a = ((i + .5) / 16 - .5) * Math.PI * 2,
-                    dx = Math.cos(a),
-                    dz = Math.sin(a),
-                    land = -1;
-                for (let d = 0; d <= base; d += 16) isWet(p[0] + dx * d, p[2] + dz * d) || (land = d);
-                let far = land < 0 ? lo : Math.max(lo, land + reach);
-                far = Math.min(base, far), most = Math.max(most, far);
-                let k = Math.max(1, base / far);
-                classicOceanK[i] += (k - classicOceanK[i]) * .15, o[i] = classicOceanK[i]
-            }
-            o[16] = p[0], o[17] = p[2], o[18] = 1, classicViewTick(most < base - 1 ? most / fogDistMul : 1e9)
-        },
-        classicOceanGlsl = "vec4 oceanFog[5];};float oceanK(vec3 p){if(oceanFog[4].z<0.5)return 1.0;vec2 d=p.xz-oceanFog[4].xy;if(dot(d,d)<1.0)return 1.0;float f=(atan(d.y,d.x)*0.15915494+0.5)*16.0-0.5;float fl=floor(f);float t=f-fl;int a=(int(fl)+16)%16;int b=(a+1)%16;return mix(oceanFog[a/4][a%4],oceanFog[b/4][b%4],t);}",
-        classicOceanShader = t => {
-            let e = "uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};";
-            if (t.indexOf(e) < 0) return t;
-            t = t.replace(e, "layout(std140) " + e.slice(0, -2) + classicOceanGlsl);
-            for (let [a, b] of [
-                    ["vCameraDistance=length(cameraPosition-vWorldPos.xyz);", "vCameraDistance=length(cameraPosition-vWorldPos.xyz)*oceanK(vWorldPos.xyz);"],
-                    ["vCameraDistance=length(cameraPosition-instPos.xyz);", "vCameraDistance=length(cameraPosition-instPos.xyz)*oceanK(instPos.xyz);"],
-                    ["float a=length(cameraPosition-vWorldPos.xyz);", "float a=length(cameraPosition-vWorldPos.xyz)*oceanK(vWorldPos.xyz);"],
-                    ["float dist=length(cameraPosition-vWorldPos.xyz);", "float dist=length(cameraPosition-vWorldPos.xyz)*oceanK(vWorldPos.xyz);"]
-                ]) t = t.split(a).join(b);
-            return t
-        },
-        classicViewTick = f => {
-            if (!classicViewWant) return;
-            let cap = f < 1e8 ? Math.ceil((f + 10) / 64) * 64 + 64 : 1e9,
-                want = Math.min(classicViewWant, cap);
-            (want > classicViewCur || want < classicViewCur - 64) && (classicViewCur = want, kE(want, oe.shadowmapResolution))
-        },
         kE = (t, e) => {
             classicFogFar = t + 10, t = Math.max(150, Math.min(1500, t)), Ts = t * .8, uy = Math.min(Ts, 150), fy = 5, my = Ts, gy = Ts ** 2, dy = Math.min(Ts, 50), hy = Math.min(Ts / 32, 150 / 32) ** 2, _t.far = yE = t, oN = t ** 2, iu(_t), Zp = Math.min(Ts, 100 + e * 50), Kp = Math.min(Ts, 40 + e * 10), py = (Zp + Kp) / 2, to = Math.ceil(t * 2 / 32), to += to % 2, yr = to / 2, yr += yr % 2, sN()
         },
@@ -34878,7 +35372,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         let r = on.sky.data;
         Bi(r.skycolors, 0, bn.skytop[s], bn.skytop[i], o), Bi(r.skycolors, 3, bn.skymid[s], bn.skymid[i], o), Bi(r.skycolors, 6, bn.skybot[s], bn.skybot[i], o), Bi(r.skycolors, 9, bn.horizon[s], bn.horizon[i], o), Bi(r.skycolors, 12, bn.clouds[s], bn.clouds[i], o), Bi(r.suncolor, 0, bn.sun[s], bn.sun[i], o), ut(vf, gf), vf[1] = Math.abs(Math.sin(t * 6.282)), go(vf, vf);
         let l = on.environment.data;
-        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), classicOceanFogSet(l, n), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
+        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
     };
     var RN = [],
         zN = [],
@@ -40896,7 +41390,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         b9 = t => t.state >= 2 || classicWorldWait() || classicArenaWait() || classicMapFetchDelay(t) ? !1 : (classicWorldEnsureReg(), t.state = 2, cW(t), !0),
         cW = async t => {
             try {
-                t.abort = new AbortController;
+                t.abort = new AbortController, classicChunkAsk(t.id);
                 let key = classicChunkKey(t.id),
                     n = await classicChunkGet(key);
                 if (t.state > 2) return;
@@ -40905,6 +41399,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     cache: "default"
                 })).arrayBuffer(), classicChunkPut(key, n));
                 if (t.reloadAttempts = 0, t.state > 2) return;
+                let held = classicChunkWait(t.id);
+                if (held) {
+                    let cid = t.id,
+                        sig = t.abort.signal,
+                        f = T.file;
+                    await held;
+                    if (sig.aborted || t.id !== cid || t.state !== 2 || T.file !== f) return;
+                }
                 fW(new Uint8Array(n), t)
             } catch (e) {
                 if (t.state !== 2) return;
@@ -41450,7 +41952,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             window.reportClientError("webgl", "WebGL context lost", "", t.statusMessage || "")
         };
     Al.subscribe(t => {
-        classicViewWant = classicViewCur = t ** 2 / 10, kE(classicViewWant, oe.shadowmapResolution)
+        kE(t ** 2 / 10, oe.shadowmapResolution)
     });
     El.subscribe(t => {
         _t.fov = t, iu(_t)
@@ -45009,7 +45511,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             this.chunkCache.push(e)
         }
         manageChunks(e) {
-            ME(e, this.chunkAmount), folStream(this.chunksArray);
+            ME(e, this.chunkAmount), folStream(this.chunksArray), classicWorld && this.file === classicWorld.source && classicWorldSaw();
             let n = 0,
                 o = !1,
                 s = 5,
