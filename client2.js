@@ -34892,6 +34892,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
             return glowInfo.set(info.id, out), out;
         },
+        glowHalfAnims = {
+            8: .25,
+            9: .25,
+            20: .5,
+            21: .5
+        },
         glowLight = (g, near = 3600) => {
             let l = WE(g.col, g.range, glowMat());
             return l.near = near, l;
@@ -34903,7 +34909,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 s.glowOn = g;
                 if (g && s.visible && s.info.duration <= .1) {
                     let l = glowLight(g);
-                    l.transform.worldMatrix.set(s.transform.worldMatrix), l.born = now, l.col = g.col, l.value[3] = g.range, glowFlashes.push(l), s.glowOn = null;
+                    l.transform.worldMatrix.set(s.transform.worldMatrix), l.born = now, l.col = g.col, l.value[3] = g.range * (s.glowScale ? s.glowScale * s.glowScale : 1), glowFlashes.push(l), s.glowOn = null;
                     return;
                 }
             }
@@ -43516,12 +43522,13 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                             c && c.visual && (l = gn(), dd(l, c.visual.transform, this.transform, c.radius), Gt(l, !1), c.visual.addPushBack(this.transform.position[0] - c.visual.transform.position[0], this.transform.position[2] - c.visual.transform.position[2], 2)), a = !0
                         } else r.body === 101 ? (l = gn(), ut(l.position, this.transform.position), ut(l.scale, this.transform.scale), ut(l.rotation, this.transform.rotation), Gt(l, !1), a = !0) : l = r.body === 100 ? this.transform : this.body[r.body];
                         if (l === void 0) continue;
-                        si(r.id, l, this.soundPrio, a)
+                        let fx = si(r.id, l, this.soundPrio, a);
+                        glowHalfAnims[n.id] && (fx.glowScale = glowHalfAnims[n.id])
                     } else if (r.type > 0)
                         if (n.fract >= r.start && n.fract <= r.end)
                             if (n.activeEffects[i] === void 0) {
                                 let l = r.body === 100 ? this.transform : this.body[r.body];
-                                l && (n.activeEffects[i] = r.type === 1 ? as(r.id, l, this.soundPrio, !1) : t7(r.id, l, this.soundPrio, !1), n.id === 12 ? n.activeEffects[i].glowOn = null : n.id === 8 && (n.activeEffects[i].glowScale = .5))
+                                l && (n.activeEffects[i] = r.type === 1 ? as(r.id, l, this.soundPrio, !1) : t7(r.id, l, this.soundPrio, !1), n.id === 12 ? n.activeEffects[i].glowOn = null : glowHalfAnims[n.id] && (n.activeEffects[i].glowScale = glowHalfAnims[n.id]))
                             } else {
                                 let l = n.activeEffects[i];
                                 r.type === 1 || (l.fractionLast = l.fractionNow, l.fractionNow = Math.min(1, Math.max(0, 1 - (r.end - n.fract) / (r.end - r.start))))
