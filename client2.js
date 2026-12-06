@@ -20715,9 +20715,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeCategory("Effects", {
                 marginTop: "10px"
             }),
-            makeToggle("Skill lighting", effectGlow, {
-                sub: "Lights cast by skill effects."
-            }),
+            makeToggle("Skill lighting", effectGlow),
             makeToggle("Override effect alpha", fxAlphaOverride),
             makeText("Effect alpha skill IDs", fxAlphaSkills),
             makeSlider("Missile effect alpha", fxAlphaSprite, {
