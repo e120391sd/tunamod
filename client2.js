@@ -1785,6 +1785,9 @@
         classicAoB = null,
         ssao = ee(!1),
         fixSkybox = ee(!1),
+        effectGlow = ee(!0),
+        freecamOn = !1,
+        freecamPos = [0, 0, 0],
         baseSky = ee(!1),
         baseSkyRow = null,
         colors2021 = ee(!0),
@@ -2028,7 +2031,6 @@ precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform 
         },
         revRow = null,
         timeRows = null,
-        fxRowsUi = null,
         sliderRow = (label, store, target, anchor, min = 0, max = 1e3, offAtZero = !1) => {
             let row = document.createElement("div"),
                 name = document.createElement("div"),
@@ -10050,7 +10052,9 @@ void main() {
                 _s.update(t => !t), Dt(90)
             }), document.addEventListener("wheel", PV, {
                 passive: !0
-            }), document.addEventListener("keydown", EV, !1), document.addEventListener("keyup", IV, !1), document.addEventListener("contextmenu", AV, !1), document.addEventListener("mousedown", SV, !1), document.addEventListener("mouseup", TV, !1), document.addEventListener("mousemove", xV, !1), document.addEventListener("pointerlockchange", CV, !1)
+            }), window.addEventListener("keydown", ev => {
+                ev.ctrlKey && !ev.altKey && !ev.shiftKey && !ev.metaKey && ev.code === "KeyF" && (ev.preventDefault(), ev.stopImmediatePropagation(), ev.repeat || (freecamOn = !freecamOn, freecamOn && ut(freecamPos, tn.position)));
+            }, !0), document.addEventListener("keydown", EV, !1), document.addEventListener("keyup", IV, !1), document.addEventListener("contextmenu", AV, !1), document.addEventListener("mousedown", SV, !1), document.addEventListener("mouseup", TV, !1), document.addEventListener("mousemove", xV, !1), document.addEventListener("pointerlockchange", CV, !1)
         },
         S5 = t => {
             l_ && (l_ = !1, B0 && !(it.lmb.down || it.rmb.down) && document.exitPointerLock())
@@ -11143,7 +11147,7 @@ void main() {
             o[0] = parseInt(o[0]), e && typeof o[1] == "object" && (o[1] = Yc(o[1]))
         }), new Map(n)
     };
-    var yo = t => t >= 1e4 ? (t / 1e3).toFixed(1) + "k" : xt(t);
+    var yo = t => t > 1e3 ? (t / 1e3).toFixed(1) + "k" : xt(t);
     var xt = t => t < 1e3 ? t + "" : xt(~~(t / 1e3)) + "," + ("00" + ~~(t % 1e3)).substr(-3, 3),
         eM = (t, e) => t.length > e ? `${t.slice(0,e-2)}...` : t,
         J5 = Yc({
@@ -14005,7 +14009,7 @@ vec2 chash(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));ret
 float cnoise(vec2 p){const float K1=0.366025404;const float K2=0.211324865;vec2 i=floor(p+(p.x+p.y)*K1);vec2 a=p-i+(i.x+i.y)*K2;vec2 o=(a.x>a.y)?vec2(1.0,0.0):vec2(0.0,1.0);vec2 b=a-o+K2;vec2 c=a-1.0+2.0*K2;vec3 h=max(0.5-vec3(dot(a,a),dot(b,b),dot(c,c)),0.0);vec3 n=h*h*h*vec3(dot(a,chash(i)),dot(b,chash(i+o)),dot(c,chash(i+1.0)));return smoothstep(-1.0,1.0,dot(n,vec3(70.0)));}
 float cloudTex(vec2 p){float n=0.0;for(int i=1;i<8;++i){float f=float(i);n+=cnoise(p*pow(f,1.2+f*0.05)+vec2(pow(f,3.5)*0.0002,f))/f;}n+=cnoise(p*25.0)/15.0;n+=cnoise(p*40.0)/35.0;n=n/3.0*0.8+0.05;return n;}
 void main(){gl_FragDepth=0.999999;vec3 dd=worldlight[2];float sunAngle=dot(dd,normalize(vPos));float sunPower=pow((1.0+sunAngle)*0.5,3.0);vec3 topCol=skycolors[1];vec3 horizon=fog[0];float c=pow(clamp((1.0-(0.5+vPos.y))*2.0,0.0,1.0),3.0);float dirVal=0.0;if(c<0.85){dirVal=smoothstep(0.85-sunPower*0.8,0.85,c);}else{dirVal=1.0-smoothstep(0.85,1.0,c);}c=pow(c,max((1.0-sunPower)*3.0,1e-4));horizon+=worldlight[0]*dirVal*0.4*sunPower;topCol=mix(skycolors[1]*0.8,topCol,sunPower);vec3 result=mix(topCol,horizon,c);float nightAmount=1.0-sin(daycycle*6.28)+0.02;float starFade=clamp(vPos.y*5.0,0.0,1.0)*0.4;result+=texture(skyDiffuse,vec2(dd.x*0.5-vUv.x,vUv.y)).rgb*nightAmount*starFade;fragColor=vec4(result,1.0);}`;
-    var classicBaseSkyFrag = Zw_orig.slice(0, Zw_orig.indexOf("void main(){")) + "uniform float u_rain;void main(){gl_FragDepth=0.999999;vec3 dd=worldlight[2];float sunAngle=dot(dd,normalize(vPos));float sunPower=pow((1.0+sunAngle)*0.5,3.0);vec3 topCol=skycolors[1];vec3 horizon=fog[0];float c=pow(clamp((1.0-(0.5+vPos.y))*2.0,0.0,1.0),3.0);float dirVal=0.0;if(c<0.85){dirVal=smoothstep(0.85-sunPower*0.8,0.85,c);}else{dirVal=1.0-smoothstep(0.85,1.0,c);}c=pow(c,max((1.0-sunPower)*3.0,1e-4));horizon+=worldlight[0]*dirVal*0.4*sunPower;topCol=mix(skycolors[1]*0.8,topCol,sunPower);vec3 a=mix(topCol,horizon,c);float b=vPos.y/0.5;float night=1.0-sin(daycycle*6.28)+0.02;float d=smoothstep(0.1,0.5,b)*smoothstep(0.9,0.6,b);a+=texture(skyDiffuse,vUv*vec2(4.0,1.0)).rgb*night*d;float e=texture(cloudDiffuse,vec2(vUv.x+time/80.0,vUv.y*0.6+time/120.0)).r*texture(cloudDiffuse,vec2(vUv.x*2.0+time/300.0,vUv.y*0.6)).r;e=e*smoothstep(0.0,0.1,b)*smoothstep(0.9,0.6,b);e=smoothstep(0.25,0.7,e);float aur=smoothstep(0.7,1.5,night);vec3 cc=skycolors[4];float lum=dot(cc,vec3(0.299,0.587,0.114));vec3 sat=max(mix(vec3(lum),cc,0.6+aur*0.1),0.0)*(1.0+aur*0.35);float wave=0.5+0.5*sin(vUv.x*37.0+time*0.07+sin(vUv.x*9.0-time*0.03)*2.0);float curtain=0.55+0.45*sin(vUv.x*140.0+wave*4.0+time*0.15);vec3 hue=mix(vec3(0.45,0.85,0.7),vec3(0.65,0.55,0.9),wave);vec3 glow=mix(sat,sat*0.6+hue*max(lum,0.15)*0.9,0.25*aur);a=mix(a,mix(mix(vec3(lum),cc,0.6),glow,aur),e);a+=glow*e*aur*curtain*0.25*smoothstep(0.05,0.35,b);fragColor=vec4(a,1.0);}";
+    var classicBaseCloudFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "uniform sampler2D cloudDiffuse;void main(){gl_FragDepth=0.999997;float b=vPos.y/0.5;float e=texture(cloudDiffuse,vec2(vUv.x+time/80.0,vUv.y*0.6+time/120.0)).r*texture(cloudDiffuse,vec2(vUv.x*2.0+time/300.0,vUv.y*0.6)).r;e=e*smoothstep(0.0,0.1,b)*smoothstep(0.9,0.6,b);e=smoothstep(0.25,0.7,e);if(e<0.004)discard;float night=1.0-sin(daycycle*6.28)+0.02;float aur=smoothstep(0.7,1.5,night);vec3 cc=skycolors[4];float lum=dot(cc,vec3(0.299,0.587,0.114));vec3 sat=max(mix(vec3(lum),cc,0.6+aur*0.1),0.0)*(1.0+aur*0.35);float wave=0.5+0.5*sin(vUv.x*37.0+time*0.07+sin(vUv.x*9.0-time*0.03)*2.0);float curtain=0.55+0.45*sin(vUv.x*140.0+wave*4.0+time*0.15);vec3 hue=mix(vec3(0.45,0.85,0.7),vec3(0.65,0.55,0.9),wave);vec3 glow=mix(sat,sat*0.6+hue*max(lum,0.15)*0.9,0.25*aur);vec3 col=mix(mix(vec3(lum),cc,0.6),glow,aur)+glow*aur*curtain*0.25*smoothstep(0.05,0.35,b);fragColor=vec4(col,e);}";
     var classicSunFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "void main(){gl_FragDepth=0.999998;float height=clamp(abs(sin(daycycle*6.282))+vUv.y*0.1-0.15,0.0,1.0);float interp=min(1.0,pow((1.0-height*height),100.0));float circle=0.5-length(vec2(0.5,0.5)-vUv);float alpha=smoothstep(0.0,1.0,circle)*2.0;alpha+=smoothstep(0.4,0.45,circle);fragColor.rgba=vec4(mix(vec3(1.0),fog[0],interp),alpha);}";
     var classicCloudFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "uniform sampler2D cloudDiffuse;void main(){gl_FragDepth=0.999997;vec2 pos=vec2(vUv.x+time*0.005,vUv.y);float cloud=texture(cloudDiffuse,pos).r;cloud+=sin(daycycle*6.28)*0.04-0.035;if(cloud<0.17){discard;}cloud=smoothstep(0.3,0.6,cloud);cloud*=smoothstep(0.0,0.3,vPos.y);float sunAngle=max(dot(worldlight[2],normalize(vPos)),0.0);float sunPower=max(0.0,pow(sunAngle,6.0))*0.3;vec3 base=mix(fog[0]+sunPower+vec3(0.3),fog[0]+sunPower+vec3(0.1),cloud);fragColor=vec4(base,cloud);}";
 
@@ -14298,7 +14302,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             vert: S6
         },
         k2 = {
-            frag: classicPlain ? Zw_orig : classicBaseSky ? classicBaseSkyFrag : classicSkyFrag
+            frag: classicPlain ? Zw_orig : classicSkyFrag
         },
         w2 = {
             frag: P6
@@ -14729,7 +14733,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.post
             }), ht[42] = kn({
                 vertex: vh.vert,
-                fragment: classicCloudFrag,
+                fragment: classicBaseSky && !classicPlain ? classicBaseCloudFrag : classicCloudFrag,
                 transparent: !0,
                 frontFace: N.CW,
                 globalUniforms: xn,
@@ -20438,7 +20442,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 e = h("div"), e.textContent = `${P.ui.settings.resolution}`, n = h("input"), o = h("div"), o.textContent = `${P.ui.settings.viewrange}`, s = h("input"), i = h("div"), l = A(r), a = Qe(), c = h("span"), f = A(t[7]), u = h("input"), p = h("div"), v = A(g), _ = h("br"), b = h("small"), b.textContent = `${P.ui.settings.reload}`, y = h("input"), k = h("div"), E = A(C), F = h("br"), M = h("small"), M.textContent = `${P.ui.settings.reload}`, L = h("input"), V = h("div"), V.textContent = `${P.ui.settings.fxaa}`, Z(D.$$.fragment), z = h("div"), z.textContent = `${P.ui.settings.bloom}`, Z(q.$$.fragment), R = h("div"), W = A(O), U = h("br"), $ = h("small"), $.textContent = `${P.ui.settings.offscreendesc}`, Z(G.$$.fragment), de = h("div"), de.textContent = `${P.ui.settings.particles}`, Z(be.$$.fragment), le = h("div"), le.textContent = `${P.ui.settings.fogpattern}`, Z(se.$$.fragment), fe = h("div"), fe.textContent = `${P.ui.settings.shadows}`, ke = h("div"), we = h("div"), xe = A(ce), $e = h("br"), ye = h("small"), ye.textContent = `${P.ui.settings.reload}`, Z(Oe.$$.fragment), ze = h("div"), ue = A(Ne), _e = h("br"), pe = h("small"), pe.textContent = `${P.ui.settings.reload}`, he = h("input"), m(n, "type", "range"), m(n, "min", "30"), m(n, "step", "10"), m(s, "type", "range"), m(s, "min", "30"), m(c, "class", "textgrey"), m(u, "type", "range"), m(u, "min", "50"), m(u, "max", "100"), m(b, "class", "textgrey"), m(y, "type", "range"), m(y, "min", "0"), m(y, "max", "4"), m(M, "class", "textgrey"), m(L, "type", "range"), m(L, "min", "0"), m(L, "max", worldOverrideOff ? "300" : "100"), m($, "class", "textgrey"), m(fe, "class", "textprimary"), m(ye, "class", "textgrey"), m(pe, "class", "textgrey"), m(he, "type", "range"), m(he, "min", "0"), m(he, "max", "3")
             },
             m(te, H) {
-                x(te, e, H), x(te, n, H), Ge(n, t[5]), x(te, o, H), x(te, s, H), Ge(s, t[6]), x(te, i, H), d(i, l), d(i, a), d(i, c), d(c, f), x(te, u, H), Ge(u, t[7]), x(te, p, H), d(p, v), d(p, _), d(p, b), x(te, y, H), Ge(y, t[8]), x(te, k, H), d(k, E), d(k, F), d(k, M), x(te, L, H), Ge(L, t[9]), grassValueLabel(L, k), x(te, V, H), X(D, te, H), x(te, z, H), X(q, te, H), z.style.display = "none", z.nextElementSibling && (z.nextElementSibling.style.display = "none"), x(te, R, H), timeRows = [sliderRow("Time", timeSlider, te, R, 0, 1e3, !0), classicPlain ? null : checkRow("Old daycycle", oldDaycycle, te, R), checkRow("Use device time", timeToIngame, te, R)], d(R, W), d(R, U), d(R, $), X(G, te, H), x(te, de, H), X(be, te, H), x(te, le, H), X(se, te, H), x(te, fe, H), x(te, ke, H), x(te, we, H), d(we, xe), d(we, $e), d(we, ye), X(Oe, te, H), x(te, ze, H), d(ze, ue), d(ze, _e), d(ze, pe), x(te, he, H), Ge(he, t[10]), ssaoRow && ssaoRow(), ssaoRow = checkRow("Ambient occlusion (SSAO)", ssao, te, fe), acneRow && acneRow(), acneRow = worldOverrideOff ? null : checkRow("Fix shadow acne", fixShadowAcne, te, fe, !0), bloomToggleRow && bloomToggleRow(), bloomToggleRow = checkRow("Bloom", wd, te, de), skyFixRow && skyFixRow(), skyFixRow = classicBaseSky ? null : checkRow("Fix skybox positioning", fixSkybox, te, fe), baseSkyRow && baseSkyRow(), baseSkyRow = classicPlain ? null : checkRow("Use basegame sky", baseSky, te, fe, !0), colors21Row && colors21Row(), colors21Row = classicPlain ? null : checkRow("2021 lighting colors", colors2021, te, fe), oldColorsRow && oldColorsRow(), oldColorsRow = worldOverrideOff ? checkRow("Use old colors", oldColors, te, fe) : null, farTerrainRow && farTerrainRow(), farTerrainRow = classicPlain ? null : checkRow("Full detail distant terrain", fullDistantTerrain, te, fe), fxRowsUi && fxRowsUi.forEach(f => f()), fxRowsUi = [headerRow("Effect alpha", te, null), checkRow("Override effect alpha", fxAlphaOverride, te, null), textRow("Effect alpha skill IDs", fxAlphaSkills, te, null), sliderRow("Missile effect alpha", fxAlphaSprite, te, null, 0, 100), sliderRow("Ribbon effect alpha", fxAlphaRibbon, te, null, 0, 100), sliderRow("Mesh effect alpha", fxAlphaModel, te, null, 0, 100)], ie = !0, Ie || (We = [Y(n, "change", t[38]), Y(n, "input", t[38]), Y(s, "change", t[39]), Y(s, "input", t[39]), Y(u, "change", t[40]), Y(u, "input", t[40]), Y(y, "change", t[41]), Y(y, "input", t[41]), Y(y, "change", t[35]), Y(L, "change", t[42]), Y(L, "input", t[42]), Y(L, "change", t[35]), Y(he, "change", t[43]), Y(he, "input", t[43]), Y(he, "change", t[35])], Ie = !0)
+                x(te, e, H), x(te, n, H), Ge(n, t[5]), x(te, o, H), x(te, s, H), Ge(s, t[6]), x(te, i, H), d(i, l), d(i, a), d(i, c), d(c, f), x(te, u, H), Ge(u, t[7]), x(te, p, H), d(p, v), d(p, _), d(p, b), x(te, y, H), Ge(y, t[8]), x(te, k, H), d(k, E), d(k, F), d(k, M), x(te, L, H), Ge(L, t[9]), grassValueLabel(L, k), x(te, V, H), X(D, te, H), x(te, z, H), X(q, te, H), z.style.display = "none", z.nextElementSibling && (z.nextElementSibling.style.display = "none"), x(te, R, H), timeRows = [sliderRow("Time", timeSlider, te, R, 0, 1e3, !0), classicPlain ? null : checkRow("Old daycycle", oldDaycycle, te, R), checkRow("Use device time", timeToIngame, te, R)], d(R, W), d(R, U), d(R, $), X(G, te, H), x(te, de, H), X(be, te, H), x(te, le, H), X(se, te, H), x(te, fe, H), x(te, ke, H), x(te, we, H), d(we, xe), d(we, $e), d(we, ye), X(Oe, te, H), x(te, ze, H), d(ze, ue), d(ze, _e), d(ze, pe), x(te, he, H), Ge(he, t[10]), ssaoRow && ssaoRow(), ssaoRow = checkRow("Ambient occlusion (SSAO)", ssao, te, fe), acneRow && acneRow(), acneRow = worldOverrideOff ? null : checkRow("Fix shadow acne", fixShadowAcne, te, fe, !0), bloomToggleRow && bloomToggleRow(), bloomToggleRow = checkRow("Bloom", wd, te, de), skyFixRow && skyFixRow(), skyFixRow = classicBaseSky ? null : checkRow("Fix skybox positioning", fixSkybox, te, fe), baseSkyRow && baseSkyRow(), baseSkyRow = classicPlain ? null : checkRow("Use basegame sky", baseSky, te, fe, !0), colors21Row && colors21Row(), colors21Row = classicPlain ? null : checkRow("2021 lighting colors", colors2021, te, fe), oldColorsRow && oldColorsRow(), oldColorsRow = worldOverrideOff ? checkRow("Use old colors", oldColors, te, fe) : null, farTerrainRow && farTerrainRow(), farTerrainRow = classicPlain ? null : checkRow("Full detail distant terrain", fullDistantTerrain, te, fe), ie = !0, Ie || (We = [Y(n, "change", t[38]), Y(n, "input", t[38]), Y(s, "change", t[39]), Y(s, "input", t[39]), Y(u, "change", t[40]), Y(u, "input", t[40]), Y(y, "change", t[41]), Y(y, "input", t[41]), Y(y, "change", t[35]), Y(L, "change", t[42]), Y(L, "input", t[42]), Y(L, "change", t[35]), Y(he, "change", t[43]), Y(he, "input", t[43]), Y(he, "change", t[35])], Ie = !0)
             },
             p(te, H) {
                 H[0] & 32 && Ge(n, te[5]), H[0] & 64 && Ge(s, te[6]), (!ie || H[0] & 128) && j(f, te[7]), H[0] & 128 && Ge(u, te[7]), H[0] & 256 && Ge(y, te[8]), H[0] & 512 && Ge(L, te[9]), H[0] & 1024 && Ge(he, te[10])
@@ -20450,7 +20454,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 I(D.$$.fragment, te), I(q.$$.fragment, te), I(G.$$.fragment, te), I(be.$$.fragment, te), I(se.$$.fragment, te), I(Oe.$$.fragment, te), ie = !1
             },
             d(te) {
-                ssaoRow && (ssaoRow(), ssaoRow = null), acneRow && (acneRow(), acneRow = null), bloomToggleRow && (bloomToggleRow(), bloomToggleRow = null), skyFixRow && (skyFixRow(), skyFixRow = null), baseSkyRow && (baseSkyRow(), baseSkyRow = null), colors21Row && (colors21Row(), colors21Row = null), oldColorsRow && (oldColorsRow(), oldColorsRow = null), farTerrainRow && (farTerrainRow(), farTerrainRow = null), bloomRow && (bloomRow(), bloomRow = null), fogRow && (fogRow(), fogRow = null), fogDistRow && (fogDistRow(), fogDistRow = null), timeRows && (timeRows.forEach(f => f && f()), timeRows = null), fxRowsUi && (fxRowsUi.forEach(f => f()), fxRowsUi = null);
+                ssaoRow && (ssaoRow(), ssaoRow = null), acneRow && (acneRow(), acneRow = null), bloomToggleRow && (bloomToggleRow(), bloomToggleRow = null), skyFixRow && (skyFixRow(), skyFixRow = null), baseSkyRow && (baseSkyRow(), baseSkyRow = null), colors21Row && (colors21Row(), colors21Row = null), oldColorsRow && (oldColorsRow(), oldColorsRow = null), farTerrainRow && (farTerrainRow(), farTerrainRow = null), bloomRow && (bloomRow(), bloomRow = null), fogRow && (fogRow(), fogRow = null), fogDistRow && (fogDistRow(), fogDistRow = null), timeRows && (timeRows.forEach(f => f && f()), timeRows = null);
                 te && (w(e), w(n), w(o), w(s), w(i), w(u), w(p), w(y), w(k), w(L), w(V), w(z), w(R), w(de), w(le), w(fe), w(ke), w(we), w(ze), w(he)), K(D, te), K(q, te), K(G, te), K(be, te), K(se, te), K(Oe, te), Ie = !1, ct(We)
             }
         }
@@ -20707,6 +20711,26 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeSlider("Rows", skillbarRows, {
                 min: 0,
                 max: 6
+            }),
+            makeCategory("Effects", {
+                marginTop: "10px"
+            }),
+            makeToggle("Skill lighting", effectGlow, {
+                sub: "Lights cast by skill effects."
+            }),
+            makeToggle("Override effect alpha", fxAlphaOverride),
+            makeText("Effect alpha skill IDs", fxAlphaSkills),
+            makeSlider("Missile effect alpha", fxAlphaSprite, {
+                min: 0,
+                max: 100
+            }),
+            makeSlider("Ribbon effect alpha", fxAlphaRibbon, {
+                min: 0,
+                max: 100
+            }),
+            makeSlider("Mesh effect alpha", fxAlphaModel, {
+                min: 0,
+                max: 100
             }),
             makeCategory("Storage", {
                 marginTop: "10px"
@@ -31688,7 +31712,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         } catch (e) {}
     });
     localStorage.getItem("colors2021Default") || (localStorage.setItem("colors2021Default", "1"), localStorage.removeItem("colors2021"));
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("effectGlow", effectGlow), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -35143,6 +35167,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return l.near = near, l;
         },
         glowTick = (s, dt, now) => {
+            if (oe.effectGlow === !1) return void(s.glow && (s.glow.remove = !0, s.glow = null));
             if (s.glowOn === void 0) {
                 glowIds || glowList();
                 let g = oe.effectGlow !== !1 && glowIds.has(s.info.id) ? glowOf(s.info) : null;
@@ -36010,7 +36035,13 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
         }
         setVisible(e) {
-            this.mesh && !this.mesh.visible && (this.mesh.visible = !0, this.mesh.data.multi.needsUpdate = !0)
+            this.mesh && this.mesh.visible !== e && (this.mesh.visible = e, this.mesh.data.multi.needsUpdate = !0)
+        }
+        cullRadius() {
+            let m = this.mesh,
+                g = m && m.data && m.data.multi && m.data.multi.geometry,
+                b = g && g.bounds;
+            return (b && b.initiated ? b.radius : 4) * this.scale * Math.max(this.sw || 1, this.sh || 1);
         }
         setEffectVisible(e) {
             this.isEffectProp && this.effectsCreated !== e && (e ? this.createEffects() : this.deleteEffects())
@@ -37229,13 +37260,18 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             classicClouds && Ps.transform.visible && ks(classicClouds, ht[42]);
         };
     var Ps, O7 = () => {
-            Ps = ts(void 0, 11, N.TRIANGLES), Co(Ps.transform.scale, 40), Ps.transform.visible = !1, Ps.transform.matrixAutoUpdate = !0, (classicBaseSky ? Wr : (id, cb) => cb(classicOldSkyGeo()))(1456, t => {
+            Ps = ts(void 0, 11, N.TRIANGLES), Co(Ps.transform.scale, 40), Ps.transform.visible = !1, Ps.transform.matrixAutoUpdate = !0, (classicPlain ? Wr : (id, cb) => cb(classicOldSkyGeo()))(1456, t => {
                 let e = On(t);
                 Ps.geometry = e;
                 let n = cr(1024, 1024, 1, !1, N.NONE, N.REPEAT, N.REPEAT);
                 uk(n), ks(np, ht[34]);
                 let o = n.colorTexture;
                 Gn("skyDiffuse", o, 0, ht[11]);
+                if (classicBaseSky && !classicPlain) return void Wr(1456, g => {
+                    classicClouds = ts(On(g), 42, N.TRIANGLES), Rn(classicClouds.transform, Ps.transform), classicClouds.transform.matrixAutoUpdate = !0, Ao(1748, s => {
+                        Gn("cloudDiffuse", s, 0, ht[42]), Ps.transform.visible = !0;
+                    });
+                });
                 if (!classicBaseSky) {
                     classicClouds = ts(e, 42, N.TRIANGLES), Co(classicClouds.transform.scale, .7), classicClouds.transform.scale[1] *= .3, classicClouds.transform.position[1] = .1, Rn(classicClouds.transform, Ps.transform), classicClouds.transform.matrixAutoUpdate = !0;
                     let cn = cr(1024, 1024, 1, !1, N.NONE, N.REPEAT, N.REPEAT);
@@ -37248,11 +37284,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             })
         },
         U7 = () => {
-            if (classicClouds) {
+            if (classicClouds && !classicBaseSky) {
                 let k = oe.fixSkybox ? .7 : .2;
                 J(classicClouds.transform.scale, k, k * .3, k), classicClouds.transform.position[1] = oe.fixSkybox ? .1 : 0;
             }
-            J(Ps.transform.position, _t.transform.worldMatrix[12], _t.transform.worldMatrix[13] * (classicBaseSky ? 1 : .99), _t.transform.worldMatrix[14]), Gt(Ps.transform, !1)
+            J(Ps.transform.position, _t.transform.worldMatrix[12], _t.transform.worldMatrix[13] * (classicPlain ? 1 : .99), _t.transform.worldMatrix[14]), Gt(Ps.transform, !1)
         },
         $7 = () => {
             Ps.transform.visible && ks(Ps, ht[11])
@@ -41811,9 +41847,24 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n === 3 && o && chunkBuildReady(t) && (t.state = 4, uW(t, !0, !0, !0, !0, !0, !0))
                 }
             } else n >= 5 ? t.inRange && t.state < 7 ? (u9(t), t.state = 7) : !t.inRange && t.state === 7 && (Ry(t), dm(t, !1, !1), t.state = 6) : n === 1 && b9(t) && (t.state = 2)
-        }, dm = (t, e, n) => {
-            if (t.isMeshVisible !== e && (t.isMeshVisible = e))
-                for (let o = 0; o < t.props.length; ++o) t.props[o].setVisible(e);
+        }, propCullK = 260, propPad = [0, 0, 0, 0, 0, 0], dm = (t, e, n) => {
+            if (n) {
+                if (e && t.isMeshVisible !== !0) {
+                    t.isMeshVisible = !0, t.propCullKey = -1;
+                    for (let o = 0; o < t.props.length; ++o) t.props[o].setVisible(!0);
+                }
+            } else {
+                let w = _t.worldPosition,
+                    d = Math.max(0, Math.hypot(t.center2d[0] - w[0], t.center2d[1] - w[2]) - 46),
+                    key = e ? 1 + Math.floor(d / 24) + t.props.length * 4096 : 0;
+                if (t.propCullKey !== key) {
+                    t.propCullKey = key, t.isMeshVisible = e;
+                    for (let o = 0; o < t.props.length; ++o) {
+                        let p = t.props[o];
+                        p.setVisible(e && (d < 200 || p.cullRadius() * propCullK > d));
+                    }
+                }
+            }
             if (!n && t.isEffectsVisible !== e) {
                 t.isEffectsVisible = e;
                 for (let o = 0; o < t.props.length; ++o) t.props[o].setEffectVisible(e)
@@ -42347,7 +42398,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             for (let s = 0; s < t.length; ++s) {
                 let i = t[s];
                 if (!i.data) continue;
-                m7(i.data.aabb, e.frustum, e.frustumConstants) ? (o.push(i), dm(i, !0, n)) : dm(i, !1, n)
+                let a = i.data.aabb;
+                m7(a, e.frustum, e.frustumConstants) ? (o.push(i), dm(i, !0, n)) : dm(i, !n && (propPad[0] = a[0] - 12, propPad[1] = a[1], propPad[2] = a[2] - 12, propPad[3] = a[3] + 12, propPad[4] = a[4] + 40, propPad[5] = a[5] + 12, m7(propPad, e.frustum, e.frustumConstants)), n)
             }
             return o
         },
@@ -45183,7 +45235,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 _ = u,
                 b = p,
                 y = g;
-            this.hasMovementOverride() ? (this.buffMovementOverride(e, n, o), f = this.steer[0], u = this.steer[1], p = this.jump, g = this.rot) : (ns.moving ? (f = 0, u = 1, g = ns.rotation) : (f = (it.left.down ? 1 : 0) + (it.right.down ? -1 : 0), u = (it.fwd.down || it.lmb.down && it.rmb.down ? 1 : 0) + (it.back.down ? -1 : 0), g = oe.lockedcamera && it.lmb.down || it.rmb.down || it.turnleft.down || it.turnright.down ? Hn[0] : this.rot), p = it.jump.down ? 1 : 0), (f !== v || u !== _) && (i = f !== v, r = u !== _, this.setSteer(f, u)), p !== b && (this.setJump(p), a = !0);
+            freecamOn ? (f = 0, u = 0, p = 0) : this.hasMovementOverride() ? (this.buffMovementOverride(e, n, o), f = this.steer[0], u = this.steer[1], p = this.jump, g = this.rot) : (ns.moving ? (f = 0, u = 1, g = ns.rotation) : (f = (it.left.down ? 1 : 0) + (it.right.down ? -1 : 0), u = (it.fwd.down || it.lmb.down && it.rmb.down ? 1 : 0) + (it.back.down ? -1 : 0), g = oe.lockedcamera && it.lmb.down || it.rmb.down || it.turnleft.down || it.turnright.down ? Hn[0] : this.rot), p = it.jump.down ? 1 : 0), (f !== v || u !== _) && (i = f !== v, r = u !== _, this.setSteer(f, u)), p !== b && (this.setJump(p), a = !0);
             let k = Jl(g, this.lastNetRot);
             this.inputTicksSinceLastRotUpdate++, g !== y && this.setRot(g), g !== this.lastNetRot && ((this.steer[0] !== 0 || this.steer[1] !== 0) && Math.abs(k) > .1 || this.inputTicksSinceLastRotUpdate > 10 || r || i || Math.abs(k) > .2) && (this.lastNetRot = y, s = !0);
             let C = this.getStatBasedMoveSpeed();
@@ -45209,7 +45261,15 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 ho.update(s => (s.role = this.partyrole, s.nearby = n.length, s.exprate = Math.round(o * 100), s.itemfind = Math.min(10 * 100, Math.round(o * 100 + ax(n) * 100)), s))
             }
         }
+        handleFreecam(e) {
+            let spd = Math.max(this.speed, 10) * e,
+                v = [0, 0, 0];
+            Y3(v, [(it.left.down ? 1 : 0) + (it.right.down ? -1 : 0), (it.fwd.down ? 1 : 0) + (it.back.down ? -1 : 0)], Hn[0]);
+            freecamPos[0] += v[0] * spd, freecamPos[2] += v[2] * spd, freecamPos[1] += (it.jump.down ? spd : 0) - (it.shift.down ? spd : 0);
+            ut(tn.position, freecamPos), tn.rotation[0] = classicPlain ? Hn[1] : Math.max(-1.5, Math.min(1.5, Hn[1] * .7)), tn.rotation[1] = Hn[0], Gt(tn, !1), J(_t.transform.position, 0, 0, 0), mc(_t, !1);
+        }
         handleCamera(e) {
+            if (freecamOn) return this.handleFreecam(e);
             if (!classicPlain) return this.handleCamera2023(e);
             if (ut(tn.position, this.mount ? this.mount.transform.position : this.visual.transform.position), tn.position[1] += 1.25, tn.rotation[0] = Hn[1], !it.lmb.down && !it.rmb.down && !ns.enabled && (this.steer[0] !== 0 || this.steer[1] !== 0)) {
                 let u = Jl(this.rot, Hn[0]) * Math.min(1, e * 2);
