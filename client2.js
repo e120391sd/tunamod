@@ -42363,7 +42363,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 file = T.file,
                 prefix = classicMapKey(""),
                 cprefix = classicChunkKey(""),
-                sig = classicMapSig(),
                 stale = 0,
                 db = await classicMapDb;
             if (db) await new Promise(res => {
@@ -42374,7 +42373,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         if (!c) return res();
                         let k = String(c.key),
                             v = c.value;
-                        k.startsWith(prefix) && (v && v.s === sig ? classicMapDone.add(k) : (classicMapDone.delete(k), stale++)), c.continue();
+                        k.startsWith(prefix) && (classicMapDone.delete(k), stale++), c.continue();
                     };
                     q.onerror = () => res();
                 } catch (e) {
@@ -42395,7 +42394,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 Qt("system", "Unpacking the world for the map..", !0);
                 await Promise.race([Promise.all([...w.chunks.keys()].map(id => w.wait(id))), new Promise(res => setTimeout(res, 2e4))]);
             }
-            classicMapEnvMemo.clear();
+            for (let k of [...classicMapDone]) k.startsWith(prefix) && classicMapDone.delete(k);
+            classicMapEnvMemo.clear(), classicMapRealmMemo.clear(), classicMapSumMemo.clear();
             if (classicMapScan || !T || T.file !== file) return;
             let stops = [],
                 h = classicMapScanStep >> 1,
@@ -42424,7 +42424,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 idle: performance.now(),
                 seen: 0,
                 total: stops.length
-            }, classicMapScanView(!0), _E = bE = -1 / 0, classicMapScanSync(), Qt("system", "Mapping the world - " + stops.length + " areas to visit" + (stale ? ", " + stale + " outdated tiles get redrawn" : "") + ". Stand still until it finishes.", !0);
+            }, classicMapScanView(!0), _E = bE = -1 / 0, classicMapScanSync(), Qt("system", "Mapping the world - " + stops.length + " areas to visit" + (stale ? ", " + stale + " saved tiles get redrawn" : "") + ". Stand still until it finishes.", !0);
         },
         classicMapScanStop = msg => {
             let was = classicMapScan;
