@@ -41917,8 +41917,101 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let c = classicMapCellAt(x, z);
             return !!c && areaWorlds[Ty(c, x % 64, z % 64)] === "water";
         },
+        classicMapTexRealm = {
+            1225: [.94, .05, 0],
+            1226: [.29, .71, .01],
+            1227: [0, 0, 0],
+            1228: [0, .99, 0],
+            1229: [.34, 0, .65],
+            1230: [0, 0, 1],
+            1232: [.01, .62, .37],
+            1233: [0, .21, .78],
+            1234: [0, .01, .99],
+            1235: [0, .06, .93],
+            1236: [.97, .01, .02],
+            1237: [.04, 0, .96],
+            1238: [.01, .99, 0],
+            1240: [1, 0, 0],
+            1241: [0, 1, 0]
+        },
+        classicMapEnvRealm = {
+            2: "g",
+            3: "h",
+            10: "h",
+            11: "h",
+            12: "h",
+            4: "f",
+            13: "f"
+        },
+        classicMapRealmEnv = {
+            g: 2,
+            h: 3,
+            f: 13
+        },
+        classicMapRealmMemo = new Map,
+        classicMapSumMemo = new Map,
+        classicMapChunkSums = id => {
+            let key = T.file + ":" + id;
+            if (classicMapSumMemo.has(key)) return classicMapSumMemo.get(key);
+            let w = classicActiveWorld(),
+                d = w && w.chunks.get(id);
+            if (!d) return void 0;
+            let sum = null;
+            if (d.ctw && d.ctw.ids && d.ctw.w) {
+                let ids = d.ctw.ids,
+                    W = d.ctw.w,
+                    n = ids.length;
+                sum = [0, 0, 0, 0];
+                for (let i = 0; i < n; ++i) {
+                    let s = 0;
+                    for (let v = i; v < W.length; v += n) s += W[v];
+                    sum[3] += s;
+                    let k = classicMapTexRealm[ids[i]];
+                    k && (sum[0] += s * k[0], sum[1] += s * k[1], sum[2] += s * k[2]);
+                }
+            }
+            return classicMapSumMemo.set(key, sum), sum;
+        },
+        classicMapChunkRealm = id => {
+            let key = T.file + ":" + id;
+            if (classicMapRealmMemo.has(key)) return classicMapRealmMemo.get(key);
+            let own = classicMapChunkSums(id);
+            if (own === void 0) return null;
+            if (!own) return classicMapRealmMemo.set(key, null), null;
+            let a = T.chunkAmount,
+                cx = id % a,
+                cz = Math.floor(id / a),
+                acc = [0, 0, 0],
+                all = 0,
+                part = !1;
+            for (let dz = -1; dz <= 1; ++dz)
+                for (let dx = -1; dx <= 1; ++dx) {
+                    let x = cx + dx,
+                        z = cz + dz;
+                    if (x < 0 || z < 0 || x >= a || z >= a) continue;
+                    let s = dx || dz ? classicMapChunkSums(x + z * a) : own;
+                    s === void 0 && (part = !0);
+                    if (!s) continue;
+                    let m = dx || dz ? 1 : 2,
+                        tot = s[0] + s[1] + s[2];
+                    if (tot <= 0) continue;
+                    acc[0] += s[0] / tot * m, acc[1] += s[1] / tot * m, acc[2] += s[2] / tot * m, all += m;
+                }
+            let r = null,
+                best = 0;
+            ["g", "h", "f"].forEach((k, i) => acc[i] > best && (best = acc[i], r = k));
+            (own[0] + own[1] + own[2] < own[3] * .1 || best < all * .5) && (r = null);
+            return part || classicMapRealmMemo.set(key, r), r;
+        },
+        classicMapFixEnv = (e, x, z) => {
+            let k = classicMapEnvRealm[e];
+            if (!k) return e;
+            let r = classicMapChunkRealm(Math.floor(x / 64) + Math.floor(z / 64) * T.chunkAmount);
+            return r && r !== k ? classicMapRealmEnv[r] : e;
+        },
         classicMapEnvAt = (x, z) => {
-            if ((T.sourceFile || T.file) !== "main" || !classicMapWet(x, z)) return T.getEnvironmentId(x, z);
+            if ((T.sourceFile || T.file) !== "main") return T.getEnvironmentId(x, z);
+            if (!classicMapWet(x, z)) return classicMapFixEnv(T.getEnvironmentId(x, z), x, z);
             let key = T.file + ":" + Math.floor(x / 32) + ":" + Math.floor(z / 32);
             if (classicMapEnvMemo.has(key)) return classicMapEnvMemo.get(key);
             let lim = T.chunkAmount * 64,
@@ -41926,8 +42019,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 whole = !0;
             ring: for (let r = 1; r <= 24; ++r) {
                 let n = r * 8,
-                    best = null,
-                    bd = 1 / 0;
+                    votes = new Map;
                 for (let k = 0; k < n; ++k) {
                     let a = k / n * Math.PI * 2,
                         px = x + Math.cos(a) * r * 32,
@@ -41940,10 +42032,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     }
                     if (classicMapWet(px, pz)) continue;
                     let e = Py(c, px % 64, pz % 64);
-                    e > 0 && r < bd && (bd = r, best = e);
+                    if (e > 0) {
+                        let v = classicMapFixEnv(e, px, pz);
+                        votes.set(v, (votes.get(v) || 0) + 1);
+                    }
                 }
-                if (best != null) {
-                    id = best;
+                if (votes.size) {
+                    let bc = 0;
+                    votes.forEach((c, v) => c > bc && (bc = c, id = v));
                     break ring;
                 }
             }
