@@ -14009,7 +14009,7 @@ vec2 chash(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));ret
 float cnoise(vec2 p){const float K1=0.366025404;const float K2=0.211324865;vec2 i=floor(p+(p.x+p.y)*K1);vec2 a=p-i+(i.x+i.y)*K2;vec2 o=(a.x>a.y)?vec2(1.0,0.0):vec2(0.0,1.0);vec2 b=a-o+K2;vec2 c=a-1.0+2.0*K2;vec3 h=max(0.5-vec3(dot(a,a),dot(b,b),dot(c,c)),0.0);vec3 n=h*h*h*vec3(dot(a,chash(i)),dot(b,chash(i+o)),dot(c,chash(i+1.0)));return smoothstep(-1.0,1.0,dot(n,vec3(70.0)));}
 float cloudTex(vec2 p){float n=0.0;for(int i=1;i<8;++i){float f=float(i);n+=cnoise(p*pow(f,1.2+f*0.05)+vec2(pow(f,3.5)*0.0002,f))/f;}n+=cnoise(p*25.0)/15.0;n+=cnoise(p*40.0)/35.0;n=n/3.0*0.8+0.05;return n;}
 void main(){gl_FragDepth=0.999999;vec3 dd=worldlight[2];float sunAngle=dot(dd,normalize(vPos));float sunPower=pow((1.0+sunAngle)*0.5,3.0);vec3 topCol=skycolors[1];vec3 horizon=fog[0];float c=pow(clamp((1.0-(0.5+vPos.y))*2.0,0.0,1.0),3.0);float dirVal=0.0;if(c<0.85){dirVal=smoothstep(0.85-sunPower*0.8,0.85,c);}else{dirVal=1.0-smoothstep(0.85,1.0,c);}c=pow(c,max((1.0-sunPower)*3.0,1e-4));horizon+=worldlight[0]*dirVal*0.4*sunPower;topCol=mix(skycolors[1]*0.8,topCol,sunPower);vec3 result=mix(topCol,horizon,c);float nightAmount=1.0-sin(daycycle*6.28)+0.02;float starFade=clamp(vPos.y*5.0,0.0,1.0)*0.4;result+=texture(skyDiffuse,vec2(dd.x*0.5-vUv.x,vUv.y)).rgb*nightAmount*starFade;fragColor=vec4(result,1.0);}`;
-    var classicBaseCloudFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "uniform sampler2D cloudDiffuse;void main(){gl_FragDepth=0.999997;float b=vPos.y/0.5;float e=texture(cloudDiffuse,vec2(vUv.x+time/80.0,vUv.y*0.6+time/120.0)).r*texture(cloudDiffuse,vec2(vUv.x*2.0+time/300.0,vUv.y*0.6)).r;e=e*smoothstep(0.0,0.1,b)*smoothstep(0.9,0.6,b);e=smoothstep(0.25,0.7,e);if(e<0.004)discard;float night=1.0-sin(daycycle*6.28)+0.02;float aur=smoothstep(0.7,1.5,night);vec3 cc=skycolors[4];float lum=dot(cc,vec3(0.299,0.587,0.114));vec3 sat=max(mix(vec3(lum),cc,0.6+aur*0.1),0.0)*(1.0+aur*0.35);float wave=0.5+0.5*sin(vUv.x*37.0+time*0.07+sin(vUv.x*9.0-time*0.03)*2.0);float curtain=0.55+0.45*sin(vUv.x*140.0+wave*4.0+time*0.15);vec3 hue=mix(vec3(0.45,0.85,0.7),vec3(0.65,0.55,0.9),wave);vec3 glow=mix(sat,sat*0.6+hue*max(lum,0.15)*0.9,0.25*aur);vec3 col=mix(mix(vec3(lum),cc,0.6),glow,aur)+glow*aur*curtain*0.25*smoothstep(0.05,0.35,b);fragColor=vec4(col,e);}";
+    var classicBaseCloudFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "uniform sampler2D cloudDiffuse;void main(){gl_FragDepth=0.999997;float b=vPos.y/0.5;float e=texture(cloudDiffuse,vec2(vUv.x+time/80.0,vUv.y*0.6+time/120.0)).r*texture(cloudDiffuse,vec2(vUv.x*2.0+time/300.0,vUv.y*0.6)).r;e=e*smoothstep(0.0,0.1,b)*smoothstep(0.9,0.6,b);e=smoothstep(0.25,0.7,e);if(e<0.004)discard;float sunPower=max(0.0,pow(max(dot(worldlight[2],normalize(vPos)),0.0),6.0))*0.3;vec3 col=mix(fog[0]+sunPower+vec3(0.3),fog[0]+sunPower+vec3(0.1),e);fragColor=vec4(col,e);}";
     var classicSunFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "void main(){gl_FragDepth=0.999998;float height=clamp(abs(sin(daycycle*6.282))+vUv.y*0.1-0.15,0.0,1.0);float interp=min(1.0,pow((1.0-height*height),100.0));float circle=0.5-length(vec2(0.5,0.5)-vUv);float alpha=smoothstep(0.0,1.0,circle)*2.0;alpha+=smoothstep(0.4,0.45,circle);fragColor.rgba=vec4(mix(vec3(1.0),fog[0],interp),alpha);}";
     var classicCloudFrag = Kw_orig.slice(0, Kw_orig.indexOf("void main(){")) + "uniform sampler2D cloudDiffuse;void main(){gl_FragDepth=0.999997;vec2 pos=vec2(vUv.x+time*0.005,vUv.y);float cloud=texture(cloudDiffuse,pos).r;cloud+=sin(daycycle*6.28)*0.04-0.035;if(cloud<0.17){discard;}cloud=smoothstep(0.3,0.6,cloud);cloud*=smoothstep(0.0,0.3,vPos.y);float sunAngle=max(dot(worldlight[2],normalize(vPos)),0.0);float sunPower=max(0.0,pow(sunAngle,6.0))*0.3;vec3 base=mix(fog[0]+sunPower+vec3(0.3),fog[0]+sunPower+vec3(0.1),cloud);fragColor=vec4(base,cloud);}";
 
@@ -41756,7 +41756,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             r9(t), classicMapCapturing || (OE(), VE())
         },
         h9 = (t, e, n, o, s, i, r) => {
-            if (t.state !== 8 && (K7(t, e, n), A7(t, o), s9(t, i), s))
+            if (t.occMin = null, t.occEye = null, t.state !== 8 && (K7(t, e, n), A7(t, o), s9(t, i), s))
                 for (let l = 0; l < t.props.length; ++l) t.props[l].onChunkRebuild(t)
         },
         g9 = t => {
@@ -42393,13 +42393,74 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
             c.loaded = any;
         };
+    var occlMin = c => {
+            if (c.occMin) return c.occMin;
+            let m = new Float32Array(16);
+            for (let cz = 0; cz < 4; ++cz)
+                for (let cx = 0; cx < 4; ++cx) {
+                    let lo = 1 / 0;
+                    for (let z = cz * 16; z <= cz * 16 + 16 && lo > -1 / 0; z += 4)
+                        for (let x = cx * 16; x <= cx * 16 + 16; x += 4) {
+                            let lx = Math.min(x, 63),
+                                lz = Math.min(z, 63);
+                            if (am(c, lx, lz)) {
+                                lo = -1 / 0;
+                                break;
+                            }
+                            lo = Math.min(lo, ii(c, lx, lz));
+                        }
+                    m[cx + cz * 4] = lo;
+                }
+            return c.occMin = m;
+        },
+        occlAt = (x, z) => {
+            if (x < 0 || z < 0 || x >= T.bounds || z >= T.bounds) return -1 / 0;
+            let c = T.chunksMap.get(Math.floor(x / 64) + Math.floor(z / 64) * T.chunkAmount);
+            return !c || !c.deserialized ? -1 / 0 : occlMin(c)[Math.min(3, Math.floor(x % 64 / 16)) + Math.min(3, Math.floor(z % 64 / 16)) * 4];
+        },
+        occlRay = (ex, ey, ez, px, py, pz, self) => {
+            let dx = px - ex,
+                dz = pz - ez,
+                len = Math.hypot(dx, dz),
+                n = Math.floor((len - 12) / 10);
+            for (let k = 2; k <= n; ++k) {
+                let f = k * 10 / len,
+                    x = ex + dx * f,
+                    z = ez + dz * f;
+                if (Math.floor(x / 64) + Math.floor(z / 64) * T.chunkAmount === self) continue;
+                if (ey + (py - ey) * f < occlAt(x, z) - .5) return !0;
+            }
+            return !1;
+        },
+        occlOn = !0,
+        occlHidden = c => {
+            if (!occlOn || !T || !T.chunksMap) return !1;
+            let w = _t.worldPosition,
+                ex = w[0],
+                ey = w[1],
+                ez = w[2],
+                a = c.data.aabb;
+            if (c.occEye && (c.occEye[0] - ex) ** 2 + (c.occEye[1] - ey) ** 2 + (c.occEye[2] - ez) ** 2 < 9) return c.occHide;
+            c.occEye = [ex, ey, ez];
+            let cx = (a[0] + a[3]) / 2,
+                cz = (a[2] + a[5]) / 2;
+            if ((cx - ex) ** 2 + (cz - ez) ** 2 < 120 ** 2 || ey < T.getHeight(ex, ez) + .5 || T.getHole(ex, ez)) return c.occHide = !1;
+            let top = a[4] + 30,
+                self = Math.floor(cx / 64) + Math.floor(cz / 64) * T.chunkAmount,
+                pts = [cx, cz, a[0] + 1, a[2] + 1, a[3] - 1, a[2] + 1, a[0] + 1, a[5] - 1, a[3] - 1, a[5] - 1];
+            for (let k = 0; k < pts.length; k += 2)
+                if (!occlRay(ex, ey, ez, pts[k], top, pts[k + 1], self)) return c.occHide = !1;
+            return c.occHide = !0;
+        };
     var w9 = (t, e, n) => {
             let o = [];
             for (let s = 0; s < t.length; ++s) {
                 let i = t[s];
                 if (!i.data) continue;
                 let a = i.data.aabb;
-                m7(a, e.frustum, e.frustumConstants) ? (o.push(i), dm(i, !0, n)) : dm(i, !n && (propPad[0] = a[0] - 12, propPad[1] = a[1], propPad[2] = a[2] - 12, propPad[3] = a[3] + 12, propPad[4] = a[4] + 40, propPad[5] = a[5] + 12, m7(propPad, e.frustum, e.frustumConstants)), n)
+                let fr = m7(a, e.frustum, e.frustumConstants),
+                    oc = fr && !n && e === _t && occlHidden(i);
+                fr && !oc ? (o.push(i), dm(i, !0, n)) : oc ? dm(i, !1, n) : dm(i, !n && (propPad[0] = a[0] - 12, propPad[1] = a[1], propPad[2] = a[2] - 12, propPad[3] = a[3] + 12, propPad[4] = a[4] + 40, propPad[5] = a[5] + 12, m7(propPad, e.frustum, e.frustumConstants)), n)
             }
             return o
         },
