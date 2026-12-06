@@ -1786,6 +1786,8 @@
         ssao = ee(!1),
         fixSkybox = ee(!1),
         effectGlow = ee(!0),
+        glowProps = ee(!0),
+        maxViewFog = ee(!1),
         freecamOn = !1,
         freecamPos = [0, 0, 0],
         baseSky = ee(!1),
@@ -20672,6 +20674,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeToggle("Mount reskins", mountReskins),
             makeToggle("Block selling charms & upgraded items", blockSpecialSelling),
             makeToggle("Disable world override", disableWorldOverride),
+            makeToggle("Use max view distance fog", maxViewFog),
             makeMount(mapMount, mapUnmount),
             makeCategory("Nameplates", {
                 marginTop: "10px"
@@ -20716,6 +20719,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 marginTop: "10px"
             }),
             makeToggle("Skill lighting", effectGlow),
+            makeToggle("Glow props", glowProps),
             makeToggle("Override effect alpha", fxAlphaOverride),
             makeText("Effect alpha skill IDs", fxAlphaSkills),
             makeSlider("Missile effect alpha", fxAlphaSprite, {
@@ -31710,7 +31714,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         } catch (e) {}
     });
     localStorage.getItem("colors2021Default") || (localStorage.setItem("colors2021Default", "1"), localStorage.removeItem("colors2021"));
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("effectGlow", effectGlow), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("fullDistantTerrain", fullDistantTerrain), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -35078,6 +35082,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             ky = t
         };
     var glowSkip = new Set([7, 11, 29, 103, 104, 105, 107, 108, 109, 111]),
+        glowNoSkills = [30],
         glowIds = null,
         glowInfo = new Map,
         glowFlashes = [],
@@ -35102,6 +35107,16 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             ma.forEach(b => {
                 let fx = b.fx;
                 fx && (glowIds.delete(fx.stick), glowIds.delete(fx.apply));
+            });
+            glowNoSkills.forEach(id => {
+                let sk = Rt.get(id),
+                    fx = sk && sk.fx,
+                    del = v => v != null && glowIds.delete(v);
+                fx && (["effectMissile", "effectImpact", "effectTarget", "effectDirImpact"].forEach(k => del(fx[k])), ["animCast", "animChannel", "animImpact"].forEach(k => {
+                    let a = fx[k] != null && Hu.get(fx[k]);
+                    a && (a.effects || []).forEach(v => del(v.id));
+                }));
+                [ml, wf, A1, E1].forEach(m => m.has(id) && del(m.get(id)));
             });
         },
         glowAdd = (acc, c, w) => {
@@ -35760,7 +35775,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         let r = on.sky.data;
         Bi(r.skycolors, 0, bn.skytop[s], bn.skytop[i], o), Bi(r.skycolors, 3, bn.skymid[s], bn.skymid[i], o), Bi(r.skycolors, 6, bn.skybot[s], bn.skybot[i], o), Bi(r.skycolors, 9, bn.horizon[s], bn.horizon[i], o), Bi(r.skycolors, 12, bn.clouds[s], bn.clouds[i], o), Bi(r.suncolor, 0, bn.sun[s], bn.sun[i], o), ut(vf, gf), vf[1] = Math.abs(Math.sin(t * 6.282)), go(vf, vf);
         let l = on.environment.data;
-        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
+        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : oe.maxViewFog ? Math.max(classicFogFar, 1010) : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
     };
     var RN = [],
         zN = [],
@@ -36014,6 +36029,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             this.mesh && this.mesh.data && this.mesh.data.interiorlight && (classicWorld && T.file === classicWorld.source ? bo(this.mesh.data.interiorlight, 0, 0, 0, 0) : T.getInteriorLight(this.mesh.data.interiorlight, b1(Oi, this.mesh.position, 3, 3, 3)))
         }
         createEffects() {
+            if (oe.glowProps === !1 && (this.id === 7901 || this.id === 7902)) return;
             if (this.isEffectProp = !0, !this.effectsCreated && this.mesh && Ys.has(this.id)) {
                 let e = Ys.get(this.id).effects;
                 for (let n = 0; n < e.length; ++n) {
@@ -41845,7 +41861,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n === 3 && o && chunkBuildReady(t) && (t.state = 4, uW(t, !0, !0, !0, !0, !0, !0))
                 }
             } else n >= 5 ? t.inRange && t.state < 7 ? (u9(t), t.state = 7) : !t.inRange && t.state === 7 && (Ry(t), dm(t, !1, !1), t.state = 6) : n === 1 && b9(t) && (t.state = 2)
-        }, propCullK = 260, propPad = [0, 0, 0, 0, 0, 0], dm = (t, e, n) => {
+        }, propCullK = 260, dm = (t, e, n, pv = e) => {
             if (n) {
                 if (e && t.isMeshVisible !== !0) {
                     t.isMeshVisible = !0, t.propCullKey = -1;
@@ -41854,12 +41870,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             } else {
                 let w = _t.worldPosition,
                     d = Math.max(0, Math.hypot(t.center2d[0] - w[0], t.center2d[1] - w[2]) - 46),
-                    key = e ? 1 + Math.floor(d / 24) + t.props.length * 4096 : 0;
+                    key = pv ? 1 + Math.floor(d / 24) + t.props.length * 4096 : 0;
                 if (t.propCullKey !== key) {
-                    t.propCullKey = key, t.isMeshVisible = e;
+                    t.propCullKey = key, t.isMeshVisible = pv;
                     for (let o = 0; o < t.props.length; ++o) {
                         let p = t.props[o];
-                        p.setVisible(e && (d < 200 || p.cullRadius() * propCullK > d));
+                        p.setVisible(pv && (d < 200 || p.cullRadius() * propCullK > d));
                     }
                 }
             }
@@ -42431,6 +42447,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return !1;
         },
         occlOn = !0,
+        occlBudget = 0,
         occlHidden = c => {
             if (!occlOn || !T || !T.chunksMap) return !1;
             let w = _t.worldPosition,
@@ -42438,8 +42455,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 ey = w[1],
                 ez = w[2],
                 a = c.data.aabb;
-            if (c.occEye && (c.occEye[0] - ex) ** 2 + (c.occEye[1] - ey) ** 2 + (c.occEye[2] - ez) ** 2 < 9) return c.occHide;
-            c.occEye = [ex, ey, ez];
+            if (c.occEye && (c.occEye[0] - ex) ** 2 + (c.occEye[1] - ey) ** 2 + (c.occEye[2] - ez) ** 2 < 36) return c.occHide;
+            if (occlBudget <= 0) return !1;
+            --occlBudget, c.occEye = [ex, ey, ez];
             let cx = (a[0] + a[3]) / 2,
                 cz = (a[2] + a[5]) / 2;
             if ((cx - ex) ** 2 + (cz - ez) ** 2 < 120 ** 2 || ey < T.getHeight(ex, ez) + .5 || T.getHole(ex, ez)) return c.occHide = !1;
@@ -42452,13 +42470,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         };
     var w9 = (t, e, n) => {
             let o = [];
+            !n && e === _t && (occlBudget = 24);
             for (let s = 0; s < t.length; ++s) {
                 let i = t[s];
                 if (!i.data) continue;
                 let a = i.data.aabb;
                 let fr = m7(a, e.frustum, e.frustumConstants),
                     oc = fr && !n && e === _t && occlHidden(i);
-                fr && !oc ? (o.push(i), dm(i, !0, n)) : oc ? dm(i, !1, n) : dm(i, !n && (propPad[0] = a[0] - 12, propPad[1] = a[1], propPad[2] = a[2] - 12, propPad[3] = a[3] + 12, propPad[4] = a[4] + 40, propPad[5] = a[5] + 12, m7(propPad, e.frustum, e.frustumConstants)), n)
+                fr && !oc ? (o.push(i), dm(i, !0, n)) : oc ? dm(i, !1, n) : dm(i, !1, n, !n)
             }
             return o
         },
