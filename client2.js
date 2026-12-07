@@ -1782,6 +1782,8 @@
             (!t || !t.depth) && (lu(N.DEPTH_TEST), sv(!0)), N.clear(N.COLOR_BUFFER_BIT | N.DEPTH_BUFFER_BIT)
         };
     var classicAoA = null,
+        classicBloomA = null,
+        classicBloomB = null,
         classicAoB = null,
         ssao = ee(!1),
         fixSkybox = ee(!0),
@@ -13370,10 +13372,10 @@ void main() {
             let e = lt.width,
                 n = lt.height;
             for (let o = 0; o < 2; ++o) Kc.push(cr(t, t, 0, !0, N.COMPARE_REF_TO_TEXTURE));
-            Zc = cr(t, t, 0, !0, N.COMPARE_REF_TO_TEXTURE), ei = cr(e, n, 1, !0), gr = cr(e, n, 1, !0), fa = cr(Math.ceil(e / 4), Math.ceil(n / 4)), ua = cr(Math.ceil(e / 4), Math.ceil(n / 4)), classicAoA = cr(e, n), classicAoB = cr(e, n)
+            Zc = cr(t, t, 0, !0, N.COMPARE_REF_TO_TEXTURE), ei = cr(e, n, 1, !0), gr = cr(e, n, 1, !0), fa = cr(Math.ceil(e / 4), Math.ceil(n / 4)), ua = cr(Math.ceil(e / 4), Math.ceil(n / 4)), classicAoA = cr(e, n), classicAoB = cr(e, n), classicAltShaders && (classicBloomA = cr(Math.ceil(e / 2), Math.ceil(n / 2)), classicBloomB = cr(Math.ceil(e / 2), Math.ceil(n / 2)))
         },
         WM = (t, e) => {
-            ep(ei, t, e), ep(gr, t, e), ep(fa, Math.ceil(t / 4), Math.ceil(e / 4)), ep(ua, Math.ceil(t / 4), Math.ceil(e / 4)), classicAoA && (ep(classicAoA, t, e), ep(classicAoB, t, e))
+            ep(ei, t, e), ep(gr, t, e), ep(fa, Math.ceil(t / 4), Math.ceil(e / 4)), ep(ua, Math.ceil(t / 4), Math.ceil(e / 4)), classicAoA && (ep(classicAoA, t, e), ep(classicAoB, t, e)), classicBloomA && (ep(classicBloomA, Math.ceil(t / 2), Math.ceil(e / 2)), ep(classicBloomB, Math.ceil(t / 2), Math.ceil(e / 2)))
         };
     var kh = {};
     so(kh, {
@@ -13948,7 +13950,7 @@ precision highp float;precision highp int;uniform Screen{vec2 resolution;};unifo
     var simpleBloomFrag = `#version 300 es
 precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform float amount;in vec2 vUv;out vec4 fragColor;void main(){vec2 o=1.0/resolution;vec4 b=texture(inputA,vUv);vec3 g=b.rgb*0.6+(texture(inputA,vUv+vec2(o.x,0.0)).rgb+texture(inputA,vUv-vec2(o.x,0.0)).rgb+texture(inputA,vUv+vec2(0.0,o.y)).rgb+texture(inputA,vUv-vec2(0.0,o.y)).rgb)*0.1;fragColor=vec4(g*g*amount+b.rgb,b.a);}`;
     var magicBloomFrag = `#version 300 es
-precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform sampler2D inputB;uniform float step;uniform float amount;in vec2 vUv;out vec4 fragColor;float wt(int i){float x=float(i)/6.0;return exp(-x*x*2.0);}void main(){vec2 o=3.0/resolution;vec3 r=vec3(0.0);float ws=0.0;if(step<0.5){for(int i=-12;i<=12;++i){vec3 c=texture(inputB,vUv+vec2(o.x*float(i),0.0)).rgb;float l=dot(c,vec3(0.299,0.587,0.114));float w=wt(i);r+=c*smoothstep(0.3,0.9,l)*w;ws+=w;}fragColor=vec4(r/ws,1.0);}else{for(int i=-12;i<=12;++i){float w=wt(i);r+=texture(inputA,vUv+vec2(0.0,o.y*float(i))).rgb*w;ws+=w;}vec3 g=r/ws*vec3(1.06,1.0,0.9);vec3 b=texture(inputB,vUv).rgb;vec3 s=1.0-(1.0-b)*(1.0-g*0.9);float l=dot(s,vec3(0.299,0.587,0.114));s=mix(vec3(l),s,1.08);s+=g*0.15;fragColor=vec4(s,1.0);}}`;
+precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform sampler2D inputB;uniform float step;uniform float amount;in vec2 vUv;out vec4 fragColor;const float W[5]=float[5](1.0,0.8007,0.4111,0.1353,0.0286);const float WS=3.7514;void main(){vec2 o=6.0/resolution;vec3 r=vec3(0.0);if(step<0.5){for(int i=-4;i<=4;++i){vec3 c=texture(inputB,vUv+vec2(o.x*float(i),0.0)).rgb;r+=c*smoothstep(0.3,0.9,dot(c,vec3(0.299,0.587,0.114)))*W[abs(i)];}fragColor=vec4(r/WS,1.0);}else if(step<1.5){for(int i=-4;i<=4;++i)r+=texture(inputA,vUv+vec2(0.0,o.y*float(i))).rgb*W[abs(i)];fragColor=vec4(r/WS,1.0);}else{vec3 g=texture(inputA,vUv).rgb*vec3(1.06,1.0,0.9);vec3 b=texture(inputB,vUv).rgb;vec3 c=1.0-(1.0-b)*(1.0-g*0.9);float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,1.08);c+=g*0.15;fragColor=vec4(c,1.0);}}`;
     var oldBloomFrag = `#version 300 es
 precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform sampler2D inputB;uniform float step;uniform float amount;in vec2 vUv;out vec4 fragColor;float weight[8]=float[8](0.118,0.113,0.100,0.082,0.061,0.042,0.027,0.016);void main(){vec2 o=1.0/resolution;vec3 r;if(step<0.5){r=texture(inputB,vUv).rgb*weight[0];for(int i=1;i<8;++i){r+=texture(inputB,vUv+vec2(o.x*float(i),0.0)).rgb*weight[i];r+=texture(inputB,vUv-vec2(o.x*float(i),0.0)).rgb*weight[i];}r=smoothstep(vec3(0.4),vec3(0.75),r)*0.18;fragColor=vec4(r,1.0);}else{r=texture(inputA,vUv).rgb*weight[0];for(int i=1;i<8;++i){r+=texture(inputA,vUv+vec2(0.0,o.y*float(i))).rgb*weight[i];r+=texture(inputA,vUv-vec2(0.0,o.y*float(i))).rgb*weight[i];}vec4 b=texture(inputB,vUv);fragColor=vec4(r+b.rgb,1.0);}}`;
     var m6 = `#version 300 es
@@ -42661,7 +42663,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 ]), [e, n] = [n, e];
             }
             if (t.has(32) && (t.delete(32), Sf(32, e, n, null, []), [e, n] = [n, e]), t.has(33) && (t.delete(33), Sf(33, e, n, null, []), [e, n] = [n, e]), t.has(30)) {
-                t.delete(30), bloomBlurOn ? (Sf(37, e, n, n, [
+                t.delete(30), bloomBlurOn && classicBloomA ? (Sf(37, classicBloomA, n, n, [
+                    ["step", 0]
+                ]), Sf(37, classicBloomB, classicBloomA, n, [
+                    ["step", 1]
+                ]), Sf(37, null, classicBloomB, n, [
+                    ["step", 2],
+                    ["amount", ht[31].uniforms.amount.value]
+                ])) : bloomBlurOn ? (Sf(37, e, n, n, [
                     ["step", 0]
                 ]), Sf(37, null, e, n, [
                     ["step", 1],
