@@ -14043,7 +14043,7 @@ vec2 wcf=classicWOn>0.5?wcF(vWorldPos.xz):vec2(0.0);vec3 colFoam=classicWOn>0.5?
 vec4 wet_c=vec4(colFoam,0.0);vec4 foam_c=vec4(colFoam,0.9);vec4 blub_c=vec4(mix(colFoam,colShallow,0.9)*0.8,0.5)+speed*0.1;vec4 shallow_c=vec4(colShallow,0.4)+bigwave*0.05;vec4 water_c=vec4(mix(colShallow,colDeep,0.5),0.8-vis*0.4)+bigwave*0.08;vec4 deep_c=vec4(colDeep,1.4-vis*0.8)+bigwave*0.12;
 float wet_r=0.03+0.01*wave;float foam_r=wet_r+0.02+speed*0.05+0.03*wave+wiggle*0.02;float blub_r=foam_r+(0.05+speed*0.5*wave+wiggle*0.05)*vis;float shallow_r=blub_r+(0.2+speed*0.2-wave*0.1)*vis;float water_r=shallow_r+(0.2)*vis;
 vec4 result=vec4(0.0);if(depth<wet_r){result=mix(wet_c,foam_c,smoothstep(0.0,wet_r,depth));}else if(depth<foam_r){result=mix(foam_c,blub_c,smoothstep(wet_r,foam_r,depth));}else if(depth<blub_r){result=mix(blub_c,shallow_c,smoothstep(foam_r+(blub_r-foam_r)*0.3,blub_r,depth));}else if(depth<shallow_r){result=mix(shallow_c,water_c,smoothstep(blub_r+(shallow_r-blub_r)*0.4,shallow_r,depth));}else{result=mix(water_c,deep_c,smoothstep(water_r,1.0,depth));}
-result.rgb-=0.2;vec3 up=vec3(0.0,1.0,0.0);float lambertian=max(dot(worldlight[2],up),0.0);vec3 reflectDir=reflect(-worldlight[2],up);vec3 viewDir=-normalize(vWorldPos.xyz-cameraPosition);float specular=min(1.0,max(0.0,pow(max(dot(reflectDir,viewDir),0.0),10.0)))*(classicWUv>1.5?0.0:0.6);result.rgb=result.rgb+specular*worldlight[0];
+result.rgb-=0.2;vec3 up=vec3(0.0,1.0,0.0);float lambertian=max(dot(worldlight[2],up),0.0);vec3 reflectDir=reflect(-worldlight[2],up);vec3 viewDir=-normalize(vWorldPos.xyz-cameraPosition);float specular=min(1.0,max(0.0,pow(max(dot(reflectDir,viewDir),0.0),10.0)))*(classicWUv>1.5?0.0:0.6);result.rgb=result.rgb*worldlight[0]*lambertian+result.rgb*worldlight[1]+specular*worldlight[0];
 
 result.rgb=mix(fog[0],result.rgb,(1.0-smoothstep(fog[1][0],fog[1][1],dist)));fragColor=vec4(result.rgb,clamp(result.a,0.0,1.0));}`;
     var classicWaveAt = (w, B) => {
@@ -35672,14 +35672,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         DN = () => {
             let t = on.environment.data.watercolors;
             for (let e = 0; e < 9; ++e) t[e] = bn.water[Math.floor(e / 3)][e % 3];
-            if (classicPlain) {
-                let w = on.environment.data.worldlight,
-                    hz = on.sky.data.skycolors,
-                    light = Math.max(.25, Math.min(1.15, ((w[0] + w[3]) * .299 + (w[1] + w[4]) * .587 + (w[2] + w[5]) * .114) / .95));
-                for (let e = 0; e < 3; ++e) t[e] *= 1 - .18 * imState.night;
-                let hl = hz[9] * .299 + hz[10] * .587 + hz[11] * .114, nn = imState.night * .85;
-                for (let e = 3; e < 9; ++e) t[e] = Math.max(0, Math.min(t[e], t[e] * light * .75 + (hz[9 + e % 3] + (hl * [.88, .98, 1.12][e % 3] - hz[9 + e % 3]) * nn) * .25));
-            }
         },
         VN = (t, e) => {
             let n = on.environment.data.worldlight,
