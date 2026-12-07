@@ -14027,21 +14027,21 @@ void main(){gl_FragDepth=0.999999;vec3 dd=worldlight[2];float sunAngle=dot(dd,no
     var waterTexLift = .6,
         waterPropRes = 128;
     var classicWaterFrag = `#version 300 es
-precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Water{vec3 verts[4];};uniform highp sampler2D waterHeight;uniform sampler2D waterTexH;uniform highp sampler2D waterProps;uniform float classicWSpeed;uniform float classicWVis;uniform float classicWUv;uniform sampler2D waterWave;uniform sampler2D waterLines;in vec2 vUv;out vec4 fragColor;
+precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Water{vec3 verts[4];};uniform highp sampler2D waterHeight;uniform sampler2D waterTexH;uniform highp sampler2D waterProps;uniform vec3 classicWCols[12];uniform float classicWOn;uniform float classicWSpeed;uniform float classicWVis;uniform float classicWUv;uniform sampler2D waterWave;uniform sampler2D waterLines;in vec2 vUv;out vec4 fragColor;
 float wTerrBase(vec2 p){vec2 g=clamp((p-verts[0].xz)/2.6666667,vec2(0.0),vec2(23.999));ivec2 i=ivec2(g);vec2 f=g-vec2(i);if(f.x+f.y<1.0)return texelFetch(waterHeight,i,0).r*(1.0-f.x-f.y)+texelFetch(waterHeight,i+ivec2(0,1),0).r*f.y+texelFetch(waterHeight,i+ivec2(1,0),0).r*f.x;return texelFetch(waterHeight,i+ivec2(1,0),0).r*(1.0-f.y)+texelFetch(waterHeight,i+ivec2(0,1),0).r*(1.0-f.x)+texelFetch(waterHeight,i+ivec2(1,1),0).r*(f.x+f.y-1.0);}
 float wProp(vec2 p){vec2 g=clamp((p-verts[0].xz)*${(waterPropRes / 64).toFixed(1)}-0.5,vec2(0.0),vec2(${(waterPropRes - 1.001).toFixed(3)}));ivec2 i=ivec2(g);vec2 f=g-vec2(i);float a=texelFetch(waterProps,i,0).r;float b=texelFetch(waterProps,i+ivec2(1,0),0).r;float c=texelFetch(waterProps,i+ivec2(0,1),0).r;float d=texelFetch(waterProps,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}float wTerr(vec2 p){return max(wTerrBase(p)+${waterTexLift.toFixed(3)}*texture(waterTexH,clamp((p-verts[0].xz)/64.0,vec2(0.0),vec2(1.0))).r,wProp(p));}
 float wMask(vec2 p){vec2 g=clamp((p-verts[0].xz)/2.6666667,vec2(0.0),vec2(23.999));ivec2 i=ivec2(g);vec2 f=g-vec2(i);float a=mix(texelFetch(waterHeight,i,0).g,texelFetch(waterHeight,i+ivec2(1,0),0).g,f.x);float b=mix(texelFetch(waterHeight,i+ivec2(0,1),0).g,texelFetch(waterHeight,i+ivec2(1,1),0).g,f.x);return mix(a,b,f.y);}
-
+float wcH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wcH(i),wcH(i+vec2(1,0)),f.x),mix(wcH(i+vec2(0,1)),wcH(i+vec2(1,1)),f.x),f.y);}vec2 wcF(vec2 p){vec2 f=(p-verts[0].xz)/64.0;f+=vec2(wcN(p/19.0)-0.5,wcN(p/19.0+7.3)-0.5)*0.45+vec2(wcN(p/6.0+3.1)-0.5,wcN(p/6.0+9.7)-0.5)*0.12;return clamp(f,0.0,1.0);}vec3 wcCol(int k,vec2 f){return mix(mix(classicWCols[k],classicWCols[3+k],f.x),mix(classicWCols[6+k],classicWCols[9+k],f.x),f.y);}
 void main(){if(wMask(vWorldPos.xz)>0.5)discard;vec2 wUv=vUv/max(classicWUv,1.0);float dist=length(cameraPosition-vWorldPos.xyz);${classicFogCut.split("vCameraDistance").join("dist")}
 float depth=(
 #SHADOWS
 ==1)?max(0.0,vWorldPos.y-wTerr(vWorldPos.xz))*0.25:1.0;float speed=classicWSpeed*0.01;float vis=classicWVis/100.0;float wave=0.0;vec2 dir=vec2(1.0,0.0);float wiggle=1.0;
 for(int i=0;i<2;++i){float off=1.0/3.0*float(i);float t=mod(time*0.2+off,1.0)*3.141;float sppd=speed+0.2;vec2 shift=vec2(sppd*dir.y*t+off,sppd*dir.x*t+off);float curve=abs(sin(t));wave+=texture(waterWave,wUv.yx*0.5+shift).r*curve;wiggle+=((sin((wUv.x+shift.y)*10.0)+cos((wUv.y+shift.x)*10.0))*curve*(0.2+sppd*0.6));}
-vec3 colFoam=watercolors[0];vec3 colShallow=watercolors[1];vec3 colDeep=watercolors[2];vec4 bigwave=texture(waterLines,wUv.yx+time*speed*2.0+wave*0.1);
+vec2 wcf=classicWOn>0.5?wcF(vWorldPos.xz):vec2(0.0);vec3 colFoam=classicWOn>0.5?wcCol(0,wcf):watercolors[0];vec3 colShallow=classicWOn>0.5?wcCol(1,wcf):watercolors[1];vec3 colDeep=classicWOn>0.5?wcCol(2,wcf):watercolors[2];vec4 bigwave=texture(waterLines,wUv.yx+time*speed*2.0+wave*0.1);
 vec4 wet_c=vec4(colFoam,0.0);vec4 foam_c=vec4(colFoam,0.9);vec4 blub_c=vec4(mix(colFoam,colShallow,0.9)*0.8,0.5)+speed*0.1;vec4 shallow_c=vec4(colShallow,0.4)+bigwave*0.05;vec4 water_c=vec4(mix(colShallow,colDeep,0.5),0.8-vis*0.4)+bigwave*0.08;vec4 deep_c=vec4(colDeep,1.4-vis*0.8)+bigwave*0.12;
 float wet_r=0.03+0.01*wave;float foam_r=wet_r+0.02+speed*0.05+0.03*wave+wiggle*0.02;float blub_r=foam_r+(0.05+speed*0.5*wave+wiggle*0.05)*vis;float shallow_r=blub_r+(0.2+speed*0.2-wave*0.1)*vis;float water_r=shallow_r+(0.2)*vis;
 vec4 result=vec4(0.0);if(depth<wet_r){result=mix(wet_c,foam_c,smoothstep(0.0,wet_r,depth));}else if(depth<foam_r){result=mix(foam_c,blub_c,smoothstep(wet_r,foam_r,depth));}else if(depth<blub_r){result=mix(blub_c,shallow_c,smoothstep(foam_r+(blub_r-foam_r)*0.3,blub_r,depth));}else if(depth<shallow_r){result=mix(shallow_c,water_c,smoothstep(blub_r+(shallow_r-blub_r)*0.4,shallow_r,depth));}else{result=mix(water_c,deep_c,smoothstep(water_r,1.0,depth));}
-result.rgb-=0.2;vec3 up=vec3(0.0,1.0,0.0);float lambertian=max(dot(worldlight[2],up),0.0);vec3 reflectDir=reflect(-worldlight[2],up);vec3 viewDir=-normalize(vWorldPos.xyz-cameraPosition);float specular=min(1.0,max(0.0,pow(max(dot(reflectDir,viewDir),0.0),10.0)))*(classicWUv>1.5?0.0:0.6);result.rgb=result.rgb*worldlight[0]*lambertian+result.rgb*worldlight[1]+specular*worldlight[0];
+result.rgb-=0.2;vec3 up=vec3(0.0,1.0,0.0);float lambertian=max(dot(worldlight[2],up),0.0);vec3 reflectDir=reflect(-worldlight[2],up);vec3 viewDir=-normalize(vWorldPos.xyz-cameraPosition);float specular=min(1.0,max(0.0,pow(max(dot(reflectDir,viewDir),0.0),10.0)))*(classicWUv>1.5?0.0:0.6);result.rgb=result.rgb+specular*worldlight[0];
 
 result.rgb=mix(fog[0],result.rgb,(1.0-smoothstep(fog[1][0],fog[1][1],dist)));fragColor=vec4(result.rgb,clamp(result.a,0.0,1.0));}`;
     var classicWaveAt = (w, B) => {
@@ -14532,6 +14532,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 fragment: yh.frag,
                 transparent: !0,
                 cullFace: !1,
+                uniforms: {
+                    classicWOn: {
+                        value: 0
+                    },
+                    classicWCols: {
+                        value: new Float32Array(36)
+                    }
+                },
                 globalUniforms: xn,
                 attributeLocations: t.mesh
             }), ht[11] = kn({
@@ -31738,6 +31746,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         classicExpHidden = () => !!(T && T.player && T.player.level >= 45);
     classicCssApply();
     var classicWaterChunkCols = new Map,
+        classicWaterChunkCol = id => {
+            if (!classicWorld || T.file === classicWorld.source) return classicWaterChunkCols.get(id);
+            let w = classicActiveWorld(),
+                c = w && (w.header.waterChunkColors || {})[id];
+            return Array.isArray(c) && c.length === 3 ? c : null;
+        },
         classicWaterAreaCols = new Map,
         classicWaterDefaults = {},
         classicWaterWorldOf = id => {
@@ -31745,7 +31759,70 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return w && classicWaterCols[w] ? w : "guardstone";
         },
         classicWaterRealmOf = (x, z) => classicRealmWorlds[classicRealmAt(x, z)] || null,
+        classicWaterRealmCols = (x, z) => {
+            let w = classicWaterRealmOf(x, z);
+            return w && classicWaterDefaults[w] || null;
+        },
         classicWaterLoc = new Map,
+        classicWaterFade = 2.5,
+        classicWaterChunkBoost = 200,
+        classicWaterCache = new Map,
+        classicWaterCacheAt = 0,
+        classicWaterFresh = (t0, k) => {
+            let h = Math.imul(k | 0, 2654435761) >>> 0;
+            return performance.now() - t0 < 1e4 * (.75 + (h % 1e3) / 2e3)
+        },
+        classicWaterColAt = (cx, cz) => {
+            let n = T.chunkAmount || 100;
+            if (cx < 0 || cz < 0 || cx >= n || cz >= n) return null;
+            let id = cx + cz * n,
+                hit = classicWaterCache.get(id);
+            if (hit && classicWaterFresh(hit.t, id)) return hit.c;
+            classicWaterCache.size > 2e4 && classicWaterCache.clear();
+            let x = cx * 64 + 32,
+                z = cz * 64 + 32,
+                c = classicWaterChunkCol(id) || classicWaterAreaCols.get(T.getAreaId(x, z)) || classicWaterRealmCols(x, z) || null;
+            return classicWaterCache.set(id, {
+                c: c,
+                t: performance.now()
+            }), c;
+        },
+        classicWaterCornerCache = new Map,
+        classicWaterCorners = (cx, cz, own) => {
+            let ck = cx + cz * 1e4,
+                hit = classicWaterCornerCache.get(ck);
+            if (hit && classicWaterFresh(hit.t, ck + 7)) return hit.v;
+            classicWaterCornerCache.size > 4e3 && classicWaterCornerCache.clear();
+            let out = new Array(36),
+                r = Math.ceil(classicWaterFade + 1),
+                s2 = 2 * classicWaterFade * classicWaterFade / 2.2;
+            for (let k = 0; k < 4; ++k) {
+                let px = cx + (k & 1),
+                    pz = cz + (k >> 1),
+                    acc = new Float32Array(9),
+                    tw = 0;
+                for (let dz = -r; dz < r; ++dz)
+                    for (let dx = -r; dx < r; ++dx) {
+                        let qx = px + dx,
+                            qz = pz + dz,
+                            c = classicWaterColAt(qx, qz);
+                        if (!c) continue;
+                        let ddx = qx + .5 - px,
+                            ddz = qz + .5 - pz,
+                            w = Math.exp(-(ddx * ddx + ddz * ddz) / s2);
+                        if (w < .01) continue;
+                        classicWaterChunkCol(qx + qz * (T.chunkAmount || 100)) && (w *= classicWaterChunkBoost);
+                        for (let j = 0; j < 3; ++j)
+                            for (let i = 0; i < 3; ++i) acc[j * 3 + i] += c[j][i] * w;
+                        tw += w;
+                    }
+                for (let i = 0; i < 9; ++i) out[k * 9 + i] = tw > 0 ? acc[i] / tw : own[i / 3 | 0][i % 3];
+            }
+            return classicWaterCornerCache.set(ck, {
+                t: performance.now(),
+                v: out
+            }), out;
+        },
         classicOldWaterBodies = [[2, 3673, 4183.9, 43, 63, 9, 16, 3588, 4096], [2, 4132, 4494, 20, 20, 5, 65, 3588, 4096], [2, 4096, 4523, 21, 18, 5, 30, 3588, 4096], [2, 4280, 4445, 30, 54, 5, 65, 3588, 4096], [0, 3972, 4480, 5, 5, 7, 69, 3588, 4096], [2, 4249, 4785, 21, 29, 6, 78, 3588, 4096], [2, 4215, 4262.3, 144, 85, 8, 52, 3588, 4096], [2, 3924, 4266, 75, 69, 13, 65, 3588, 4096], [2, 2818, 1767, 21, 29, 0, 100, 2688, 1150], [2, 3227.5, 1788, 12, 10, 0, 65, 2688, 1150], [2, 3244.4, 1582.5, 30, 49, 0, 100, 2688, 1150], [2, 2826.7, 1463, 100, 91, 0, 63, 2688, 1150], [2, 3218, 1478, 120, 158, 10, 70, 2688, 1150], [2, 2198.8, 3735.5, 42, 61, 5, 72, 1532, 3518], [0, 1916, 3902, 5, 5, 14, 22, 1532, 3518]],
         classicOldWaterOrigins = {
             g: [2688, 1150],
@@ -31782,6 +31859,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             L || (L = {
                 speed: N.getUniformLocation(e.program, "classicWSpeed"),
                 vis: N.getUniformLocation(e.program, "classicWVis"),
+                on: N.getUniformLocation(e.program, "classicWOn"),
+                cols: N.getUniformLocation(e.program, "classicWCols"),
                 uv: N.getUniformLocation(e.program, "classicWUv")
             }, classicWaterLoc.set(e.program, L));
             L.uv && N.uniform1f(L.uv, classicMapCapturing ? classicMapUvScale : 1);
@@ -31789,6 +31868,18 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 let wp = classicWaterParamsAt(t.x, t.z);
                 N.uniform1f(L.speed, wp[0]), L.vis && N.uniform1f(L.vis, wp[1]);
             }
+            if (!L.on) return;
+            let ws = t.__wst;
+            (!ws || ws.id !== t.id || !classicWaterFresh(ws.t, t.id + 13)) && (ws = t.__wst = {
+                t: performance.now(),
+                id: t.id,
+                c: classicWaterColAt(t.x, t.z)
+            }, ws.v = ws.c && classicWaterCorners(t.x, t.z, ws.c));
+            let c = ws.c,
+                v = e.uniforms.classicWCols && e.uniforms.classicWCols.value;
+            e.uniforms.classicWOn && (e.uniforms.classicWOn.value = c ? 1 : 0);
+            c && v && v.set(ws.v);
+            N.uniform1f(L.on, c ? 1 : 0), c && v && N.uniform3fv(L.cols, v);
         };
     var cwzCodec = () => {
         let NI = 3,
