@@ -1,6 +1,221 @@
 {
     "entries": [
         {
+            "title": "Update 2.14 - Mod settings reorganization",
+            "date": "2026-12-07",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "Graphics",
+                    "color": "#b48cf2",
+                    "points": [
+                        "With the world override off, SSAO now uses the softer version that was in the client before the 2021 SSAO",
+                        "Added a more intense bloom to the non world override version",
+                        "Added \"Use non override shaders\" (settings -> Extras) to use the aforementioned shaders",
+                        "Some skills now have point lights attached to them because it looks cooler"
+                    ]
+                },
+                {
+                    "name": "User Interface",
+                    "color": "#3dedcc",
+                    "points": [
+                        "Added an Extras tab in the settings, all the mods that were in Interface / Graphcis have been moved there",
+                        "Moved \"Use basegame sky\" into Settings -> Extras",
+                        "Added a \"Use max view distance fog\" option to Extras",
+                        "Nameplates now use abbreviated numbers above 1000 hp (\"1k hp\")"
+                    ]
+                },
+                {
+                    "name": "Map",
+                    "color": "#db9155",
+                    "points": [
+                        "Retextured the oasis area in headless"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.13 - Mount reskins & performance optimizations (again)",
+            "date": "2026-11-30",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "Creatures & Mounts",
+                    "color": "#f27e8c",
+                    "points": [
+                        "Replaced every premium mount with its old version",
+                        "Added custom mount skins to every rare mount partially based on old bosses and partially based on whatever I felt like (can turn off in settings -> Mount reskins)",
+                        "Fixed tick's legs being too small",
+                        "Orc skull now transforms you into the agonize / zombie skin, also edited its animations to fit mounts",
+                        "NPCs no longer rotate to face you when you target them",
+                        "Fixed buried terror not growing with hellspawn stacks (turtle area)"
+                    ]
+                },
+                {
+                    "name": "User Interface",
+                    "color": "#3dedcc",
+                    "points": [
+                        "Damage & healing numbers, cooldown text and circles now match the 2022 client",
+                        "Buff timers prioritize your own application if present",
+                        "Added \"Bot nameplate transparency\" and \"Mob nameplate transparency\" settings"
+                    ]
+                },
+                {
+                    "name": "Performance",
+                    "color": "#7ee07e",
+                    "points": [
+                        "A lot of optimizations for skill effects and world loading + encoding so it doesn't take 30 seconds to load anymore",
+                        "Optimized a lot of the classic shaders",
+                        "Map images generate a lot faster and no longer show point lights"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.12 - Solnix special",
+            "date": "2026-11-28",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "Graphics",
+                    "color": "#b48cf2",
+                    "points": [
+                        "Ported the old shadow size & offset to replicate the shadow acne present in some older builds (removable with \"Fix shadow acne\"), should also no longer redraw when moving",
+                        "Ported the 2021 client's SSAO shader ( do not use this with grass turned on )"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.11 - Map cleanup",
+            "date": "2026-11-25",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "Map",
+                    "color": "#db9155",
+                    "points": [
+                        "Removed the rock props from the new parts of guardstone and faivel (the vanguard base and gloom area ones were kept), also changed their uv scale to match the old version",
+                        "Added big dead trees in the marrowlands and palm trees + shrubs in the oasis",
+                        "Repainted all headless beaches and the ruins area (done with this realm for the foreseeable future)",
+                        "Brought back the hidden basegame bushes using the old bush model",
+                        "Edited the vanguard base to use old house models",
+                        "Replaced every priest fence and stone block prop with old wooden fence props",
+                        "Repainted the guardstone paths to look more like the old map (still very inaccurate but I'd have to go into this again when I actually start editing the entirety of guardstone)"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.10 - Improvements to basegame visuals",
+            "date": "2026-11-18",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "User Interface",
+                    "color": "#3dedcc",
+                    "points": [
+                        "Brought back all the old system / log messages",
+                        "The menu now shows the realm your character logged out in (app only)",
+                        "With the world override off, the menu changes back to the current live version",
+                        "With the world override off, the grass slider is changeable up to 300% instead of 100%",
+                        "Brought back the old war / pvp icons",
+                        "Social media buttons now line up with the map width",
+                        "Brought back the % status in the Loading World screen"
+                    ]
+                },
+                {
+                    "name": "Graphics",
+                    "color": "#b48cf2",
+                    "points": [
+                        "With the world override off, the game uses a slightly edited version of the original 0.5 lighting, also fixed the skybottom in guardstone",
+                        "Water with shadows disabled now looks the same as in the 2023 client",
+                        "Added back SSAO",
+                        "Water with shadows disabled now has its simplified shader from the old game"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.09 - Optimization",
+            "date": "2026-11-09",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "User Interface",
+                    "color": "#3dedcc",
+                    "points": [
+                        "UI element now scale correctly on higher resolutions (app only)"
+                    ]
+                },
+                {
+                    "name": "Performance",
+                    "color": "#7ee07e",
+                    "points": [
+                        "Skill trails are no longer drawn when they are off screen",
+                        "Water colors are no longer recalculated for every water chunk every frame, which also removes a small stutter that happened every 2 seconds",
+                        "Particles and skill trails skip the effect alpha check when effect alpha isn't changed",
+                        "A few smaller optimizations for nameplates, character models and terrain chunks"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.08 - Official tent update",
+            "date": "2026-11-06",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "Map",
+                    "color": "#db9155",
+                    "points": [
+                        "Added a replica of the old tent model to replace its current version"
+                    ]
+                },
+                {
+                    "name": "Bug Fixes",
+                    "color": "#ede43d",
+                    "points": [
+                        "Removed props no longer affect the camera"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Update 2.07 - Old shader ports",
+            "date": "2026-10-31",
+            "color": "#F5C247",
+            "description": "",
+            "sections": [
+                {
+                    "name": "Graphics",
+                    "color": "#b48cf2",
+                    "points": [
+                        "Ported the old foliage shader and spritesheets, including the faivel sheet, so foliage looks a lot closer to the old game",
+                        "Ported the every old missing shader from the old game",
+                        "Added a fading animation to the Loading World screen"
+                    ]
+                },
+                {
+                    "name": "Bug fixes",
+                    "color": "#ede43d",
+                    "points": [
+                        "Changed the ruins textures to line up with the bricks on their props",
+                        "Removed specular shine on water",
+                        "Fixed the water cutting off between old and new headless",
+                        "Fixed interior light being cast by removed props"
+                    ]
+                }
+            ]
+        },
+        {
             "title": "Update 2.06 - Headless & Faivel map changes",
             "date": "2026-10-18",
             "color": "#F5C247",
@@ -111,8 +326,7 @@
             "date": "2026-10-03",
             "color": "#F5C247",
             "description": "Rewrote the client, there will no longer be any gameplay \"mods\", rather I am focusing on continuing the beta retexture, which this client will use by default. I've removed a lot of the procedurally drawn textures from the map, so that is why it will look quite empty (for now).",
-            "sections": [
-            ]
+            "sections": []
         }
     ]
 }
