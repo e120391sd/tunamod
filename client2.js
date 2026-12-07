@@ -1791,13 +1791,13 @@
         freecamOn = !1,
         freecamPos = [0, 0, 0],
         baseSky = ee(!1),
-        baseSkyRow = null,
+        nonOverrideShaders = ee(!1),
         colors2021 = ee(!0),
         oldColors = ee(!1),
         oldColorsRow = null,
         fixShadowAcne = ee(!1),
         acneRow = null,
-        classicReloadNeeded = () => !worldOverrideOff && !!oe.fixShadowAcne !== classicAcneFix,
+        classicReloadNeeded = () => !worldOverrideOff && !!oe.fixShadowAcne !== classicAcneFix || !classicPlain && !!oe.baseSky !== classicBaseSky || !worldOverrideOff && !!oe.nonOverrideShaders !== classicAltShaders,
         classicShadowStats = {
             recenter: 0,
             redraw: 0,
@@ -1831,7 +1831,7 @@
         colors21Row = null,
         mountReskins = ee(!0),
         classicSsaoSoftFrag = `#version 300 es
-precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform sampler2D aoDepth;uniform float aoSeed;in vec2 vUv;out vec4 fragColor;const int zr=16;const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));const float R=1.6;float lz(vec2 uv){float d=texture(aoDepth,uv).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}vec3 vp(vec2 uv){float z=lz(uv);return vec3((uv*2.0-1.0)*vec2(z/projectionMatrix[0][0],z/projectionMatrix[1][1]),-z);}void main(){float dRaw=texture(aoDepth,vUv).r;if(dRaw>=0.99999){fragColor=vec4(1.0);return;}vec2 px=1.0/vec2(textureSize(aoDepth,0));vec3 P=vp(vUv);vec3 pr=vp(vUv+vec2(px.x,0.0)),pl=vp(vUv-vec2(px.x,0.0)),pu=vp(vUv+vec2(0.0,px.y)),pd=vp(vUv-vec2(0.0,px.y));vec3 dx=abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl;vec3 dy=abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd;vec3 Nm=normalize(cross(dx,dy));if(dot(Nm,P)>0.0)Nm=-Nm;float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy+aoSeed*5.588238,vec2(0.06711056,0.00583715))));float ang=ign*6.2831853;vec3 uH=normalize(vec3(cos(ang),sin(ang),ign*2.0-1.0));float occ=0.0;for(int i=0;i<zr;i++){vec3 k=reflect(Rs[i],uH);k*=sign(dot(k,Nm));vec3 S=P+(Nm*0.15+k)*R;vec4 c=projectionMatrix*vec4(S,1.0);vec2 suv=c.xy/c.w*0.5+0.5;if(suv.x<0.0||suv.y<0.0||suv.x>1.0||suv.y>1.0)continue;float sz=-lz(suv);float rc=smoothstep(0.0,1.0,R/max(abs(P.z-sz),1e-3));occ+=(sz>=S.z+0.05?1.0:0.0)*rc;}occ/=float(zr);occ*=1.0-smoothstep(120.0,180.0,-P.z);float QE=clamp(1.0-occ*1.7,0.0,1.0);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
+precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform sampler2D aoDepth;uniform float aoSeed;in vec2 vUv;out vec4 fragColor;const int zr=16;const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));const float R=1.6;float lz(vec2 uv){float d=texture(aoDepth,uv).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}vec3 vp(vec2 uv){float z=lz(uv);return vec3((uv*2.0-1.0)*vec2(z/projectionMatrix[0][0],z/projectionMatrix[1][1]),-z);}void main(){float dRaw=texture(aoDepth,vUv).r;if(dRaw>=0.99999){fragColor=vec4(1.0);return;}vec2 px=1.0/vec2(textureSize(aoDepth,0));vec3 P=vp(vUv);vec3 pr=vp(vUv+vec2(px.x,0.0)),pl=vp(vUv-vec2(px.x,0.0)),pu=vp(vUv+vec2(0.0,px.y)),pd=vp(vUv-vec2(0.0,px.y));vec3 dx=abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl;vec3 dy=abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd;vec3 Nm=normalize(cross(dx,dy));if(dot(Nm,P)>0.0)Nm=-Nm;float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy+aoSeed*5.588238,vec2(0.06711056,0.00583715))));float ang=ign*6.2831853;vec3 uH=normalize(vec3(cos(ang),sin(ang),ign*2.0-1.0));float occ=0.0;for(int i=0;i<zr;i++){vec3 k=reflect(Rs[i],uH);k*=sign(dot(k,Nm));vec3 S=P+(Nm*0.15+k)*R;vec4 c=projectionMatrix*vec4(S,1.0);vec2 suv=c.xy/c.w*0.5+0.5;if(suv.x<0.0||suv.y<0.0||suv.x>1.0||suv.y>1.0)continue;float sz=-lz(suv);float rc=smoothstep(0.0,1.0,R/max(abs(P.z-sz),1e-3));occ+=(sz>=S.z+0.05?1.0:0.0)*rc;}occ/=float(zr);occ*=1.0-smoothstep(120.0,180.0,-P.z);float o=occ*1.7;float QE=1.0-0.55*o/(1.0+o);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
         classicSsaoCamFrag = `#version 300 es
 precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform sampler2D aoDepth;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec2 vUv;out vec4 fragColor;const int zr=16;const float Ul=float(zr);const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));float zn;float K21;float ic;float lzc(vec2 uv){float d=textureLod(aoDepth,uv,0.0).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}float rand(vec2 co){return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);}const float Fc=0.03;const float Lc=0.0000005;const float radius=0.004;const vec2 dq=vec2(0.0,0.001);const vec2 ql=vec2(0.001,0.0);vec3 normal_from_depth(float BS,vec2 texcoords){vec3 p1=vec3(dq,K21*(ic-1.0/lzc(texcoords+dq)));vec3 p2=vec3(ql,K21*(ic-1.0/lzc(texcoords+ql)));vec3 Ip=cross(p1,p2);Ip.z=-Ip.z;return normalize(Ip);}void main(){zn=fog[1][1];K21=zn*0.1/(zn-0.1);float zc=lzc(vUv);ic=1.0/zc;float BS=clamp(((zn+0.1)/(zn-0.1)-2.0*zn*0.1/((zn-0.1)*zc))*0.5+0.5,0.0,1.0);vec3 tj=vec3(vUv.xy,BS);vec3 Ip=normal_from_depth(BS,vUv);float SB=zn;float qh=(2.0*0.1*SB)/(SB+0.1-BS*(SB-0.1))/SB;float XZ=radius/qh;float NJ=0.0;if(qh>=1.0){fragColor=vec4(1.0);return;}vec3 vpc=vec3((vUv*2.0-1.0)*zc/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-zc);vec3 wpc=transpose(mat3(viewMatrix))*(vpc-viewMatrix[3].xyz);float cs=exp2(ceil(log2(max(2.0*zc/(projectionMatrix[1][1]*resolution.y),1e-4))));vec3 cw=floor(wpc/cs);vec2 sd=fract(cw.xz*vec2(0.1031,0.1137)+cw.y*vec2(0.0973,0.0891)+cs*0.37);vec3 uH=normalize(vec3(rand(sd.xy),rand(sd.yx),rand(sd.xy*1.5)));for(int i=0;i<zr;i++){vec3 Jm=XZ*reflect(Rs[i],uH);vec3 HZ=tj+sign(dot(Jm,Ip))*Jm;float difference=K21*(1.0/lzc(clamp(HZ.xy,0.0,1.0))-ic);NJ+=step(Lc,difference)*(1.0-smoothstep(Lc,Fc,difference));}NJ*=(1.0-smoothstep(0.6,1.0,qh));NJ*=(1.0/Ul);NJ=pow(NJ,1.7);float QE=clamp(0.1+1.0-NJ,0.0,1.0);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
         classicSsaoBlurFrag = `#version 300 es
@@ -2678,6 +2678,13 @@ void main() {
         classicBaseSky = classicPlain || (() => {
             try {
                 return JSON.parse(localStorage.getItem("baseSky")) === !0;
+            } catch (e) {
+                return !1;
+            }
+        })(),
+        classicAltShaders = worldOverrideOff || (() => {
+            try {
+                return JSON.parse(localStorage.getItem("nonOverrideShaders")) === !0;
             } catch (e) {
                 return !1;
             }
@@ -14020,17 +14027,17 @@ void main(){gl_FragDepth=0.999999;vec3 dd=worldlight[2];float sunAngle=dot(dd,no
     var waterTexLift = .6,
         waterPropRes = 128;
     var classicWaterFrag = `#version 300 es
-precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Water{vec3 verts[4];};uniform highp sampler2D waterHeight;uniform sampler2D waterTexH;uniform highp sampler2D waterProps;uniform vec3 classicWCols[12];uniform float classicWOn;uniform float classicWSpeed;uniform float classicWVis;uniform float classicWUv;uniform sampler2D waterWave;uniform sampler2D waterLines;in vec2 vUv;out vec4 fragColor;
+precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Water{vec3 verts[4];};uniform highp sampler2D waterHeight;uniform sampler2D waterTexH;uniform highp sampler2D waterProps;uniform float classicWSpeed;uniform float classicWVis;uniform float classicWUv;uniform sampler2D waterWave;uniform sampler2D waterLines;in vec2 vUv;out vec4 fragColor;
 float wTerrBase(vec2 p){vec2 g=clamp((p-verts[0].xz)/2.6666667,vec2(0.0),vec2(23.999));ivec2 i=ivec2(g);vec2 f=g-vec2(i);if(f.x+f.y<1.0)return texelFetch(waterHeight,i,0).r*(1.0-f.x-f.y)+texelFetch(waterHeight,i+ivec2(0,1),0).r*f.y+texelFetch(waterHeight,i+ivec2(1,0),0).r*f.x;return texelFetch(waterHeight,i+ivec2(1,0),0).r*(1.0-f.y)+texelFetch(waterHeight,i+ivec2(0,1),0).r*(1.0-f.x)+texelFetch(waterHeight,i+ivec2(1,1),0).r*(f.x+f.y-1.0);}
 float wProp(vec2 p){vec2 g=clamp((p-verts[0].xz)*${(waterPropRes / 64).toFixed(1)}-0.5,vec2(0.0),vec2(${(waterPropRes - 1.001).toFixed(3)}));ivec2 i=ivec2(g);vec2 f=g-vec2(i);float a=texelFetch(waterProps,i,0).r;float b=texelFetch(waterProps,i+ivec2(1,0),0).r;float c=texelFetch(waterProps,i+ivec2(0,1),0).r;float d=texelFetch(waterProps,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}float wTerr(vec2 p){return max(wTerrBase(p)+${waterTexLift.toFixed(3)}*texture(waterTexH,clamp((p-verts[0].xz)/64.0,vec2(0.0),vec2(1.0))).r,wProp(p));}
 float wMask(vec2 p){vec2 g=clamp((p-verts[0].xz)/2.6666667,vec2(0.0),vec2(23.999));ivec2 i=ivec2(g);vec2 f=g-vec2(i);float a=mix(texelFetch(waterHeight,i,0).g,texelFetch(waterHeight,i+ivec2(1,0),0).g,f.x);float b=mix(texelFetch(waterHeight,i+ivec2(0,1),0).g,texelFetch(waterHeight,i+ivec2(1,1),0).g,f.x);return mix(a,b,f.y);}
-float wcH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wcN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wcH(i),wcH(i+vec2(1,0)),f.x),mix(wcH(i+vec2(0,1)),wcH(i+vec2(1,1)),f.x),f.y);}vec2 wcF(vec2 p){vec2 f=(p-verts[0].xz)/64.0;f+=vec2(wcN(p/19.0)-0.5,wcN(p/19.0+7.3)-0.5)*0.45+vec2(wcN(p/6.0+3.1)-0.5,wcN(p/6.0+9.7)-0.5)*0.12;return clamp(f,0.0,1.0);}vec3 wcCol(int k,vec2 f){return mix(mix(classicWCols[k],classicWCols[3+k],f.x),mix(classicWCols[6+k],classicWCols[9+k],f.x),f.y);}
+
 void main(){if(wMask(vWorldPos.xz)>0.5)discard;vec2 wUv=vUv/max(classicWUv,1.0);float dist=length(cameraPosition-vWorldPos.xyz);${classicFogCut.split("vCameraDistance").join("dist")}
 float depth=(
 #SHADOWS
 ==1)?max(0.0,vWorldPos.y-wTerr(vWorldPos.xz))*0.25:1.0;float speed=classicWSpeed*0.01;float vis=classicWVis/100.0;float wave=0.0;vec2 dir=vec2(1.0,0.0);float wiggle=1.0;
 for(int i=0;i<2;++i){float off=1.0/3.0*float(i);float t=mod(time*0.2+off,1.0)*3.141;float sppd=speed+0.2;vec2 shift=vec2(sppd*dir.y*t+off,sppd*dir.x*t+off);float curve=abs(sin(t));wave+=texture(waterWave,wUv.yx*0.5+shift).r*curve;wiggle+=((sin((wUv.x+shift.y)*10.0)+cos((wUv.y+shift.x)*10.0))*curve*(0.2+sppd*0.6));}
-vec2 wcf=classicWOn>0.5?wcF(vWorldPos.xz):vec2(0.0);vec3 colFoam=classicWOn>0.5?wcCol(0,wcf):watercolors[0];vec3 colShallow=classicWOn>0.5?wcCol(1,wcf):watercolors[1];vec3 colDeep=classicWOn>0.5?wcCol(2,wcf):watercolors[2];vec4 bigwave=texture(waterLines,wUv.yx+time*speed*2.0+wave*0.1);
+vec3 colFoam=watercolors[0];vec3 colShallow=watercolors[1];vec3 colDeep=watercolors[2];vec4 bigwave=texture(waterLines,wUv.yx+time*speed*2.0+wave*0.1);
 vec4 wet_c=vec4(colFoam,0.0);vec4 foam_c=vec4(colFoam,0.9);vec4 blub_c=vec4(mix(colFoam,colShallow,0.9)*0.8,0.5)+speed*0.1;vec4 shallow_c=vec4(colShallow,0.4)+bigwave*0.05;vec4 water_c=vec4(mix(colShallow,colDeep,0.5),0.8-vis*0.4)+bigwave*0.08;vec4 deep_c=vec4(colDeep,1.4-vis*0.8)+bigwave*0.12;
 float wet_r=0.03+0.01*wave;float foam_r=wet_r+0.02+speed*0.05+0.03*wave+wiggle*0.02;float blub_r=foam_r+(0.05+speed*0.5*wave+wiggle*0.05)*vis;float shallow_r=blub_r+(0.2+speed*0.2-wave*0.1)*vis;float water_r=shallow_r+(0.2)*vis;
 vec4 result=vec4(0.0);if(depth<wet_r){result=mix(wet_c,foam_c,smoothstep(0.0,wet_r,depth));}else if(depth<foam_r){result=mix(foam_c,blub_c,smoothstep(wet_r,foam_r,depth));}else if(depth<blub_r){result=mix(blub_c,shallow_c,smoothstep(foam_r+(blub_r-foam_r)*0.3,blub_r,depth));}else if(depth<shallow_r){result=mix(shallow_c,water_c,smoothstep(blub_r+(shallow_r-blub_r)*0.4,shallow_r,depth));}else{result=mix(water_c,deep_c,smoothstep(water_r,1.0,depth));}
@@ -14525,14 +14532,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 fragment: yh.frag,
                 transparent: !0,
                 cullFace: !1,
-                uniforms: {
-                    classicWOn: {
-                        value: 0
-                    },
-                    classicWCols: {
-                        value: new Float32Array(36)
-                    }
-                },
                 globalUniforms: xn,
                 attributeLocations: t.mesh
             }), ht[11] = kn({
@@ -14653,7 +14652,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.post
             }), ht[54] = kn({
                 vertex: hc,
-                fragment: worldOverrideOff ? classicSsaoSoftFrag : classicSsaoCamFrag,
+                fragment: classicAltShaders ? classicSsaoSoftFrag : classicSsaoCamFrag,
                 depthWrite: !1,
                 depthTest: !1,
                 globalUniforms: xn,
@@ -14661,7 +14660,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     aoDepth: {
                         value: null
                     },
-                    ...(worldOverrideOff ? {
+                    ...(classicAltShaders ? {
                         aoSeed: {
                             value: 0
                         }
@@ -14685,7 +14684,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.post
             }), ht[37] = kn({
                 vertex: hc,
-                fragment: worldOverrideOff ? magicBloomFrag : oldBloomFrag,
+                fragment: classicAltShaders ? magicBloomFrag : oldBloomFrag,
                 depthWrite: !1,
                 depthTest: !1,
                 globalUniforms: xn,
@@ -20451,7 +20450,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 e = h("div"), e.textContent = `${P.ui.settings.resolution}`, n = h("input"), o = h("div"), o.textContent = `${P.ui.settings.viewrange}`, s = h("input"), i = h("div"), l = A(r), a = Qe(), c = h("span"), f = A(t[7]), u = h("input"), p = h("div"), v = A(g), _ = h("br"), b = h("small"), b.textContent = `${P.ui.settings.reload}`, y = h("input"), k = h("div"), E = A(C), F = h("br"), M = h("small"), M.textContent = `${P.ui.settings.reload}`, L = h("input"), V = h("div"), V.textContent = `${P.ui.settings.fxaa}`, Z(D.$$.fragment), z = h("div"), z.textContent = `${P.ui.settings.bloom}`, Z(q.$$.fragment), R = h("div"), W = A(O), U = h("br"), $ = h("small"), $.textContent = `${P.ui.settings.offscreendesc}`, Z(G.$$.fragment), de = h("div"), de.textContent = `${P.ui.settings.particles}`, Z(be.$$.fragment), le = h("div"), le.textContent = `${P.ui.settings.fogpattern}`, Z(se.$$.fragment), fe = h("div"), fe.textContent = `${P.ui.settings.shadows}`, ke = h("div"), we = h("div"), xe = A(ce), $e = h("br"), ye = h("small"), ye.textContent = `${P.ui.settings.reload}`, Z(Oe.$$.fragment), ze = h("div"), ue = A(Ne), _e = h("br"), pe = h("small"), pe.textContent = `${P.ui.settings.reload}`, he = h("input"), m(n, "type", "range"), m(n, "min", "30"), m(n, "step", "10"), m(s, "type", "range"), m(s, "min", "30"), m(c, "class", "textgrey"), m(u, "type", "range"), m(u, "min", "50"), m(u, "max", "100"), m(b, "class", "textgrey"), m(y, "type", "range"), m(y, "min", "0"), m(y, "max", "4"), m(M, "class", "textgrey"), m(L, "type", "range"), m(L, "min", "0"), m(L, "max", worldOverrideOff ? "300" : "100"), m($, "class", "textgrey"), m(fe, "class", "textprimary"), m(ye, "class", "textgrey"), m(pe, "class", "textgrey"), m(he, "type", "range"), m(he, "min", "0"), m(he, "max", "3")
             },
             m(te, H) {
-                x(te, e, H), x(te, n, H), Ge(n, t[5]), x(te, o, H), x(te, s, H), Ge(s, t[6]), x(te, i, H), d(i, l), d(i, a), d(i, c), d(c, f), x(te, u, H), Ge(u, t[7]), x(te, p, H), d(p, v), d(p, _), d(p, b), x(te, y, H), Ge(y, t[8]), x(te, k, H), d(k, E), d(k, F), d(k, M), x(te, L, H), Ge(L, t[9]), grassValueLabel(L, k), x(te, V, H), X(D, te, H), x(te, z, H), X(q, te, H), z.style.display = "none", z.nextElementSibling && (z.nextElementSibling.style.display = "none"), x(te, R, H), timeRows = [sliderRow("Time", timeSlider, te, R, 0, 1e3, !0), classicPlain ? null : checkRow("Old daycycle", oldDaycycle, te, R), checkRow("Use device time", timeToIngame, te, R)], d(R, W), d(R, U), d(R, $), X(G, te, H), x(te, de, H), X(be, te, H), x(te, le, H), X(se, te, H), x(te, fe, H), x(te, ke, H), x(te, we, H), d(we, xe), d(we, $e), d(we, ye), X(Oe, te, H), x(te, ze, H), d(ze, ue), d(ze, _e), d(ze, pe), x(te, he, H), Ge(he, t[10]), ssaoRow && ssaoRow(), ssaoRow = checkRow("Ambient occlusion (SSAO)", ssao, te, fe), acneRow && acneRow(), acneRow = worldOverrideOff ? null : checkRow("Fix shadow acne", fixShadowAcne, te, fe, !0), bloomToggleRow && bloomToggleRow(), bloomToggleRow = checkRow("Bloom", wd, te, de), skyFixRow && skyFixRow(), skyFixRow = classicBaseSky ? null : checkRow("Fix skybox positioning", fixSkybox, te, fe), baseSkyRow && baseSkyRow(), baseSkyRow = classicPlain ? null : checkRow("Use basegame sky", baseSky, te, fe, !0), colors21Row && colors21Row(), colors21Row = classicPlain ? null : checkRow("2021 lighting colors", colors2021, te, fe), oldColorsRow && oldColorsRow(), oldColorsRow = worldOverrideOff ? checkRow("Use old colors", oldColors, te, fe) : null, ie = !0, Ie || (We = [Y(n, "change", t[38]), Y(n, "input", t[38]), Y(s, "change", t[39]), Y(s, "input", t[39]), Y(u, "change", t[40]), Y(u, "input", t[40]), Y(y, "change", t[41]), Y(y, "input", t[41]), Y(y, "change", t[35]), Y(L, "change", t[42]), Y(L, "input", t[42]), Y(L, "change", t[35]), Y(he, "change", t[43]), Y(he, "input", t[43]), Y(he, "change", t[35])], Ie = !0)
+                x(te, e, H), x(te, n, H), Ge(n, t[5]), x(te, o, H), x(te, s, H), Ge(s, t[6]), x(te, i, H), d(i, l), d(i, a), d(i, c), d(c, f), x(te, u, H), Ge(u, t[7]), x(te, p, H), d(p, v), d(p, _), d(p, b), x(te, y, H), Ge(y, t[8]), x(te, k, H), d(k, E), d(k, F), d(k, M), x(te, L, H), Ge(L, t[9]), grassValueLabel(L, k), x(te, V, H), X(D, te, H), x(te, z, H), X(q, te, H), z.style.display = "none", z.nextElementSibling && (z.nextElementSibling.style.display = "none"), x(te, R, H), timeRows = [sliderRow("Time", timeSlider, te, R, 0, 1e3, !0), classicPlain ? null : checkRow("Old daycycle", oldDaycycle, te, R), checkRow("Use device time", timeToIngame, te, R)], d(R, W), d(R, U), d(R, $), X(G, te, H), x(te, de, H), X(be, te, H), x(te, le, H), X(se, te, H), x(te, fe, H), x(te, ke, H), x(te, we, H), d(we, xe), d(we, $e), d(we, ye), X(Oe, te, H), x(te, ze, H), d(ze, ue), d(ze, _e), d(ze, pe), x(te, he, H), Ge(he, t[10]), ssaoRow && ssaoRow(), ssaoRow = checkRow("Ambient occlusion (SSAO)", ssao, te, fe), acneRow && acneRow(), acneRow = worldOverrideOff ? null : checkRow("Fix shadow acne", fixShadowAcne, te, fe, !0), bloomToggleRow && bloomToggleRow(), bloomToggleRow = checkRow("Bloom", wd, te, de), skyFixRow && skyFixRow(), skyFixRow = classicBaseSky ? null : checkRow("Fix skybox positioning", fixSkybox, te, fe), colors21Row && colors21Row(), colors21Row = classicPlain ? null : checkRow("2021 lighting colors", colors2021, te, fe), oldColorsRow && oldColorsRow(), oldColorsRow = worldOverrideOff ? checkRow("Use old colors", oldColors, te, fe) : null, ie = !0, Ie || (We = [Y(n, "change", t[38]), Y(n, "input", t[38]), Y(s, "change", t[39]), Y(s, "input", t[39]), Y(u, "change", t[40]), Y(u, "input", t[40]), Y(y, "change", t[41]), Y(y, "input", t[41]), Y(y, "change", t[35]), Y(L, "change", t[42]), Y(L, "input", t[42]), Y(L, "change", t[35]), Y(he, "change", t[43]), Y(he, "input", t[43]), Y(he, "change", t[35])], Ie = !0)
             },
             p(te, H) {
                 H[0] & 32 && Ge(n, te[5]), H[0] & 64 && Ge(s, te[6]), (!ie || H[0] & 128) && j(f, te[7]), H[0] & 128 && Ge(u, te[7]), H[0] & 256 && Ge(y, te[8]), H[0] & 512 && Ge(L, te[9]), H[0] & 1024 && Ge(he, te[10])
@@ -20463,7 +20462,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 I(D.$$.fragment, te), I(q.$$.fragment, te), I(G.$$.fragment, te), I(be.$$.fragment, te), I(se.$$.fragment, te), I(Oe.$$.fragment, te), ie = !1
             },
             d(te) {
-                ssaoRow && (ssaoRow(), ssaoRow = null), acneRow && (acneRow(), acneRow = null), bloomToggleRow && (bloomToggleRow(), bloomToggleRow = null), skyFixRow && (skyFixRow(), skyFixRow = null), baseSkyRow && (baseSkyRow(), baseSkyRow = null), colors21Row && (colors21Row(), colors21Row = null), oldColorsRow && (oldColorsRow(), oldColorsRow = null), bloomRow && (bloomRow(), bloomRow = null), fogRow && (fogRow(), fogRow = null), fogDistRow && (fogDistRow(), fogDistRow = null), timeRows && (timeRows.forEach(f => f && f()), timeRows = null);
+                ssaoRow && (ssaoRow(), ssaoRow = null), acneRow && (acneRow(), acneRow = null), bloomToggleRow && (bloomToggleRow(), bloomToggleRow = null), skyFixRow && (skyFixRow(), skyFixRow = null), colors21Row && (colors21Row(), colors21Row = null), oldColorsRow && (oldColorsRow(), oldColorsRow = null), bloomRow && (bloomRow(), bloomRow = null), fogRow && (fogRow(), fogRow = null), fogDistRow && (fogDistRow(), fogDistRow = null), timeRows && (timeRows.forEach(f => f && f()), timeRows = null);
                 te && (w(e), w(n), w(o), w(s), w(i), w(u), w(p), w(y), w(k), w(L), w(V), w(z), w(R), w(de), w(le), w(fe), w(ke), w(we), w(ze), w(he)), K(D, te), K(q, te), K(G, te), K(be, te), K(se, te), K(Oe, te), Ie = !1, ct(We)
             }
         }
@@ -20682,6 +20681,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeToggle("Block selling charms & upgraded items", blockSpecialSelling),
             makeToggle("Disable world override", disableWorldOverride),
             makeToggle("Use max view distance fog", maxViewFog),
+            ...(classicPlain ? [] : [makeToggle("Use basegame sky", baseSky), makeToggle("Use non override shaders", nonOverrideShaders)]),
             makeMount(mapMount, mapUnmount),
             makeCategory("Nameplates", {
                 marginTop: "10px"
@@ -31721,7 +31721,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         } catch (e) {}
     });
     localStorage.getItem("colors2021Default") || (localStorage.setItem("colors2021Default", "1"), localStorage.removeItem("colors2021"));
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -31738,12 +31738,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         classicExpHidden = () => !!(T && T.player && T.player.level >= 45);
     classicCssApply();
     var classicWaterChunkCols = new Map,
-        classicWaterChunkCol = id => {
-            if (!classicWorld || T.file === classicWorld.source) return classicWaterChunkCols.get(id);
-            let w = classicActiveWorld(),
-                c = w && (w.header.waterChunkColors || {})[id];
-            return Array.isArray(c) && c.length === 3 ? c : null;
-        },
         classicWaterAreaCols = new Map,
         classicWaterDefaults = {},
         classicWaterWorldOf = id => {
@@ -31751,70 +31745,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             return w && classicWaterCols[w] ? w : "guardstone";
         },
         classicWaterRealmOf = (x, z) => classicRealmWorlds[classicRealmAt(x, z)] || null,
-        classicWaterRealmCols = (x, z) => {
-            let w = classicWaterRealmOf(x, z);
-            return w && classicWaterDefaults[w] || null;
-        },
         classicWaterLoc = new Map,
-        classicWaterFade = 2.5,
-        classicWaterChunkBoost = 200,
-        classicWaterCache = new Map,
-        classicWaterCacheAt = 0,
-        classicWaterFresh = (t0, k) => {
-            let h = Math.imul(k | 0, 2654435761) >>> 0;
-            return performance.now() - t0 < 1e4 * (.75 + (h % 1e3) / 2e3)
-        },
-        classicWaterColAt = (cx, cz) => {
-            let n = T.chunkAmount || 100;
-            if (cx < 0 || cz < 0 || cx >= n || cz >= n) return null;
-            let id = cx + cz * n,
-                hit = classicWaterCache.get(id);
-            if (hit && classicWaterFresh(hit.t, id)) return hit.c;
-            classicWaterCache.size > 2e4 && classicWaterCache.clear();
-            let x = cx * 64 + 32,
-                z = cz * 64 + 32,
-                c = classicWaterChunkCol(id) || classicWaterAreaCols.get(T.getAreaId(x, z)) || classicWaterRealmCols(x, z) || null;
-            return classicWaterCache.set(id, {
-                c: c,
-                t: performance.now()
-            }), c;
-        },
-        classicWaterCornerCache = new Map,
-        classicWaterCorners = (cx, cz, own) => {
-            let ck = cx + cz * 1e4,
-                hit = classicWaterCornerCache.get(ck);
-            if (hit && classicWaterFresh(hit.t, ck + 7)) return hit.v;
-            classicWaterCornerCache.size > 4e3 && classicWaterCornerCache.clear();
-            let out = new Array(36),
-                r = Math.ceil(classicWaterFade + 1),
-                s2 = 2 * classicWaterFade * classicWaterFade / 2.2;
-            for (let k = 0; k < 4; ++k) {
-                let px = cx + (k & 1),
-                    pz = cz + (k >> 1),
-                    acc = new Float32Array(9),
-                    tw = 0;
-                for (let dz = -r; dz < r; ++dz)
-                    for (let dx = -r; dx < r; ++dx) {
-                        let qx = px + dx,
-                            qz = pz + dz,
-                            c = classicWaterColAt(qx, qz);
-                        if (!c) continue;
-                        let ddx = qx + .5 - px,
-                            ddz = qz + .5 - pz,
-                            w = Math.exp(-(ddx * ddx + ddz * ddz) / s2);
-                        if (w < .01) continue;
-                        classicWaterChunkCol(qx + qz * (T.chunkAmount || 100)) && (w *= classicWaterChunkBoost);
-                        for (let j = 0; j < 3; ++j)
-                            for (let i = 0; i < 3; ++i) acc[j * 3 + i] += c[j][i] * w;
-                        tw += w;
-                    }
-                for (let i = 0; i < 9; ++i) out[k * 9 + i] = tw > 0 ? acc[i] / tw : own[i / 3 | 0][i % 3];
-            }
-            return classicWaterCornerCache.set(ck, {
-                t: performance.now(),
-                v: out
-            }), out;
-        },
         classicOldWaterBodies = [[2, 3673, 4183.9, 43, 63, 9, 16, 3588, 4096], [2, 4132, 4494, 20, 20, 5, 65, 3588, 4096], [2, 4096, 4523, 21, 18, 5, 30, 3588, 4096], [2, 4280, 4445, 30, 54, 5, 65, 3588, 4096], [0, 3972, 4480, 5, 5, 7, 69, 3588, 4096], [2, 4249, 4785, 21, 29, 6, 78, 3588, 4096], [2, 4215, 4262.3, 144, 85, 8, 52, 3588, 4096], [2, 3924, 4266, 75, 69, 13, 65, 3588, 4096], [2, 2818, 1767, 21, 29, 0, 100, 2688, 1150], [2, 3227.5, 1788, 12, 10, 0, 65, 2688, 1150], [2, 3244.4, 1582.5, 30, 49, 0, 100, 2688, 1150], [2, 2826.7, 1463, 100, 91, 0, 63, 2688, 1150], [2, 3218, 1478, 120, 158, 10, 70, 2688, 1150], [2, 2198.8, 3735.5, 42, 61, 5, 72, 1532, 3518], [0, 1916, 3902, 5, 5, 14, 22, 1532, 3518]],
         classicOldWaterOrigins = {
             g: [2688, 1150],
@@ -31851,8 +31782,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             L || (L = {
                 speed: N.getUniformLocation(e.program, "classicWSpeed"),
                 vis: N.getUniformLocation(e.program, "classicWVis"),
-                on: N.getUniformLocation(e.program, "classicWOn"),
-                cols: N.getUniformLocation(e.program, "classicWCols"),
                 uv: N.getUniformLocation(e.program, "classicWUv")
             }, classicWaterLoc.set(e.program, L));
             L.uv && N.uniform1f(L.uv, classicMapCapturing ? classicMapUvScale : 1);
@@ -31860,18 +31789,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 let wp = classicWaterParamsAt(t.x, t.z);
                 N.uniform1f(L.speed, wp[0]), L.vis && N.uniform1f(L.vis, wp[1]);
             }
-            if (!L.on) return;
-            let ws = t.__wst;
-            (!ws || ws.id !== t.id || !classicWaterFresh(ws.t, t.id + 13)) && (ws = t.__wst = {
-                t: performance.now(),
-                id: t.id,
-                c: classicWaterColAt(t.x, t.z)
-            }, ws.v = ws.c && classicWaterCorners(t.x, t.z, ws.c));
-            let c = ws.c,
-                v = e.uniforms.classicWCols && e.uniforms.classicWCols.value;
-            e.uniforms.classicWOn && (e.uniforms.classicWOn.value = c ? 1 : 0);
-            c && v && v.set(ws.v);
-            N.uniform1f(L.on, c ? 1 : 0), c && v && N.uniform3fv(L.cols, v);
         };
     var cwzCodec = () => {
         let NI = 3,
