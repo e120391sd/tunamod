@@ -1830,6 +1830,8 @@
         })(),
         colors21Row = null,
         mountReskins = ee(!0),
+        classicSsaoSoftFrag = `#version 300 es
+precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform sampler2D aoDepth;uniform float aoSeed;in vec2 vUv;out vec4 fragColor;const int zr=16;const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));const float R=1.6;float lz(vec2 uv){float d=texture(aoDepth,uv).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}vec3 vp(vec2 uv){float z=lz(uv);return vec3((uv*2.0-1.0)*vec2(z/projectionMatrix[0][0],z/projectionMatrix[1][1]),-z);}void main(){float dRaw=texture(aoDepth,vUv).r;if(dRaw>=0.99999){fragColor=vec4(1.0);return;}vec2 px=1.0/vec2(textureSize(aoDepth,0));vec3 P=vp(vUv);vec3 pr=vp(vUv+vec2(px.x,0.0)),pl=vp(vUv-vec2(px.x,0.0)),pu=vp(vUv+vec2(0.0,px.y)),pd=vp(vUv-vec2(0.0,px.y));vec3 dx=abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl;vec3 dy=abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd;vec3 Nm=normalize(cross(dx,dy));if(dot(Nm,P)>0.0)Nm=-Nm;float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy+aoSeed*5.588238,vec2(0.06711056,0.00583715))));float ang=ign*6.2831853;vec3 uH=normalize(vec3(cos(ang),sin(ang),ign*2.0-1.0));float occ=0.0;for(int i=0;i<zr;i++){vec3 k=reflect(Rs[i],uH);k*=sign(dot(k,Nm));vec3 S=P+(Nm*0.15+k)*R;vec4 c=projectionMatrix*vec4(S,1.0);vec2 suv=c.xy/c.w*0.5+0.5;if(suv.x<0.0||suv.y<0.0||suv.x>1.0||suv.y>1.0)continue;float sz=-lz(suv);float rc=smoothstep(0.0,1.0,R/max(abs(P.z-sz),1e-3));occ+=(sz>=S.z+0.05?1.0:0.0)*rc;}occ/=float(zr);occ*=1.0-smoothstep(120.0,180.0,-P.z);float QE=clamp(1.0-occ*1.7,0.0,1.0);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
         classicSsaoCamFrag = `#version 300 es
 precision highp float;uniform sampler2D inputA;uniform sampler2D inputB;uniform sampler2D aoDepth;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec2 vUv;out vec4 fragColor;const int zr=16;const float Ul=float(zr);const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));float zn;float K21;float ic;float lzc(vec2 uv){float d=textureLod(aoDepth,uv,0.0).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}float rand(vec2 co){return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);}const float Fc=0.03;const float Lc=0.0000005;const float radius=0.004;const vec2 dq=vec2(0.0,0.001);const vec2 ql=vec2(0.001,0.0);vec3 normal_from_depth(float BS,vec2 texcoords){vec3 p1=vec3(dq,K21*(ic-1.0/lzc(texcoords+dq)));vec3 p2=vec3(ql,K21*(ic-1.0/lzc(texcoords+ql)));vec3 Ip=cross(p1,p2);Ip.z=-Ip.z;return normalize(Ip);}void main(){zn=fog[1][1];K21=zn*0.1/(zn-0.1);float zc=lzc(vUv);ic=1.0/zc;float BS=clamp(((zn+0.1)/(zn-0.1)-2.0*zn*0.1/((zn-0.1)*zc))*0.5+0.5,0.0,1.0);vec3 tj=vec3(vUv.xy,BS);vec3 Ip=normal_from_depth(BS,vUv);float SB=zn;float qh=(2.0*0.1*SB)/(SB+0.1-BS*(SB-0.1))/SB;float XZ=radius/qh;float NJ=0.0;if(qh>=1.0){fragColor=vec4(1.0);return;}vec3 vpc=vec3((vUv*2.0-1.0)*zc/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-zc);vec3 wpc=transpose(mat3(viewMatrix))*(vpc-viewMatrix[3].xyz);float cs=exp2(ceil(log2(max(2.0*zc/(projectionMatrix[1][1]*resolution.y),1e-4))));vec3 cw=floor(wpc/cs);vec2 sd=fract(cw.xz*vec2(0.1031,0.1137)+cw.y*vec2(0.0973,0.0891)+cs*0.37);vec3 uH=normalize(vec3(rand(sd.xy),rand(sd.yx),rand(sd.xy*1.5)));for(int i=0;i<zr;i++){vec3 Jm=XZ*reflect(Rs[i],uH);vec3 HZ=tj+sign(dot(Jm,Ip))*Jm;float difference=K21*(1.0/lzc(clamp(HZ.xy,0.0,1.0))-ic);NJ+=step(Lc,difference)*(1.0-smoothstep(Lc,Fc,difference));}NJ*=(1.0-smoothstep(0.6,1.0,qh));NJ*=(1.0/Ul);NJ=pow(NJ,1.7);float QE=clamp(0.1+1.0-NJ,0.0,1.0);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
         classicSsaoBlurFrag = `#version 300 es
@@ -13938,6 +13940,8 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
 precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform vec2 offset[4];uniform vec4 amount;in vec2 vUv;out vec4 fragColor;void main(){vec3 a=texture(inputA,vUv+offset[0]).rgb*amount[0];a+=texture(inputA,vUv+offset[1]).rgb*amount[1];a+=texture(inputA,vUv+offset[2]).rgb*amount[2];a+=texture(inputA,vUv+offset[3]).rgb*amount[3];fragColor=vec4(a,1.0);}`;
     var simpleBloomFrag = `#version 300 es
 precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform float amount;in vec2 vUv;out vec4 fragColor;void main(){vec2 o=1.0/resolution;vec4 b=texture(inputA,vUv);vec3 g=b.rgb*0.6+(texture(inputA,vUv+vec2(o.x,0.0)).rgb+texture(inputA,vUv-vec2(o.x,0.0)).rgb+texture(inputA,vUv+vec2(0.0,o.y)).rgb+texture(inputA,vUv-vec2(0.0,o.y)).rgb)*0.1;fragColor=vec4(g*g*amount+b.rgb,b.a);}`;
+    var magicBloomFrag = `#version 300 es
+precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform sampler2D inputB;uniform float step;uniform float amount;in vec2 vUv;out vec4 fragColor;float wt(int i){float x=float(i)/6.0;return exp(-x*x*2.0);}void main(){vec2 o=3.0/resolution;vec3 r=vec3(0.0);float ws=0.0;if(step<0.5){for(int i=-12;i<=12;++i){vec3 c=texture(inputB,vUv+vec2(o.x*float(i),0.0)).rgb;float l=dot(c,vec3(0.299,0.587,0.114));float w=wt(i);r+=c*smoothstep(0.3,0.9,l)*w;ws+=w;}fragColor=vec4(r/ws,1.0);}else{for(int i=-12;i<=12;++i){float w=wt(i);r+=texture(inputA,vUv+vec2(0.0,o.y*float(i))).rgb*w;ws+=w;}vec3 g=r/ws*vec3(1.06,1.0,0.9);vec3 b=texture(inputB,vUv).rgb;vec3 s=1.0-(1.0-b)*(1.0-g*0.9);float l=dot(s,vec3(0.299,0.587,0.114));s=mix(vec3(l),s,1.08);s+=g*0.15;fragColor=vec4(s,1.0);}}`;
     var oldBloomFrag = `#version 300 es
 precision highp float;precision highp int;uniform Screen{vec2 resolution;};uniform sampler2D inputA;uniform sampler2D inputB;uniform float step;uniform float amount;in vec2 vUv;out vec4 fragColor;float weight[8]=float[8](0.118,0.113,0.100,0.082,0.061,0.042,0.027,0.016);void main(){vec2 o=1.0/resolution;vec3 r;if(step<0.5){r=texture(inputB,vUv).rgb*weight[0];for(int i=1;i<8;++i){r+=texture(inputB,vUv+vec2(o.x*float(i),0.0)).rgb*weight[i];r+=texture(inputB,vUv-vec2(o.x*float(i),0.0)).rgb*weight[i];}r=smoothstep(vec3(0.4),vec3(0.75),r)*0.18;fragColor=vec4(r,1.0);}else{r=texture(inputA,vUv).rgb*weight[0];for(int i=1;i<8;++i){r+=texture(inputA,vUv+vec2(0.0,o.y*float(i))).rgb*weight[i];r+=texture(inputA,vUv-vec2(0.0,o.y*float(i))).rgb*weight[i];}vec4 b=texture(inputB,vUv);fragColor=vec4(r+b.rgb,1.0);}}`;
     var m6 = `#version 300 es
@@ -14649,14 +14653,19 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.post
             }), ht[54] = kn({
                 vertex: hc,
-                fragment: classicSsaoCamFrag,
+                fragment: worldOverrideOff ? classicSsaoSoftFrag : classicSsaoCamFrag,
                 depthWrite: !1,
                 depthTest: !1,
                 globalUniforms: xn,
                 uniforms: {
                     aoDepth: {
                         value: null
-                    }
+                    },
+                    ...(worldOverrideOff ? {
+                        aoSeed: {
+                            value: 0
+                        }
+                    } : {})
                 },
                 attributeLocations: t.post
             }), ht[39] = kn({
@@ -14676,7 +14685,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.post
             }), ht[37] = kn({
                 vertex: hc,
-                fragment: oldBloomFrag,
+                fragment: worldOverrideOff ? magicBloomFrag : oldBloomFrag,
                 depthWrite: !1,
                 depthTest: !1,
                 globalUniforms: xn,
