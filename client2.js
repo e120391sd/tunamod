@@ -14379,7 +14379,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             };
             ht[13] = kn({
                 vertex: fh.vert,
-                fragment: classicPlain ? fh.frag : fh.frag.replace("if(b.a<c){discard;};", "if(b.a<max(0.3,0.6-vCameraDistance*0.003)){discard;};b.a=1.0;"),
+                fragment: fh.frag,
                 cullFace: null,
                 instanced: [{
                     name: "instPos",
@@ -14393,7 +14393,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.foliage
             }), ht[40] = kn({
                 vertex: fh.vert,
-                fragment: fh.frag.replace("if(b.a<c){discard;};", classicPlain ? "if(b.a<c){discard;};b.a=min(1.0,b.a*2.0);" : "if(b.a<max(0.3,0.6-vCameraDistance*0.003)){discard;};b.a=1.0;"),
+                fragment: fh.frag.replace("if(b.a<c){discard;};", "if(b.a<c){discard;};b.a=min(1.0,b.a*2.0);"),
                 cullFace: null,
                 instanced: [{
                     name: "instPos",
@@ -14407,7 +14407,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.foliage
             }), ht[41] = kn({
                 vertex: preFolVS,
-                fragment: (classicPlain ? preFolFS : preFolFS.replace("if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);", "if(r.a<max(0.3,0.6-vCameraDistance*0.003))discard;r.a=1.0;")).replace("#SHADOWS", oe.shadows ? 1 : 0),
+                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0),
                 cullFace: null,
                 instanced: [{
                     name: "instPos",
@@ -42731,9 +42731,10 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             ik(t, e)
         },
         P9 = () => {
+            T9();
             let t = Math.round(window.innerWidth * Tf * hudK()),
                 e = Math.round(window.innerHeight * Tf * hudK());
-            T9(), WM(t, e), A9(t, e)
+            WM(t, e), A9(t, e)
         },
         A9 = (t, e) => {
             _t.aspect = t / e, iu(_t), j6(t, e)
