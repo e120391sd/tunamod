@@ -9595,7 +9595,7 @@ void main() {
                 wrapS: N.REPEAT,
                 wrapT: N.REPEAT,
                 minFilter: N.LINEAR_MIPMAP_LINEAR,
-                anisotropy: 2 ** oe.anisotropy
+                anisotropy: classicPlain ? 2 ** oe.anisotropy : 1
             });
             return ws(e), [e]
         },
@@ -9608,7 +9608,7 @@ void main() {
                     wrapT: N.REPEAT,
                     width: e.width,
                     height: e.height,
-                    anisotropy: 2 ** oe.anisotropy,
+                    anisotropy: classicPlain ? 2 ** oe.anisotropy : 1,
                     format: e.internalFormat,
                     internalFormat: e.internalFormat
                 });
@@ -36843,7 +36843,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, 16), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36912,7 +36912,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, 16), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -36998,7 +36998,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, 16), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37141,7 +37141,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, 16), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
@@ -37733,7 +37733,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     wrapT: N.REPEAT,
                     generateMipmaps: !1,
                     minFilter: N.LINEAR_MIPMAP_LINEAR,
-                    anisotropy: 2 ** oe.anisotropy
+                    anisotropy: classicPlain ? 2 ** oe.anisotropy : 1
                 });
                 ws(ctDiffuse), ctDiffuseLayers = layers;
             }
@@ -38359,7 +38359,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     flipY: !1,
                     generateMipmaps: !1
                 });
-                A0(s, 4), ws(s), Dy.set(o, s)
+                A0(s, classicPlain ? 4 : 1), ws(s), Dy.set(o, s)
             }
             return Dy.get(o)
         },
@@ -38378,7 +38378,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     flipY: !1,
                     generateMipmaps: !1
                 });
-                A0(s, 4), ws(s), L_sand.set(o, s);
+                A0(s, classicPlain ? 4 : 1), ws(s), L_sand.set(o, s);
             }
             return L_sand.get(o);
         },
@@ -38397,7 +38397,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     flipY: !1,
                     generateMipmaps: !1
                 });
-                A0(s, 4), ws(s), L_gsp.set(o, s);
+                A0(s, classicPlain ? 4 : 1), ws(s), L_gsp.set(o, s);
             }
             return L_gsp.get(o);
         },
@@ -44623,7 +44623,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             handleMovementData(e, n) {
                 let o = Xn([0, 0, 0], this.pos, this.conciliator),
                     s = rn([0, 0, 0], o, e.pos);
-                ou(s) > 1 ? (J(this.conciliator, 0, 0, 0), ut(this.pos, e.pos)) : Xn(this.conciliator, this.conciliator, s), ut(this.vel, e.vel)
+                ou(s) > 1 || !classicPlain ? (J(this.conciliator, 0, 0, 0), ut(this.pos, e.pos)) : Xn(this.conciliator, this.conciliator, s), ut(this.vel, e.vel)
             }
             makeVisual(e, n, o) {
                 let oc = !e && this.__oc;
