@@ -9350,6 +9350,10 @@ void main() {
                 let r = new Image;
                 r.onload = () => {
                     n[e] = o(r), s(n[e], t + e), r.onload = void 0
+                }, r.onerror = () => {
+                    r.onerror = void 0, sk && /\.(avif|webp)$/.test(e) ? e_(t, e.replace(/\.(avif|webp)$/, ".dds"), {}, dV, x => {
+                        n[e] = x, s(x, t + e)
+                    }) : console.log(e + " load failed")
                 }, r.src = t + e + "?v=9001382";
                 break
             }
@@ -9734,7 +9738,7 @@ void main() {
             let key = "crop:" + file + "|" + crop.join(",") + "|" + fkey;
             if (litTextures[key]) return void e(...litTextures[key]);
             let n = Pc.get(file),
-                dds = n.ext === 3 && sk;
+                dds = n.ext === 3 && sk && classicPlain;
             if (dds) return void fetch("data/assets/" + file + "." + Xu[n.ext] + "?v=9001382").then(r => r.arrayBuffer()).then(r => {
                 let b = classicDdsCrop(r, crop);
                 e(...(litTextures[key] = dV(hn ? applyDxtFilter(b, hn) : b)));
@@ -9805,7 +9809,7 @@ void main() {
             }
             Pc.has(t) || console.log("unknown file id: " + t);
             let n = Pc.get(t),
-                dds = n.ext === 3 && sk,
+                dds = n.ext === 3 && sk && classicPlain,
                 name = `${t}.${dds?Xu[n.ext]:Dv||Xu[n.ext]}`;
             if (!hn) return void(dds ? tp("data/assets/", name, t_, dV, e) : tp("data/assets/", name, t_, mV, e));
             let key = name + "|" + fkey;
