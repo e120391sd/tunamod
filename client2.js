@@ -9596,7 +9596,7 @@ void main() {
                 wrapS: N.REPEAT,
                 wrapT: N.REPEAT,
                 minFilter: N.LINEAR_MIPMAP_LINEAR,
-                anisotropy: classicPlain ? 2 ** oe.anisotropy : 1
+                anisotropy: 2 ** oe.anisotropy
             });
             return ws(e), [e]
         },
@@ -9609,7 +9609,7 @@ void main() {
                     wrapT: N.REPEAT,
                     width: e.width,
                     height: e.height,
-                    anisotropy: classicPlain ? 2 ** oe.anisotropy : 1,
+                    anisotropy: 2 ** oe.anisotropy,
                     format: e.internalFormat,
                     internalFormat: e.internalFormat
                 });
@@ -37738,7 +37738,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     wrapT: N.REPEAT,
                     generateMipmaps: !1,
                     minFilter: N.LINEAR_MIPMAP_LINEAR,
-                    anisotropy: classicPlain ? 2 ** oe.anisotropy : 1
+                    anisotropy: 2 ** oe.anisotropy
                 });
                 ws(ctDiffuse), ctDiffuseLayers = layers;
             }
@@ -38364,7 +38364,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     flipY: !1,
                     generateMipmaps: !1
                 });
-                A0(s, classicPlain ? 4 : 1), ws(s), Dy.set(o, s)
+                A0(s, classicPlain ? 4 : 2 ** oe.anisotropy), ws(s), Dy.set(o, s)
             }
             return Dy.get(o)
         },
@@ -38383,7 +38383,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     flipY: !1,
                     generateMipmaps: !1
                 });
-                A0(s, classicPlain ? 4 : 1), ws(s), L_sand.set(o, s);
+                A0(s, classicPlain ? 4 : 2 ** oe.anisotropy), ws(s), L_sand.set(o, s);
             }
             return L_sand.get(o);
         },
@@ -38402,7 +38402,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     flipY: !1,
                     generateMipmaps: !1
                 });
-                A0(s, classicPlain ? 4 : 1), ws(s), L_gsp.set(o, s);
+                A0(s, classicPlain ? 4 : 2 ** oe.anisotropy), ws(s), L_gsp.set(o, s);
             }
             return L_gsp.get(o);
         },
