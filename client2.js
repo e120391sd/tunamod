@@ -9747,24 +9747,33 @@ void main() {
             img.onload = () => {
                 let k = crop[2] || 8,
                     cw = img.width / k,
-                    c = document.createElement("canvas");
-                c.width = c.height = cw, c.getContext("2d").drawImage(img, crop[0] * cw, crop[1] * cw, cw, cw, 0, 0, cw, cw);
-                e(...(litTextures[key] = mV(hn ? tintImage(c, hn) : c))), img.onload = void 0;
+                    c = rawPixels(img, crop[0] * cw, crop[1] * cw, cw, cw);
+                e(...(litTextures[key] = mV(tintImage(c, hn)))), img.onload = void 0;
             }, img.src = "data/assets/" + file + "." + (Dv || Xu[n.ext]) + "?v=9001382";
         },
+        classicRawGl = null,
+        rawPixels = (t, x = 0, y = 0, w = t.width, h = t.height) => {
+            let g = classicRawGl || (classicRawGl = document.createElement("canvas").getContext("webgl2", {
+                    premultipliedAlpha: !1
+                })),
+                tx = g.createTexture(),
+                fb = g.createFramebuffer(),
+                d = new Uint8ClampedArray(w * h * 4);
+            g.bindTexture(g.TEXTURE_2D, tx), g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1), g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, !1), g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.BROWSER_DEFAULT_WEBGL);
+            g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, g.RGBA, g.UNSIGNED_BYTE, t), g.bindFramebuffer(g.FRAMEBUFFER, fb), g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tx, 0);
+            g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
+            return new ImageData(d, w, h);
+        },
         tintImage = (t, hn) => {
-            let c = document.createElement("canvas");
-            c.width = t.width, c.height = t.height;
-            let w = c.getContext("2d");
-            w.drawImage(t, 0, 0);
-            let d = w.getImageData(0, 0, c.width, c.height),
+            let d = t instanceof ImageData ? t : rawPixels(t),
                 m = d.data;
+            if (!hn) return d;
             let V = [0, 0, 0];
             for (let s = 0; s < m.length; s += 4) {
                 V[0] = m[s] / 255, V[1] = m[s + 1] / 255, V[2] = m[s + 2] / 255, hn(V);
                 m[s] = Math.max(0, Math.min(255, Math.round(V[0] * 255))), m[s + 1] = Math.max(0, Math.min(255, Math.round(V[1] * 255))), m[s + 2] = Math.max(0, Math.min(255, Math.round(V[2] * 255)));
             }
-            return w.putImageData(d, 0, 0), c;
+            return d;
         },
         b64ToBuffer = t => {
             let i = atob(t),
