@@ -1794,6 +1794,7 @@
         freecamPos = [0, 0, 0],
         baseSky = ee(!1),
         nonOverrideShaders = ee(!1),
+        ignoreDisplayScaling = ee(!1),
         colors2021 = ee(!0),
         oldColors = ee(!1),
         oldColorsRow = null,
@@ -13991,6 +13992,7 @@ precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;m
     classicPlain || (y6 = y6.replace("gl_Position=projectionViewMatrix*worldMatrix*vec4(position,1.0);}", "gl_Position=projectionViewMatrix*worldMatrix*vec4(position,1.0);gl_Position.x=2.0/(1.0+exp(-10.0*gl_Position.x))-1.0;gl_Position.y=2.0/(1.0+exp(-10.0*gl_Position.y))-1.0;}"));
     var k6 = `#version 300 es
 precision highp float;precision highp int;in vec2 vUv;uniform sampler2D diffuse;void main(){if(texture(diffuse,vUv).a<0.7)discard;}`;
+    classicPlain || (k6 = k6.replace("a<0.7)discard;", "a<0.5)discard;"));
     var w6 = `#version 300 es
 precision highp float;precision highp int;uniform vec4 color;out vec4 fragColor;void main(){fragColor=color;}`;
     var x6 = `#version 300 es
@@ -14377,7 +14379,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             };
             ht[13] = kn({
                 vertex: fh.vert,
-                fragment: fh.frag,
+                fragment: classicPlain ? fh.frag : fh.frag.replace("if(b.a<c){discard;};", "if(b.a<max(0.3,0.6-vCameraDistance*0.003)){discard;};b.a=1.0;"),
                 cullFace: null,
                 instanced: [{
                     name: "instPos",
@@ -14391,7 +14393,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.foliage
             }), ht[40] = kn({
                 vertex: fh.vert,
-                fragment: fh.frag.replace("if(b.a<c){discard;};", "if(b.a<c){discard;};b.a=min(1.0,b.a*2.0);"),
+                fragment: fh.frag.replace("if(b.a<c){discard;};", classicPlain ? "if(b.a<c){discard;};b.a=min(1.0,b.a*2.0);" : "if(b.a<max(0.3,0.6-vCameraDistance*0.003)){discard;};b.a=1.0;"),
                 cullFace: null,
                 instanced: [{
                     name: "instPos",
@@ -14405,7 +14407,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.foliage
             }), ht[41] = kn({
                 vertex: preFolVS,
-                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0),
+                fragment: (classicPlain ? preFolFS : preFolFS.replace("if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);", "if(r.a<max(0.3,0.6-vCameraDistance*0.003))discard;r.a=1.0;")).replace("#SHADOWS", oe.shadows ? 1 : 0),
                 cullFace: null,
                 instanced: [{
                     name: "instPos",
@@ -20692,6 +20694,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeToggle("Disable world override", disableWorldOverride),
             makeToggle("Use max view distance fog", maxViewFog),
             ...(classicPlain ? [] : [makeToggle("Use basegame sky", baseSky), makeToggle("Use non override shaders", nonOverrideShaders)]),
+            makeToggle("Ignore display scaling", ignoreDisplayScaling),
             makeMount(mapMount, mapUnmount),
             makeCategory("Nameplates", {
                 marginTop: "10px"
@@ -31731,7 +31734,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         } catch (e) {}
     });
     localStorage.getItem("colors2021Default") || (localStorage.setItem("colors2021Default", "1"), localStorage.removeItem("colors2021"));
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("ignoreDisplayScaling", ignoreDisplayScaling), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -42713,8 +42716,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
     qo.subscribe(t => {
         C9 = !t
     });
+    var idsFirst = !0;
+    ignoreDisplayScaling.subscribe(() => {
+        idsFirst ? idsFirst = !1 : P9()
+    });
     var T9 = () => {
-            let hk = window.devicePixelRatio || 1;
+            let hk = oe.ignoreDisplayScaling ? 1 : window.devicePixelRatio || 1;
             if (hk !== hudKv) {
                 hudKv = hk;
                 for (let a = 1; a < $9.length; ++a) $9[a] = sh(kW[a], B9[a], hk);
