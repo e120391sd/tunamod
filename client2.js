@@ -9772,7 +9772,7 @@ void main() {
                         cx = x % cw,
                         cy = y % cw;
                     band && (cx < band || cx >= cw - band || cy < band || cy >= cw - band) && (m[i + 3] = 0);
-                    m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
+                    m[i + 3] || tex === 1213 && y < cw && (x < cw || x >= 3 * cw) && (m[i] = m[i + 1] = m[i + 2] = 0);
                 }
             t.image = d, t.__bled = !0, t.needsUpdate = !0;
         },
