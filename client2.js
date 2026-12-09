@@ -9753,28 +9753,59 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folBleed = (t, tex) => {
-            if (!t || t.buffer || !t.image || t.__bled) return;
-            let d;
-            try {
-                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
-            } catch (e) {
-                return;
-            }
-            let m = d.data,
-                w = d.width,
-                h = d.height,
-                cw = w / 4,
-                band = (tex === 1213 || tex === 1214) && w === h && w % 128 === 0 ? cw / 32 : 0;
-            for (let y = 0; y < h; ++y)
-                for (let x = 0; x < w; ++x) {
-                    let i = (y * w + x) * 4,
-                        cx = x % cw,
-                        cy = y % cw;
-                    band && (cx < band || cx >= cw - band || cy < band || cy >= cw - band) && (m[i + 3] = 0);
-                    m[i + 3] || tex === 1213 && y < cw && (x < cw || x >= 3 * cw) && (m[i] = m[i + 1] = m[i + 2] = 0);
+        ddsPixels = buf => {
+            let h = new Int32Array(buf, 0, 32);
+            if (h[0] !== 0x20534444 || [0x31545844, 0x33545844, 0x35545844].indexOf(h[21]) < 0) throw 0;
+            let H = h[3],
+                W = h[4],
+                f = h[21],
+                d1 = f === 0x31545844,
+                d5 = f === 0x35545844,
+                bs = d1 ? 8 : 16,
+                s = new Uint8Array(buf, h[1] + 4),
+                d = new Uint8ClampedArray(W * H * 4),
+                pc = new Uint8Array(16),
+                pa = new Uint8Array(8),
+                p = 0;
+            for (let by = 0; by < H; by += 4)
+                for (let bx = 0; bx < W; bx += 4, p += bs) {
+                    let co = d1 ? p : p + 8,
+                        c0 = s[co] | s[co + 1] << 8,
+                        c1 = s[co + 2] | s[co + 3] << 8,
+                        four = !d1 || c0 > c1;
+                    for (let k = 0; k < 2; ++k) {
+                        let c = k ? c1 : c0,
+                            r = c >> 11 & 31,
+                            g = c >> 5 & 63,
+                            b = c & 31;
+                        pc[k * 4] = r << 3 | r >> 2, pc[k * 4 + 1] = g << 2 | g >> 4, pc[k * 4 + 2] = b << 3 | b >> 2, pc[k * 4 + 3] = 255;
+                    }
+                    for (let j = 0; j < 3; ++j) four ? (pc[8 + j] = (2 * pc[j] + pc[4 + j]) / 3 + .5, pc[12 + j] = (pc[j] + 2 * pc[4 + j]) / 3 + .5) : (pc[8 + j] = (pc[j] + pc[4 + j]) / 2 + .5, pc[12 + j] = 0);
+                    pc[11] = 255, pc[15] = four ? 255 : 0;
+                    if (d5) {
+                        let a0 = s[p],
+                            a1 = s[p + 1];
+                        pa[0] = a0, pa[1] = a1;
+                        for (let j = 1; j < 7; ++j) a0 > a1 ? pa[j + 1] = ((7 - j) * a0 + j * a1) / 7 + .5 : j < 5 && (pa[j + 1] = ((5 - j) * a0 + j * a1) / 5 + .5);
+                        a0 > a1 || (pa[6] = 0, pa[7] = 255);
+                    }
+                    for (let i = 0; i < 16; ++i) {
+                        let x = bx + (i & 3),
+                            y = by + (i >> 2);
+                        if (x >= W || y >= H) continue;
+                        let o = ((H - 1 - y) * W + x) * 4,
+                            ci = s[co + 4 + (i >> 2)] >> (i & 3) * 2 & 3;
+                        d[o] = pc[ci * 4], d[o + 1] = pc[ci * 4 + 1], d[o + 2] = pc[ci * 4 + 2];
+                        if (d1) d[o + 3] = pc[ci * 4 + 3];
+                        else if (d5) {
+                            let bit = i * 3,
+                                q = p + 2 + (bit >> 3),
+                                v = (s[q] | s[q + 1] << 8) >> (bit & 7) & 7;
+                            d[o + 3] = pa[v];
+                        } else d[o + 3] = (s[p + (i >> 1)] >> (i & 1) * 4 & 15) * 17;
+                    }
                 }
-            t.image = d, t.__bled = !0, t.needsUpdate = !0;
+            return new ImageData(d, W, H);
         },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
@@ -9805,7 +9836,24 @@ void main() {
                 e(...(litTextures[key] = mV(hn ? tintImage(img, hn) : img))), URL.revokeObjectURL(img.src), img.onload = void 0;
             }, img.src = URL.createObjectURL(new Blob([buf]));
         },
-        Ao = (t, e, raw) => {
+        Ao = (t, e, raw, nodds) => {
+            if (!nodds && !classicPlain && C7.has(t)) {
+                let o0 = raw ? void 0 : textureOverrides.get(t),
+                    hn0 = o0 && typeof o0 == "object" ? makeColorFilter(o0) : null,
+                    t0 = o0 === void 0 ? t : typeof o0 == "object" ? o0.id : o0;
+                if (!(o0 && typeof o0 == "object" && (o0.b64 || o0.src || o0.crop))) {
+                    t0 == null && (t0 = t);
+                    let key = "ddspix:" + t0 + "|" + (o0 && typeof o0 == "object" ? filterKey(o0) : "");
+                    if (litTextures[key]) return void e(...litTextures[key]);
+                    return void fetch("data/assets/" + t0 + ".dds?v=9001382").then(r => {
+                        if (!r.ok) throw 0;
+                        return r.arrayBuffer();
+                    }).then(b => {
+                        let d = ddsPixels(b);
+                        e(...(litTextures[key] = mV(hn0 ? tintImage(d, hn0) : d)));
+                    }).catch(() => Ao(t, e, raw, !0));
+                }
+            }
             let ovr = raw ? void 0 : textureOverrides.get(t),
                 hn = null,
                 fkey = "",
@@ -13924,7 +13972,7 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out float vCameraDistance;out vec4 vWorldPos;out vec3 vLight;out vec2 vPc;out vec2 vOffset;out float direction;out float wind;void main(){vOffset=vec2(fract(instNorm.x*0.25),-floor(instNorm.x/4.0)*0.25);direction=instNorm.y;vPc=uv;vWorldPos=vec4(instPos.xyz,1.0);vCameraDistance=length(cameraPosition-instPos.xyz);float scale=clamp(1.0-(vCameraDistance-min(fog[1][1]/2.0,100.0))/20.0,0.0,1.0);wind=cos(time*0.5+instPos.x*0.2)*sin(time*4.0+instPos.z*0.5);vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.5*lightCols[c].rgb*e;}}vLight=b;vec4 p=projectionViewMatrix*vec4(instPos.xyz,1.0);if(scale<=0.0){gl_Position=vec4(0.0,0.0,0.0,0.0);return;}p.x+=(uv.x*2.0-1.0)*scale*instPos.w*resolution.y/resolution.x;p.y+=(1.0-uv.y*2.0)*scale*instPos.w;gl_Position=p;}`;
     var preFolFS = `#version 300 es
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;precision highp sampler2DShadow;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
-#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vPc;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 uv=vec2(vPc.x+wind*(1.0-vPc.y)*0.08,vPc.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.25;uv.y=1.0-uv.y*0.25;uv+=vOffset;vec4 r=texture(foliageDiffuse,uv);if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1&&vCameraDistance<shadowRange[2]){float e=smoothstep(shadowRange[1],shadowRange[2],vCameraDistance);if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}d=max(d,e);}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
+#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vPc;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 pdx=dFdx(vPc),pdy=dFdy(vPc);vec2 gdx=vec2(direction*0.25*(pdx.x-wind*0.08*pdx.y),-0.25*pdx.y),gdy=vec2(direction*0.25*(pdy.x-wind*0.08*pdy.y),-0.25*pdy.y);vec2 ts=vec2(textureSize(foliageDiffuse,0));vec2 tx=gdx*ts,ty=gdy*ts;float lod=max(0.0,0.5*log2(max(dot(tx,tx),dot(ty,ty))));vec2 uv=vec2(vPc.x+wind*(1.0-vPc.y)*0.08,vPc.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.25;uv.y=1.0-uv.y*0.25;uv+=vOffset;vec2 hm=min(vec2(0.124),exp2(ceil(lod))/ts);vec2 c0=vec2(vOffset.x,0.75+vOffset.y);uv=clamp(uv,c0+hm,c0+0.25-hm);vec4 r=textureGrad(foliageDiffuse,uv,gdx,gdy);if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1&&vCameraDistance<shadowRange[2]){float e=smoothstep(shadowRange[1],shadowRange[2],vCameraDistance);if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}d=max(d,e);}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
     var QM = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};out float vCameraDistance;out vec4 vWorldPos;uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};out vec3 vLight;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
 #SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out vec3 vLightAmb;out vec3 vLightDir;out vec2 vUv;void main(){vUv=uv;vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.3*lightCols[c].rgb*e;;}};vLight=b;vLightAmb=worldlight[1];vLightDir=worldlight[0]*max(0.0,dot(instNorm.xyz,worldlight[2]));vec3 f=position;float e=sin(time+instPos.x+f.x)*0.1*f.y;f.xz+=e;mat3 g;g[1]=instNorm.xyz;g[2]=normalize(cross(vec3(sin(instPos.x*100.0),0.0,cos(instPos.z*100.0)),g[1]));g[0]=normalize(cross(g[1],g[2]));vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);vCameraDistance=length(cameraPosition-vWorldPos.xyz);gl_Position=projectionViewMatrix*vWorldPos;}`;
@@ -36869,7 +36917,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, def.texture), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36938,7 +36986,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37024,7 +37072,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37167,7 +37215,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, i.texture), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
