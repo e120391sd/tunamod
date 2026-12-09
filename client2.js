@@ -9753,7 +9753,7 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folBleed = t => {
+        folBleed = (t, tex) => {
             if (!t || t.buffer || !t.image || t.__bled) return;
             let d;
             try {
@@ -9761,8 +9761,19 @@ void main() {
             } catch (e) {
                 return;
             }
-            let m = d.data;
-            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
+            let m = d.data,
+                w = d.width,
+                h = d.height,
+                cw = w / 4,
+                band = (tex === 1213 || tex === 1214) && w === h && w % 128 === 0 ? cw / 32 : 0;
+            for (let y = 0; y < h; ++y)
+                for (let x = 0; x < w; ++x) {
+                    let i = (y * w + x) * 4,
+                        cx = x % cw,
+                        cy = y % cw;
+                    band && (cx < band || cx >= cw - band || cy < band || cy >= cw - band) && (m[i + 3] = 0);
+                    m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
+                }
             t.image = d, t.__bled = !0, t.needsUpdate = !0;
         },
         tintImage = (t, hn) => {
@@ -36858,7 +36869,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, def.texture), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36927,7 +36938,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37013,7 +37024,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37156,7 +37167,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r, i.texture), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
