@@ -9761,28 +9761,8 @@ void main() {
             } catch (e) {
                 return;
             }
-            let w = d.width, h = d.height, m = d.data, n = w * h, f = new Uint8Array(n), cur = [];
-            for (let i = 0; i < n; ++i) m[i * 4 + 3] > 0 && (f[i] = 1);
-            let nb = (i, cb) => {
-                let x = i % w, y = (i - x) / w;
-                for (let dy = -1; dy <= 1; ++dy)
-                    for (let dx = -1; dx <= 1; ++dx) {
-                        let X = x + dx, Y = y + dy;
-                        (dx || dy) && X >= 0 && Y >= 0 && X < w && Y < h && cb(Y * w + X);
-                    }
-            };
-            for (let i = 0; i < n; ++i) f[i] || nb(i, j => { f[i] || f[j] !== 1 || (f[i] = 2, cur.push(i)) });
-            while (cur.length) {
-                for (let i of cur) {
-                    let r = 0, g = 0, b = 0, c = 0;
-                    nb(i, j => { f[j] === 1 && (r += m[j * 4], g += m[j * 4 + 1], b += m[j * 4 + 2], ++c) });
-                    c && (m[i * 4] = r / c, m[i * 4 + 1] = g / c, m[i * 4 + 2] = b / c);
-                }
-                for (let i of cur) f[i] = 1;
-                let next = [];
-                for (let i of cur) nb(i, j => { f[j] || (f[j] = 2, next.push(j)) });
-                cur = next;
-            }
+            let m = d.data;
+            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
             t.image = d, t.__bled = !0, t.needsUpdate = !0;
         },
         tintImage = (t, hn) => {
