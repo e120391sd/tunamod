@@ -9753,59 +9753,42 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        ddsPixels = buf => {
-            let h = new Int32Array(buf, 0, 32);
-            if (h[0] !== 0x20534444 || [0x31545844, 0x33545844, 0x35545844].indexOf(h[21]) < 0) throw 0;
-            let H = h[3],
-                W = h[4],
-                f = h[21],
-                d1 = f === 0x31545844,
-                d5 = f === 0x35545844,
-                bs = d1 ? 8 : 16,
-                s = new Uint8Array(buf, h[1] + 4),
-                d = new Uint8ClampedArray(W * H * 4),
-                pc = new Uint8Array(16),
-                pa = new Uint8Array(8),
-                p = 0;
-            for (let by = 0; by < H; by += 4)
-                for (let bx = 0; bx < W; bx += 4, p += bs) {
-                    let co = d1 ? p : p + 8,
-                        c0 = s[co] | s[co + 1] << 8,
-                        c1 = s[co + 2] | s[co + 3] << 8,
-                        four = !d1 || c0 > c1;
-                    for (let k = 0; k < 2; ++k) {
-                        let c = k ? c1 : c0,
-                            r = c >> 11 & 31,
-                            g = c >> 5 & 63,
-                            b = c & 31;
-                        pc[k * 4] = r << 3 | r >> 2, pc[k * 4 + 1] = g << 2 | g >> 4, pc[k * 4 + 2] = b << 3 | b >> 2, pc[k * 4 + 3] = 255;
-                    }
-                    for (let j = 0; j < 3; ++j) four ? (pc[8 + j] = (2 * pc[j] + pc[4 + j]) / 3 + .5, pc[12 + j] = (pc[j] + 2 * pc[4 + j]) / 3 + .5) : (pc[8 + j] = (pc[j] + pc[4 + j]) / 2 + .5, pc[12 + j] = 0);
-                    pc[11] = 255, pc[15] = four ? 255 : 0;
-                    if (d5) {
-                        let a0 = s[p],
-                            a1 = s[p + 1];
-                        pa[0] = a0, pa[1] = a1;
-                        for (let j = 1; j < 7; ++j) a0 > a1 ? pa[j + 1] = ((7 - j) * a0 + j * a1) / 7 + .5 : j < 5 && (pa[j + 1] = ((5 - j) * a0 + j * a1) / 5 + .5);
-                        a0 > a1 || (pa[6] = 0, pa[7] = 255);
-                    }
-                    for (let i = 0; i < 16; ++i) {
-                        let x = bx + (i & 3),
-                            y = by + (i >> 2);
-                        if (x >= W || y >= H) continue;
-                        let o = ((H - 1 - y) * W + x) * 4,
-                            ci = s[co + 4 + (i >> 2)] >> (i & 3) * 2 & 3;
-                        d[o] = pc[ci * 4], d[o + 1] = pc[ci * 4 + 1], d[o + 2] = pc[ci * 4 + 2];
-                        if (d1) d[o + 3] = pc[ci * 4 + 3];
-                        else if (d5) {
-                            let bit = i * 3,
-                                q = p + 2 + (bit >> 3),
-                                v = (s[q] | s[q + 1] << 8) >> (bit & 7) & 7;
-                            d[o + 3] = pa[v];
-                        } else d[o + 3] = (s[p + (i >> 1)] >> (i & 1) * 4 & 15) * 17;
-                    }
+        folClean = (t, tex) => {
+            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
+            let d;
+            try {
+                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
+            } catch (e) {
+                return;
+            }
+            let m = d.data,
+                w = d.width,
+                h = d.height,
+                cw = w / 4,
+                src = new Int32Array(w * h).fill(-1),
+                q = new Int32Array(w * h),
+                qh = 0,
+                qt = 0;
+            for (let i = 0; i < w * h; ++i) m[i * 4 + 3] >= 224 && (src[i] = i, q[qt++] = i);
+            for (; qh < qt;) {
+                let i = q[qh++],
+                    x = i % w,
+                    y = i / w | 0,
+                    cx = x / cw | 0,
+                    cy = y / cw | 0;
+                for (let k = 0; k < 4; ++k) {
+                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
+                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || (nx / cw | 0) !== cx || (ny / cw | 0) !== cy) continue;
+                    let j = ny * w + nx;
+                    src[j] < 0 && (src[j] = src[i], q[qt++] = j);
                 }
-            return new ImageData(d, W, H);
+            }
+            for (let i = 0; i < w * h; ++i) {
+                let s0 = src[i];
+                m[i * 4 + 3] <= 10 ? (m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = m[i * 4 + 3] = 0) : s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
+            }
+            t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
@@ -9836,24 +9819,7 @@ void main() {
                 e(...(litTextures[key] = mV(hn ? tintImage(img, hn) : img))), URL.revokeObjectURL(img.src), img.onload = void 0;
             }, img.src = URL.createObjectURL(new Blob([buf]));
         },
-        Ao = (t, e, raw, nodds) => {
-            if (!nodds && !classicPlain && C7.has(t)) {
-                let o0 = raw ? void 0 : textureOverrides.get(t),
-                    hn0 = o0 && typeof o0 == "object" ? makeColorFilter(o0) : null,
-                    t0 = o0 === void 0 ? t : typeof o0 == "object" ? o0.id : o0;
-                if (!(o0 && typeof o0 == "object" && (o0.b64 || o0.src || o0.crop))) {
-                    t0 == null && (t0 = t);
-                    let key = "ddspix:" + t0 + "|" + (o0 && typeof o0 == "object" ? filterKey(o0) : "");
-                    if (litTextures[key]) return void e(...litTextures[key]);
-                    return void fetch("data/assets/" + t0 + ".dds?v=9001382").then(r => {
-                        if (!r.ok) throw 0;
-                        return r.arrayBuffer();
-                    }).then(b => {
-                        let d = ddsPixels(b);
-                        e(...(litTextures[key] = mV(hn0 ? tintImage(d, hn0) : d)));
-                    }).catch(() => Ao(t, e, raw, !0));
-                }
-            }
+        Ao = (t, e, raw) => {
             let ovr = raw ? void 0 : textureOverrides.get(t),
                 hn = null,
                 fkey = "",
@@ -36917,7 +36883,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36986,7 +36952,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37072,7 +37038,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37215,7 +37181,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, i.texture), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
