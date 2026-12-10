@@ -9753,18 +9753,6 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folClean = (t, tex) => {
-            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
-            let d;
-            try {
-                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
-            } catch (e) {
-                return;
-            }
-            let m = d.data;
-            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
-            t.image = d, t.__clean = !0, t.needsUpdate = !0;
-        },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
                 m = d.data;
@@ -13913,7 +13901,7 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out float vCameraDistance;out vec4 vWorldPos;out vec3 vLight;out vec2 vOffset;out float direction;out float wind;void main(){vOffset=vec2(fract(instNorm.x*0.25),-floor(instNorm.x/4.0)*0.25);direction=instNorm.y;vWorldPos=vec4(instPos.xyz,1.0);vCameraDistance=length(cameraPosition-instPos.xyz);float scale=clamp(1.0-(vCameraDistance-min(fog[1][1]/2.0,100.0))/20.0,0.0,1.0);wind=cos(time*0.5+instPos.x*0.2)*sin(time*4.0+instPos.z*0.5);vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.5*lightCols[c].rgb*e;}}vLight=b;vec4 p=projectionViewMatrix*vec4(instPos.xyz,1.0);if(scale<=0.0){gl_PointSize=0.0;gl_Position=vec4(0.0,0.0,0.0,0.0);return;}gl_Position=p;gl_PointSize=(1.0/p.w)*resolution.y*scale*instPos.w;}`;
     var preFolFS = `#version 300 es
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;precision highp sampler2DShadow;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
-#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 uv=vec2(gl_PointCoord.x+wind*(1.0-gl_PointCoord.y)*0.08,gl_PointCoord.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.25;uv.y=1.0-uv.y*0.25;uv+=vOffset;vec4 r=texture(foliageDiffuse,uv);if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1){if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
+#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 uv=vec2(gl_PointCoord.x+wind*(1.0-gl_PointCoord.y)*0.08,gl_PointCoord.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.25;uv.y=1.0-uv.y*0.25;uv+=vOffset;vec4 r=texture(foliageDiffuse,uv);if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1){if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vec4(vWorldPos.xyz,1.0);vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vec4(vWorldPos.xyz,1.0);vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
     var QM = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};out float vCameraDistance;out vec4 vWorldPos;uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};out vec3 vLight;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
 #SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out vec3 vLightAmb;out vec3 vLightDir;out vec2 vUv;void main(){vUv=uv;vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.3*lightCols[c].rgb*e;;}};vLight=b;vLightAmb=worldlight[1];vLightDir=worldlight[0]*max(0.0,dot(instNorm.xyz,worldlight[2]));vec3 f=position;float e=sin(time+instPos.x+f.x)*0.1*f.y;f.xz+=e;mat3 g;g[1]=instNorm.xyz;g[2]=normalize(cross(vec3(sin(instPos.x*100.0),0.0,cos(instPos.z*100.0)),g[1]));g[0]=normalize(cross(g[1],g[2]));vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);vCameraDistance=length(cameraPosition-vWorldPos.xyz);gl_Position=projectionViewMatrix*vWorldPos;}`;
@@ -36874,7 +36862,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36943,7 +36931,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37029,7 +37017,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37172,7 +37160,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, i.texture), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
