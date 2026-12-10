@@ -31484,7 +31484,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             quests: []
         },
         sl = .7,
-        miniZoom = .25 * 1.1,
+        miniZoom = 1.5 / 1.1,
         il = !1,
         Wp = 200,
         jp = 200,
