@@ -9754,7 +9754,9 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folFillMul = .5,
+        folDarkCells = {
+            1213: [0]
+        },
         folClean = (t, tex) => {
             if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
             let d;
@@ -9790,32 +9792,23 @@ void main() {
             }
             for (let i = 0; i < n; i++)
                 if (!m[i * 4 + 3]) {
-                    let o = src[i] * 4;
-                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * folFillMul, m[i * 4 + 1] = m[o + 1] * folFillMul, m[i * 4 + 2] = m[o + 2] * folFillMul);
+                    let o = src[i] * 4,
+                        x = i % w,
+                        k = folDarkCells[tex] && folDarkCells[tex].includes(((i - x) / w / ch | 0) * 4 + (x / cw | 0)) ? 0 : 1;
+                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * k, m[i * 4 + 1] = m[o + 1] * k, m[i * 4 + 2] = m[o + 2] * k);
                 }
-            t.image = d, t.__folSrc = src, t.__folMul = folFillMul, t.__clean = !0, t.needsUpdate = !0;
+            t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
         folPadCache = new Map,
         folPadTex = t => {
             if (!t || t.buffer || !t.image) return t;
-            let mul = t.__folSrc ? oe.colors2021 ? 0 : folFillMul : -1,
-                c = folPadCache.get(t);
-            if (c && c.src === t.image && c.mul === mul) return c.tex;
+            let c = folPadCache.get(t);
+            if (c && c.src === t.image) return c.tex;
             let d;
             try {
                 d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
             } catch (e) {
                 return t;
-            }
-            if (t.__folSrc && mul !== t.__folMul) {
-                let f = t.__folSrc,
-                    m0 = new Uint8ClampedArray(d.data);
-                for (let i = 0, n = f.length; i < n; i++)
-                    if (!m0[i * 4 + 3]) {
-                        let o = f[i] * 4;
-                        f[i] < 0 ? m0[i * 4] = m0[i * 4 + 1] = m0[i * 4 + 2] = 0 : (m0[i * 4] = m0[o] * mul, m0[i * 4 + 1] = m0[o + 1] * mul, m0[i * 4 + 2] = m0[o + 2] * mul);
-                    }
-                d = new ImageData(m0, d.width, d.height);
             }
             let w = d.width,
                 h = d.height,
@@ -9839,7 +9832,6 @@ void main() {
             });
             return A0(e, 1), ws(e), c && N.deleteTexture(c.tex.texture), folPadCache.set(t, {
                 src: t.image,
-                mul: mul,
                 tex: e
             }), e;
         },
