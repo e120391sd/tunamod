@@ -9827,11 +9827,15 @@ void main() {
                 q = o.data;
             for (let cy = 0; cy < 4; ++cy)
                 for (let cx = 0; cx < 4; ++cx)
-                    for (let y = 0; y < ch; ++y) {
-                        let si = ((cy * ch + y) * w + cx * cw) * 4,
-                            di = ((cy * 2 * ch + (ch >> 1) + y) * w * 2 + cx * 2 * cw + (cw >> 1)) * 4;
-                        q.set(m.subarray(si, si + cw * 4), di);
-                    }
+                    for (let sy = 0; sy < ch * 2; ++sy)
+                        for (let sx = 0; sx < cw * 2; ++sx) {
+                            let ly = sy - (ch >> 1),
+                                lx = sx - (cw >> 1),
+                                inside = lx >= 0 && ly >= 0 && lx < cw && ly < ch,
+                                si = ((cy * ch + Math.min(ch - 1, Math.max(0, ly))) * w + cx * cw + Math.min(cw - 1, Math.max(0, lx))) * 4,
+                                di = ((cy * 2 * ch + sy) * w * 2 + cx * 2 * cw + sx) * 4;
+                            q[di] = m[si], q[di + 1] = m[si + 1], q[di + 2] = m[si + 2], q[di + 3] = inside ? m[si + 3] : 0;
+                        }
             let e = Nr({
                 image: o,
                 wrapS: N.REPEAT,
