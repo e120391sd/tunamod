@@ -14191,6 +14191,20 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             faivel: [[0xa5c9ed, 0x919449, 0xabd1e7, 0x81d6e4], [0x94bdcd, 0x414398, 0x50c9e2, 0x7a81ba], [0x465886, 0x1e3175, 0x4e5bda, 0x2f3980]],
             headless: [[0x76deea, 0x918769, 0x6ddcdc, 0x5ee7ff], [0x1952d7, 0x372744, 0x15466a, 0xd28c4d], [0x303aab, 0x142d66, 0x4538e2, 0x6241c5]]
         },
+        classicArea21Cols = {
+            4: [[0x5692c1, 0x70b892, 0x5aa6d8, 0x6ad0e0], [0x526396, 0x8ea857, 0x8aa070, 0xc8c878], [0x272768, 0x3d3dbb, 0x3a3a90, 0x5a3a9e]],
+            6: [[0x65a8c9, 0xccb381, 0x78c3e8, 0x52b0f2], [0x2342ac, 0x956181, 0x2d4f86, 0xe0956a], [0x142064, 0x194ab8, 0x3b46c8, 0x4a3fae]],
+            10: [[0x58ad8f, 0xa3b674, 0x6fd0a0, 0x5fe0c0], [0x17538f, 0x4f7c5c, 0x1d6a62, 0xb8a060], [0x0e2d60, 0x1566ae, 0x2f7aa8, 0x2f5f9a]],
+            11: [[0x769e8f, 0xccbb68, 0x9ab48a, 0x86cfa8], [0x303e90, 0x7f4f4b, 0x3a4a5e, 0xd08a58], [0x171c59, 0x293e95, 0x3a3e9a, 0x523c94]],
+            12: [[0xa6b298, 0xd0ab76, 0xd8c88a, 0xbfe0d8], [0x615589, 0x806349, 0x8a7a5a, 0xd89a78], [0x1d2854, 0x3d4481, 0x4a4a78, 0x3e3a6e]]
+        },
+        classicArea23Cols = {
+            4: [[0x7ab8e8, 0x5c8a72, 0x5aa6d8, 0x6ad0e0], [0x7a8ec8, 0x6a7a48, 0x8aa070, 0xc8c878], [0x4a4aa8, 0x2a2a70, 0x3a3a90, 0x5a3a9e]],
+            6: [[0x8fd3f5, 0x9a8a6a, 0x78c3e8, 0x52b0f2], [0x3c5fd8, 0x6a4a5e, 0x2d4f86, 0xe0956a], [0x2a3c9e, 0x16316e, 0x3b46c8, 0x4a3fae]],
+            10: [[0x7fd6b8, 0x7e8a60, 0x6fd0a0, 0x5fe0c0], [0x2f74b8, 0x3e5a46, 0x1d6a62, 0xb8a060], [0x23509a, 0x15426a, 0x2f7aa8, 0x2f5f9a]],
+            11: [[0x9ec7b8, 0x9a8f5a, 0x9ab48a, 0x86cfa8], [0x4a5ab8, 0x5a3c3a, 0x3a4a5e, 0xd08a58], [0x2e358e, 0x1e2a5a, 0x3a3e9a, 0x523c94]],
+            12: [[0xd6e2c8, 0x9c8462, 0xd8c88a, 0xbfe0d8], [0x8a7cb8, 0x5c4a3a, 0x8a7a5a, 0xd89a78], [0x3a4a8a, 0x2a2e50, 0x4a4a78, 0x3e3a6e]]
+        },
         classic21Env = (env, world, table = classic21Cols) => {
             let cols = table[world] || table.guardstone,
                 ph = k => cols.map(p => classic21Hex(p[k])),
@@ -35515,7 +35529,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         },
         buildClassicEnv = env => {
             let out = Object.assign({}, env),
-                pal = classicPalettes[classicWorldFor(env.id)],
+                pal = classicArea23Cols[env.id] || classicPalettes[classicWorldFor(env.id)],
                 phases = [0, 1, 2];
             if (pal) {
                 let col = (p, i) => classicHex(pal[p][i]);
@@ -35645,13 +35659,13 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 let w21 = classicWorldFor(id) || "guardstone",
                     k21 = "21:" + id + ":" + w21,
                     c21 = classicEnvCache.get(k21);
-                return c21 || (c21 = classic21Env(env, w21), classicEnvCache.set(k21, c21), c21)
+                return c21 || (c21 = classicArea21Cols[id] ? classic21Env(env, "a", {a: classicArea21Cols[id]}) : classic21Env(env, w21), classicEnvCache.set(k21, c21), c21)
             }
             if (env) {
                 let w23 = classicWorldFor(id) || "guardstone",
                     k23 = "23b:" + id + ":" + w23,
                     c23 = classicEnvCache.get(k23);
-                c23 && c23.__src === env || (c23 = classic21Env(env, w23, classic23Cols), c23.__src = env, classicEnvCache.set(k23, c23)), env = c23
+                c23 && c23.__src === env || (c23 = classicArea23Cols[id] ? classic21Env(env, "a", {a: classicArea23Cols[id]}) : classic21Env(env, w23, classic23Cols), c23.__src = env, classicEnvCache.set(k23, c23)), env = c23
             }
             let tint = env && worldAmbientTint[classicWorldFor(id)];
             if (!env || !oe.classicLighting && !oe.classicWaterColors && !tint) return env;
@@ -44556,7 +44570,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             b1(this.aabb, this.pos, this.size, this.size, this.size)
         }
         preFixed(e, n, o) {
-            super.preFixed(e, n, o), this.buffs.tick(e, n, o), this.stats.tick(e, n), this.emote !== 0 && (!this.stats.alive || this.steer[0] || this.steer[1] || this.emoteEnd > 0 && n >= this.emoteEnd) && this.setEmote(0, 0), this.skills.tick(e, n, o), this.setSize(!classicPlain && this.type === 0 && ![...this.buffs.buffs.keys()].some(k => { let l = ma.get(k); return l && l.fx && l.fx.visual; }) ? 1 : (this.stats.getStat(27) || 100) / 100)
+            super.preFixed(e, n, o), this.buffs.tick(e, n, o), this.stats.tick(e, n), this.emote !== 0 && (!this.stats.alive || this.steer[0] || this.steer[1] || this.emoteEnd > 0 && n >= this.emoteEnd) && this.setEmote(0, 0), this.skills.tick(e, n, o), this.setSize(!classicPlain && this.type === 0 && !((this.stats.getStat(27) || 100) < 100) && ![...this.buffs.buffs.keys()].some(k => { let l = ma.get(k); return l && l.fx && l.fx.visual; }) ? 1 : (this.stats.getStat(27) || 100) / 100)
         }
         getStatBasedMoveSpeed() {
             return Math.max(Math.min(65534, this.stats.getStat(15)))
