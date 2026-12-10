@@ -9761,33 +9761,8 @@ void main() {
             } catch (e) {
                 return;
             }
-            let m = d.data,
-                w = d.width,
-                h = d.height,
-                cw = w / 4,
-                src = new Int32Array(w * h).fill(-1),
-                q = new Int32Array(w * h),
-                qh = 0,
-                qt = 0;
-            for (let i = 0; i < w * h; ++i) m[i * 4 + 3] >= 224 && (src[i] = i, q[qt++] = i);
-            for (; qh < qt;) {
-                let i = q[qh++],
-                    x = i % w,
-                    y = i / w | 0,
-                    cx = x / cw | 0,
-                    cy = y / cw | 0;
-                for (let k = 0; k < 4; ++k) {
-                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
-                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
-                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || (nx / cw | 0) !== cx || (ny / cw | 0) !== cy) continue;
-                    let j = ny * w + nx;
-                    src[j] < 0 && (src[j] = src[i], q[qt++] = j);
-                }
-            }
-            for (let i = 0; i < w * h; ++i) {
-                let s0 = src[i];
-                m[i * 4 + 3] <= 10 && (m[i * 4 + 3] = 0), s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
-            }
+            let m = d.data;
+            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
             t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
         tintImage = (t, hn) => {
