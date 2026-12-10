@@ -14517,8 +14517,23 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.foliage
             }), ht[41] = kn({
                 vertex: preFolVS,
-                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0),
+                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0).replace("if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);", "if(r.a<0.5)discard;r.a=1.0;"),
                 cullFace: null,
+                instanced: [{
+                    name: "instPos",
+                    size: 4
+                }, {
+                    name: "instNorm",
+                    size: 3
+                }],
+                globalUniforms: xn,
+                transparent: !0,
+                attributeLocations: t.foliage
+            }), ht[70] = kn({
+                vertex: preFolVS,
+                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0).replace("if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);", "if(r.a<0.1||r.a>=0.5)discard;r.a=r.a*2.0;"),
+                cullFace: null,
+                depthWrite: !1,
                 instanced: [{
                     name: "instPos",
                     size: 4
@@ -37293,6 +37308,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             }
             list.sort((x, y) => y[0] - x[0] || x[4] - y[4] || x[1] - y[1]);
             let lastId = -1;
+            for (let r = 0, l = list.length; r < l; ++r) list[r][2] === 41 && ht[70] && list.push([0, list[r][1], 70, list[r][3]]);
             for (let r = 0; r < list.length; ++r) {
                 let [, id, a, g] = list[r],
                     l = Ec.get(id);
@@ -37300,8 +37316,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 let c = ht[a],
                     f = P1.get(l.id);
                 lt.currentProgram !== c.id && (N.useProgram(c.program), lt.currentProgram = c.id, Oc(c), Bc(c), Kv(c.uniformArray), lastId = -1);
-                lastId !== id && (qc(f, c), Gn("foliageDiffuse", a === 41 ? folPadTex(Ly.get(l.texture)) : Ly.get(l.texture), 0, c), Zu(c), lastId = id);
-                N.bindBuffer(N.ARRAY_BUFFER, g.attributes.inst.buffer), N.vertexAttribPointer(e, 3, N.FLOAT, !1, 7 * 4, 4 * 4), N.enableVertexAttribArray(e), dc(e, 1), N.vertexAttribPointer(n, 4, N.FLOAT, !1, 7 * 4, 0), N.enableVertexAttribArray(n), dc(n, 1), lt.boundBuffer = g.attributes.inst.id, a === 41 ? N.drawArraysInstanced(N.POINTS, 0, 1, g.instancedCount) : N.drawElementsInstanced(N.TRIANGLES, f.drawRangeCount, f.attributes.index.type, f.drawRangeStart, g.instancedCount)
+                lastId !== id && (qc(f, c), Gn("foliageDiffuse", a === 41 || a === 70 ? folPadTex(Ly.get(l.texture)) : Ly.get(l.texture), 0, c), Zu(c), lastId = id);
+                N.bindBuffer(N.ARRAY_BUFFER, g.attributes.inst.buffer), N.vertexAttribPointer(e, 3, N.FLOAT, !1, 7 * 4, 4 * 4), N.enableVertexAttribArray(e), dc(e, 1), N.vertexAttribPointer(n, 4, N.FLOAT, !1, 7 * 4, 0), N.enableVertexAttribArray(n), dc(n, 1), lt.boundBuffer = g.attributes.inst.id, a === 41 || a === 70 ? N.drawArraysInstanced(N.POINTS, 0, 1, g.instancedCount) : N.drawElementsInstanced(N.TRIANGLES, f.drawRangeCount, f.attributes.index.type, f.drawRangeStart, g.instancedCount)
             }
         };
     var pm = new Map,
