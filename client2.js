@@ -36855,8 +36855,29 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             P1.set(id, oldFolPreQuad);
             return oldFolPreDefs.set(sheet, id), id;
         },
+        oldFolShare = .25,
+        oldFolGrassCt = (x, z) => {
+            let dom = oldFolShownCt(x, z);
+            if (dom == null || oldFolLists[dom]) return dom;
+            let ch = T.getChunkFromWorld(x, z),
+                ct = ch && ch.ct;
+            if (!ct || !ct.w || !ct.ids) return dom;
+            let n = ct.n || ct.ids.length,
+                vi = Math.min(63, Math.floor(x - ch.origin[0])) + Math.min(63, Math.floor(z - ch.origin[2])) * 64,
+                sum = 0,
+                best = dom,
+                bw = 0;
+            for (let j = 0; j < n; ++j) sum += ct.w[vi * n + j];
+            for (let j = 0; j < n; ++j) {
+                let w = ct.w[vi * n + j],
+                    p = ctPalette[ct.ids[j]],
+                    tex = p && p.texture;
+                tex != null && oldFolLists[tex] && w > bw && w >= sum * oldFolShare && (best = tex, bw = w);
+            }
+            return best;
+        },
         oldFolPreCol = (x, z) => {
-            let v = oldFolShownCt(x, z);
+            let v = oldFolGrassCt(x, z);
             if (v === 1227 || v === 1232) {
                 let mm = meadowMaskAt(x + .5, z + .5, null) / 255;
                 mm * meadowMossStrength > .5 && (v = 1235);
