@@ -9754,6 +9754,18 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
+        folClean = (t, tex) => {
+            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
+            let d;
+            try {
+                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
+            } catch (e) {
+                return;
+            }
+            let m = d.data;
+            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
+            t.image = d, t.__clean = !0, t.needsUpdate = !0;
+        },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
                 m = d.data;
@@ -20708,9 +20720,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeToggle("Block selling charms & upgraded items", blockSpecialSelling),
             makeToggle("Disable world override", disableWorldOverride),
             makeToggle("Use max view distance fog", maxViewFog),
-            makeToggle("Uncap foliage draw distance", folUncap, {
-                note: "Foliage reaches the full view range"
-            }),
+            makeToggle("Uncap foliage draw distance", folUncap),
             ...(classicPlain ? [] : [makeToggle("Use basegame sky", baseSky), makeToggle("Use non override shaders", nonOverrideShaders)]),
             makeToggle("Ignore display scaling", ignoreDisplayScaling, {
                 note: "More similar but low quality graphics"
@@ -36866,7 +36876,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36935,7 +36945,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37021,7 +37031,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37164,7 +37174,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, i.texture), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
@@ -37180,35 +37190,35 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             if (!S1) return;
             let e = 3,
                 n = 2,
-                o = [],
-                s = [],
-                i = [];
+                list = [],
+                cp = tn.position,
+                lim = oe.folUncap ? 1 / 0 : hy;
             for (let r = 0, l = t.length; r < l; ++r) {
                 let a = t[r];
-                if (wE(a.x * 2, a.z * 2) < hy) {
+                if (wE(a.x * 2, a.z * 2) < lim) {
                     let c = a.geometry.foliage;
                     if (!c) continue;
+                    let dx = a.origin[0] + 32 - cp[0],
+                        dz = a.origin[2] + 32 - cp[2],
+                        d = dx * dx + dz * dz;
                     for (let f = 0; f < c.folIds.length; ++f) {
                         let u = c.folIds[f],
-                            p = o.indexOf(u);
-                        p < 0 && (o.push(u), s.push([]), i.push(Ec.get(u).pre05 ? 41 : Ec.get(u).type === 0 ? Ec.get(u).alphaDouble ? 40 : 13 : 14), p = o.length - 1), s[p].push(c.instances[f])
+                            fd = Ec.get(u);
+                        list.push([d, u, fd.pre05 ? 41 : fd.type === 0 ? fd.alphaDouble ? 40 : 13 : 14, c.instances[f], r])
                     }
                 }
             }
-            for (let r = 0; r < o.length; ++r) {
-                let l = Ec.get(o[r]);
-                if (P1.has(l.id) && Ly.has(l.texture)) {
-                    let a = i[r],
-                        c = ht[a];
-                    lt.currentProgram !== c.id && (N.useProgram(c.program), lt.currentProgram = c.id, Oc(c), Bc(c), Kv(c.uniformArray));
-                    let f = P1.get(l.id);
-                    qc(f, c), Gn("foliageDiffuse", Ly.get(l.texture), 0, c), Zu(c);
-                    let u = s[r];
-                    for (let p = 0; p < u.length; ++p) {
-                        let g = u[p];
-                        N.bindBuffer(N.ARRAY_BUFFER, g.attributes.inst.buffer), N.vertexAttribPointer(e, 3, N.FLOAT, !1, 7 * 4, 4 * 4), N.enableVertexAttribArray(e), dc(e, 1), N.vertexAttribPointer(n, 4, N.FLOAT, !1, 7 * 4, 0), N.enableVertexAttribArray(n), dc(n, 1), lt.boundBuffer = g.attributes.inst.id, a === 41 ? N.drawArraysInstanced(N.POINTS, 0, 1, g.instancedCount) : N.drawElementsInstanced(N.TRIANGLES, f.drawRangeCount, f.attributes.index.type, f.drawRangeStart, g.instancedCount)
-                    }
-                }
+            list.sort((x, y) => y[0] - x[0] || x[4] - y[4] || x[1] - y[1]);
+            let lastId = -1;
+            for (let r = 0; r < list.length; ++r) {
+                let [, id, a, g] = list[r],
+                    l = Ec.get(id);
+                if (!P1.has(l.id) || !Ly.has(l.texture)) continue;
+                let c = ht[a],
+                    f = P1.get(l.id);
+                lt.currentProgram !== c.id && (N.useProgram(c.program), lt.currentProgram = c.id, Oc(c), Bc(c), Kv(c.uniformArray), lastId = -1);
+                lastId !== id && (qc(f, c), Gn("foliageDiffuse", Ly.get(l.texture), 0, c), Zu(c), lastId = id);
+                N.bindBuffer(N.ARRAY_BUFFER, g.attributes.inst.buffer), N.vertexAttribPointer(e, 3, N.FLOAT, !1, 7 * 4, 4 * 4), N.enableVertexAttribArray(e), dc(e, 1), N.vertexAttribPointer(n, 4, N.FLOAT, !1, 7 * 4, 0), N.enableVertexAttribArray(n), dc(n, 1), lt.boundBuffer = g.attributes.inst.id, a === 41 ? N.drawArraysInstanced(N.POINTS, 0, 1, g.instancedCount) : N.drawElementsInstanced(N.TRIANGLES, f.drawRangeCount, f.attributes.index.type, f.drawRangeStart, g.instancedCount)
             }
         };
     var pm = new Map,
