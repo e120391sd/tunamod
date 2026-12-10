@@ -9788,6 +9788,7 @@ void main() {
             for (let i = 0; i < w * h; ++i) {
                 let s0 = src[i];
                 m[i * 4 + 3] <= 10 && (m[i * 4 + 3] = 0), s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
+                !m[i * 4 + 3] && i % w < cw && i < w * cw && (m[i * 4] *= .5, m[i * 4 + 1] *= .5, m[i * 4 + 2] *= .5);
             }
             t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
