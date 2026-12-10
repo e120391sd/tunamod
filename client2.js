@@ -9770,7 +9770,8 @@ void main() {
                 q = new Int32Array(w * h),
                 qh = 0,
                 qt = 0;
-            for (let i = 0; i < w * h; ++i) m[i * 4 + 3] > 0 && (src[i] = i, q[qt++] = i);
+            let z0 = i => i % w < cw && i < w * cw;
+            for (let i = 0; i < w * h; ++i) (z0(i) ? m[i * 4 + 3] > 0 : m[i * 4 + 3] >= 224) && (src[i] = i, q[qt++] = i);
             for (; qh < qt;) {
                 let i = q[qh++],
                     x = i % w,
@@ -9787,7 +9788,11 @@ void main() {
             }
             for (let i = 0; i < w * h; ++i) {
                 let s0 = src[i];
-                !m[i * 4 + 3] && (s0 >= 0 ? (m[i * 4] = m[s0 * 4] * .5, m[i * 4 + 1] = m[s0 * 4 + 1] * .5, m[i * 4 + 2] = m[s0 * 4 + 2] * .5) : m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0);
+                if (z0(i)) {
+                    !m[i * 4 + 3] && (s0 >= 0 ? (m[i * 4] = m[s0 * 4] * .5, m[i * 4 + 1] = m[s0 * 4 + 1] * .5, m[i * 4 + 2] = m[s0 * 4 + 2] * .5) : m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0);
+                    continue;
+                }
+                m[i * 4 + 3] <= 10 && (m[i * 4 + 3] = 0), s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
             }
             t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
