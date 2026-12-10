@@ -9790,6 +9790,45 @@ void main() {
                 tex: e
             }), e;
         },
+        folEdgeDark = .5,
+        folClean = (t, tex) => {
+            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
+            let d;
+            try {
+                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
+            } catch (e) {
+                return;
+            }
+            let m = d.data,
+                w = d.width,
+                h = d.height,
+                cw = w / 4,
+                src = new Int32Array(w * h).fill(-1),
+                q = new Int32Array(w * h),
+                qh = 0,
+                qt = 0;
+            for (let i = 0; i < w * h; ++i) m[i * 4 + 3] >= 224 && (src[i] = i, q[qt++] = i);
+            for (; qh < qt;) {
+                let i = q[qh++],
+                    x = i % w,
+                    y = i / w | 0,
+                    cx = x / cw | 0,
+                    cy = y / cw | 0;
+                for (let k = 0; k < 4; ++k) {
+                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
+                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || (nx / cw | 0) !== cx || (ny / cw | 0) !== cy) continue;
+                    let j = ny * w + nx;
+                    src[j] < 0 && (src[j] = src[i], q[qt++] = j);
+                }
+            }
+            for (let i = 0; i < w * h; ++i) {
+                let s0 = src[i];
+                m[i * 4 + 3] <= 10 && (m[i * 4 + 3] = 0), s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
+                m[i * 4 + 3] || (m[i * 4] *= folEdgeDark, m[i * 4 + 1] *= folEdgeDark, m[i * 4 + 2] *= folEdgeDark);
+            }
+            t.image = d, t.__clean = !0, t.needsUpdate = !0;
+        },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
                 m = d.data;
@@ -36900,7 +36939,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36969,7 +37008,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37055,7 +37094,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37198,7 +37237,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, i.texture), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
