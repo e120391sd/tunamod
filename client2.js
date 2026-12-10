@@ -1790,6 +1790,7 @@
         effectGlow = ee(!0),
         glowProps = ee(!1),
         maxViewFog = ee(!0),
+        folUncap = ee(!1),
         freecamOn = !1,
         freecamPos = [0, 0, 0],
         baseSky = ee(!1),
@@ -9753,18 +9754,6 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folClean = (t, tex) => {
-            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
-            let d;
-            try {
-                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
-            } catch (e) {
-                return;
-            }
-            let m = d.data;
-            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
-            t.image = d, t.__clean = !0, t.needsUpdate = !0;
-        },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
                 m = d.data;
@@ -13910,7 +13899,7 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;precision highp sampler2DShadow;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
 #SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec3 vLightAmb;in vec3 vLightDir;in vec2 vUv;out vec4 fragColor;void main(){vec4 b=texture(foliageDiffuse,vUv);float c=0.1;b.a=b.a*smoothstep(1.0,0.0,(vCameraDistance-110.0)/20.0);if(b.a<c){discard;};float d=1.0;if(a==1&&vCameraDistance<shadowRange[2]){float e=smoothstep(shadowRange[1],shadowRange[2],vCameraDistance);if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*(vWorldPos);vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*(vWorldPos);vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}d=d;d=max(d,e);}b.rgb=b.rgb*(vLight+vLightAmb+vLightDir*d);float h=(1.0-smoothstep(fog[1][0],fog[1][1],vCameraDistance));b.rgb=mix(fog[0],b.rgb,h);fragColor=b;}`;
     var preFolVS = `#version 300 es
-precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out float vCameraDistance;out vec4 vWorldPos;out vec3 vLight;out vec2 vOffset;out float direction;out float wind;void main(){vOffset=vec2(fract(instNorm.x*0.25),-floor(instNorm.x/4.0)*0.25);direction=instNorm.y;vWorldPos=vec4(instPos.xyz,1.0);vCameraDistance=length(cameraPosition-instPos.xyz);float scale=clamp(1.0-(vCameraDistance-min(fog[1][1]/2.0,100.0))/20.0,0.0,1.0);wind=cos(time*0.5+instPos.x*0.2)*sin(time*4.0+instPos.z*0.5);vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.5*lightCols[c].rgb*e;}}vLight=b;vec4 p=projectionViewMatrix*vec4(instPos.xyz,1.0);if(scale<=0.0){gl_PointSize=0.0;gl_Position=vec4(0.0,0.0,0.0,0.0);return;}gl_Position=p;gl_PointSize=(1.0/p.w)*resolution.y*scale*instPos.w;}`;
+precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out float vCameraDistance;out vec4 vWorldPos;out vec3 vLight;out vec2 vOffset;out float direction;out float wind;void main(){vOffset=vec2(fract(instNorm.x*0.25),-floor(instNorm.x/4.0)*0.25);direction=instNorm.y;vWorldPos=vec4(instPos.xyz,1.0);vCameraDistance=length(cameraPosition-instPos.xyz);float scale=clamp(1.0-(vCameraDistance-(fog[1][2]>0.5?fog[1][1]:min(fog[1][1]/2.0,100.0)))/20.0,0.0,1.0);wind=cos(time*0.5+instPos.x*0.2)*sin(time*4.0+instPos.z*0.5);vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.5*lightCols[c].rgb*e;}}vLight=b;vec4 p=projectionViewMatrix*vec4(instPos.xyz,1.0);if(scale<=0.0){gl_PointSize=0.0;gl_Position=vec4(0.0,0.0,0.0,0.0);return;}gl_Position=p;gl_PointSize=(1.0/p.w)*resolution.y*scale*instPos.w;}`;
     var preFolFS = `#version 300 es
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;precision highp sampler2DShadow;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
 #SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 uv=vec2(gl_PointCoord.x+wind*(1.0-gl_PointCoord.y)*0.08,gl_PointCoord.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.25;uv.y=1.0-uv.y*0.25;uv+=vOffset;vec4 r=texture(foliageDiffuse,uv);if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1){if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
@@ -14257,7 +14246,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         KM = folOld(KM, [["void main(){vUv=uv;", "float folSh(vec3 p){float dist=length(cameraPosition-p);float s=1.0;if(a==1&&dist<shadowRange[2]){float fd=smoothstep(shadowRange[1],shadowRange[2],dist);vec4 sp=dist>shadowRange[0]?shadowPVMatrix[1]*vec4(p,1.0):shadowPVMatrix[0]*vec4(p,1.0);vec3 sc=(sp.xyz/sp.w)*0.5+0.5;s=dist>shadowRange[0]?texture(shadowMaps[1],sc):texture(shadowMaps[0],sc);s=max(s,fd);}return s;}" + "void main(){vUv=uv;"], ["b+=0.3*lightCols[c].rgb*e;", "b+=0.5*lightCols[c].rgb*e;"], ["vLightDir+=worldlight[0]*max(0.0,dot(instNorm.xyz,worldlight[2]));", "vLightDir=worldlight[0]*0.65*folSh(instPos.xyz+vec3(0.0,0.5,0.0));"], ["vec3 f=position;", "vec3 f=position;f.x+=cos(time*0.5+instPos.x*0.2)*sin(time*4.0+instPos.z*0.5)*0.08*f.y;"]]);
         YM = folOld(YM, [["b.rgb=b.rgb*(vLight+vLightAmb+vLightDir*d);", "b.rgb=b.rgb*(vLight+vLightAmb+vLightDir);"]]);
         XM = folOld(XM, [["b.rgb=b.rgb*(vLight+vLightAmb+vLightDir*c);", "b.rgb=b.rgb*(vLight+vLightAmb+vLightDir);"]]);
-        let folFar = src => src.replace("vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);", "float fs=clamp(1.0-(length(cameraPosition-instPos.xyz)-min(fog[1][1]/2.0,100.0))/20.0,0.0,1.0);vec3 h=g*f*fs;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);");
+        let folFar = src => src.replace("vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);", "float fs=clamp(1.0-(length(cameraPosition-instPos.xyz)-(fog[1][2]>0.5?fog[1][1]:min(fog[1][1]/2.0,100.0)))/20.0,0.0,1.0);vec3 h=g*f*fs;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);");
         QM.indexOf("vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);") >= 0 && (QM = folFar(QM)), KM.indexOf("vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);") >= 0 && (KM = folFar(KM));
     }
     var ch = {
@@ -20719,6 +20708,9 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             makeToggle("Block selling charms & upgraded items", blockSpecialSelling),
             makeToggle("Disable world override", disableWorldOverride),
             makeToggle("Use max view distance fog", maxViewFog),
+            makeToggle("Uncap foliage draw distance", folUncap, {
+                note: "Foliage reaches the full view range"
+            }),
             ...(classicPlain ? [] : [makeToggle("Use basegame sky", baseSky), makeToggle("Use non override shaders", nonOverrideShaders)]),
             makeToggle("Ignore display scaling", ignoreDisplayScaling, {
                 note: "More similar but low quality graphics"
@@ -31762,7 +31754,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         } catch (e) {}
     });
     localStorage.getItem("colors2021Default2") || (localStorage.setItem("colors2021Default2", "1"), colors2021.set(!1));
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("ignoreDisplayScale", ignoreDisplayScaling), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("ignoreDisplayScale", ignoreDisplayScaling), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), fw("folUncap", folUncap), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -35815,7 +35807,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         let r = on.sky.data;
         Bi(r.skycolors, 0, bn.skytop[s], bn.skytop[i], o), Bi(r.skycolors, 3, bn.skymid[s], bn.skymid[i], o), Bi(r.skycolors, 6, bn.skybot[s], bn.skybot[i], o), Bi(r.skycolors, 9, bn.horizon[s], bn.horizon[i], o), Bi(r.skycolors, 12, bn.clouds[s], bn.clouds[i], o), Bi(r.suncolor, 0, bn.sun[s], bn.sun[i], o), ut(vf, gf), vf[1] = Math.abs(Math.sin(t * 6.282)), go(vf, vf);
         let l = on.environment.data;
-        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : oe.maxViewFog ? Math.max(classicFogFar, 1010) : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
+        Bi(l.worldlight, 0, bn.direct[s], bn.direct[i], o), Bi(l.worldlight, 3, bn.ambient[s], bn.ambient[i], o), l.worldlight[6] = gf[0], l.worldlight[7] = gf[1], l.worldlight[8] = gf[2], Bi(l.fog, 0, bn.fog[s], bn.fog[i], o), l.fog[3] = n > 0 ? -100 : fy, l.fog[4] = n > 0 ? uy : oe.maxViewFog ? Math.max(classicFogFar, 1010) : classicFogFar, fogOn ? n > 0 || (l.fog[3] *= fogDistMul, l.fog[4] *= fogDistMul) : (l.fog[3] = 1e5, l.fog[4] = 2e5), l.fog[5] = oe.folUncap ? 1 : 0, l.daycycle[0] = t, l.time[0] = e % 3600, ht[31].uniforms.amount.value = qu(o, bn.bloom[s], bn.bloom[i]), classicPlain && imEnvAdjust(l, t)
     };
     var RN = [],
         zN = [],
@@ -36874,7 +36866,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36943,7 +36935,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37029,7 +37021,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37050,7 +37042,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         folPos = () => typeof tn != "undefined" && tn.position,
         folFar = (t, r = folRange) => {
             let p = folPos();
-            return !!p && !classicMapCapturing && Math.hypot(t.origin[0] + 32 - p[0], t.origin[2] + 32 - p[2]) > r;
+            return !!p && !classicMapCapturing && !oe.folUncap && Math.hypot(t.origin[0] + 32 - p[0], t.origin[2] + 32 - p[2]) > r;
         },
         folStreamAt = [1e9, 0, 1e9],
         folStreamLen = -1,
@@ -37172,7 +37164,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, i.texture), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
