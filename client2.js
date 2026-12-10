@@ -9754,16 +9754,68 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
+        folFillMul = .5,
+        folClean = (t, tex) => {
+            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
+            let d;
+            try {
+                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
+            } catch (e) {
+                return;
+            }
+            let m = d.data,
+                w = d.width,
+                h = d.height,
+                cw = w >> 2,
+                ch = h >> 2,
+                n = w * h,
+                q = new Int32Array(n),
+                src = new Int32Array(n).fill(-1),
+                qh = 0,
+                qt = 0;
+            for (let i = 0; i < n; i++) m[i * 4 + 3] && (src[i] = i, q[qt++] = i);
+            for (; qh < qt;) {
+                let i = q[qh++],
+                    x = i % w,
+                    y = (i - x) / w,
+                    cx = (x / cw | 0) * cw,
+                    cy = (y / ch | 0) * ch;
+                for (let k = 0; k < 4; k++) {
+                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
+                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
+                    if (nx < cx || ny < cy || nx >= cx + cw || ny >= cy + ch) continue;
+                    let j = ny * w + nx;
+                    src[j] < 0 && (src[j] = src[i], q[qt++] = j);
+                }
+            }
+            for (let i = 0; i < n; i++)
+                if (!m[i * 4 + 3]) {
+                    let o = src[i] * 4;
+                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * folFillMul, m[i * 4 + 1] = m[o + 1] * folFillMul, m[i * 4 + 2] = m[o + 2] * folFillMul);
+                }
+            t.image = d, t.__folSrc = src, t.__folMul = folFillMul, t.__clean = !0, t.needsUpdate = !0;
+        },
         folPadCache = new Map,
         folPadTex = t => {
             if (!t || t.buffer || !t.image) return t;
-            let c = folPadCache.get(t);
-            if (c && c.src === t.image) return c.tex;
+            let mul = t.__folSrc ? oe.colors2021 ? 0 : folFillMul : -1,
+                c = folPadCache.get(t);
+            if (c && c.src === t.image && c.mul === mul) return c.tex;
             let d;
             try {
                 d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
             } catch (e) {
                 return t;
+            }
+            if (t.__folSrc && mul !== t.__folMul) {
+                let f = t.__folSrc,
+                    m0 = new Uint8ClampedArray(d.data);
+                for (let i = 0, n = f.length; i < n; i++)
+                    if (!m0[i * 4 + 3]) {
+                        let o = f[i] * 4;
+                        f[i] < 0 ? m0[i * 4] = m0[i * 4 + 1] = m0[i * 4 + 2] = 0 : (m0[i * 4] = m0[o] * mul, m0[i * 4 + 1] = m0[o + 1] * mul, m0[i * 4 + 2] = m0[o + 2] * mul);
+                    }
+                d = new ImageData(m0, d.width, d.height);
             }
             let w = d.width,
                 h = d.height,
@@ -9787,47 +9839,9 @@ void main() {
             });
             return A0(e, 1), ws(e), c && N.deleteTexture(c.tex.texture), folPadCache.set(t, {
                 src: t.image,
+                mul: mul,
                 tex: e
             }), e;
-        },
-        folEdgeDark = .5,
-        folClean = (t, tex) => {
-            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
-            let d;
-            try {
-                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
-            } catch (e) {
-                return;
-            }
-            let m = d.data,
-                w = d.width,
-                h = d.height,
-                cw = w / 4,
-                src = new Int32Array(w * h).fill(-1),
-                q = new Int32Array(w * h),
-                qh = 0,
-                qt = 0;
-            for (let i = 0; i < w * h; ++i) m[i * 4 + 3] >= 224 && (src[i] = i, q[qt++] = i);
-            for (; qh < qt;) {
-                let i = q[qh++],
-                    x = i % w,
-                    y = i / w | 0,
-                    cx = x / cw | 0,
-                    cy = y / cw | 0;
-                for (let k = 0; k < 4; ++k) {
-                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
-                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
-                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || (nx / cw | 0) !== cx || (ny / cw | 0) !== cy) continue;
-                    let j = ny * w + nx;
-                    src[j] < 0 && (src[j] = src[i], q[qt++] = j);
-                }
-            }
-            for (let i = 0; i < w * h; ++i) {
-                let s0 = src[i];
-                m[i * 4 + 3] <= 10 && (m[i * 4 + 3] = 0), s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
-                m[i * 4 + 3] || (m[i * 4] *= folEdgeDark, m[i * 4 + 1] *= folEdgeDark, m[i * 4 + 2] *= folEdgeDark);
-            }
-            t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
