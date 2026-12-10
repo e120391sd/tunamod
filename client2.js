@@ -9790,9 +9790,10 @@ void main() {
                 }
             }
             for (let i = 0; i < n; i++)
-                if (!m[i * 4 + 3] && folFillHere(tex, i, w, h)) {
-                    let o = src[i] * 4;
-                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * folFillMul, m[i * 4 + 1] = m[o + 1] * folFillMul, m[i * 4 + 2] = m[o + 2] * folFillMul);
+                if (!m[i * 4 + 3]) {
+                    let o = src[i] * 4,
+                        k = folFillHere(tex, i, w, h) ? folFillMul : 1;
+                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * k, m[i * 4 + 1] = m[o + 1] * k, m[i * 4 + 2] = m[o + 2] * k);
                 }
             t.image = d, t.__folSrc = src, t.__folTex = tex, t.__folMul = folFillMul, t.__clean = !0, t.needsUpdate = !0;
         },
