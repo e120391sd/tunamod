@@ -9754,8 +9754,6 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folFillMul = .5,
-        folFillHere = (tex, i, w, h) => tex === 1213 && i % w < w >> 2 && (i / w | 0) < h >> 2,
         folClean = (t, tex) => {
             if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
             let d;
@@ -9767,87 +9765,31 @@ void main() {
             let m = d.data,
                 w = d.width,
                 h = d.height,
-                cw = w >> 2,
-                ch = h >> 2,
-                n = w * h,
-                q = new Int32Array(n),
-                src = new Int32Array(n).fill(-1),
+                cw = w / 4,
+                src = new Int32Array(w * h).fill(-1),
+                q = new Int32Array(w * h),
                 qh = 0,
                 qt = 0;
-            for (let i = 0; i < n; i++) m[i * 4 + 3] && (src[i] = i, q[qt++] = i);
+            for (let i = 0; i < w * h; ++i) m[i * 4 + 3] >= 224 && (src[i] = i, q[qt++] = i);
             for (; qh < qt;) {
                 let i = q[qh++],
                     x = i % w,
-                    y = (i - x) / w,
-                    cx = (x / cw | 0) * cw,
-                    cy = (y / ch | 0) * ch;
-                for (let k = 0; k < 4; k++) {
+                    y = i / w | 0,
+                    cx = x / cw | 0,
+                    cy = y / cw | 0;
+                for (let k = 0; k < 4; ++k) {
                     let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
                         ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
-                    if (nx < cx || ny < cy || nx >= cx + cw || ny >= cy + ch) continue;
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || (nx / cw | 0) !== cx || (ny / cw | 0) !== cy) continue;
                     let j = ny * w + nx;
                     src[j] < 0 && (src[j] = src[i], q[qt++] = j);
                 }
             }
-            for (let i = 0; i < n; i++)
-                if (!m[i * 4 + 3]) {
-                    let o = src[i] * 4,
-                        k = folFillHere(tex, i, w, h) ? folFillMul : 1;
-                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * k, m[i * 4 + 1] = m[o + 1] * k, m[i * 4 + 2] = m[o + 2] * k);
-                }
-            t.image = d, t.__folSrc = src, t.__folTex = tex, t.__folMul = folFillMul, t.__clean = !0, t.needsUpdate = !0;
-        },
-        folPadCache = new Map,
-        folPadTex = t => {
-            if (!t || t.buffer || !t.image) return t;
-            let mul = t.__folSrc ? oe.colors2021 ? 0 : folFillMul : -1,
-                c = folPadCache.get(t);
-            if (c && c.src === t.image && c.mul === mul) return c.tex;
-            let d;
-            try {
-                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
-            } catch (e) {
-                return t;
+            for (let i = 0; i < w * h; ++i) {
+                let s0 = src[i];
+                m[i * 4 + 3] <= 10 && (m[i * 4 + 3] = 0), s0 >= 0 && s0 !== i && (m[i * 4] = m[s0 * 4], m[i * 4 + 1] = m[s0 * 4 + 1], m[i * 4 + 2] = m[s0 * 4 + 2]);
             }
-            if (t.__folSrc && mul !== t.__folMul) {
-                let f = t.__folSrc,
-                    m0 = new Uint8ClampedArray(d.data);
-                for (let i = 0, n = f.length; i < n; i++)
-                    if (!m0[i * 4 + 3] && folFillHere(t.__folTex, i, d.width, d.height)) {
-                        let o = f[i] * 4;
-                        f[i] < 0 ? m0[i * 4] = m0[i * 4 + 1] = m0[i * 4 + 2] = 0 : (m0[i * 4] = m0[o] * mul, m0[i * 4 + 1] = m0[o + 1] * mul, m0[i * 4 + 2] = m0[o + 2] * mul);
-                    }
-                d = new ImageData(m0, d.width, d.height);
-            }
-            let w = d.width,
-                h = d.height,
-                cw = w >> 2,
-                ch = h >> 2,
-                o = new ImageData(w * 2, h * 2),
-                m = d.data,
-                q = o.data;
-            for (let cy = 0; cy < 4; ++cy)
-                for (let cx = 0; cx < 4; ++cx)
-                    for (let sy = 0; sy < ch * 2; ++sy)
-                        for (let sx = 0; sx < cw * 2; ++sx) {
-                            let ly = sy - (ch >> 1),
-                                lx = sx - (cw >> 1),
-                                inside = lx >= 0 && ly >= 0 && lx < cw && ly < ch,
-                                si = ((cy * ch + Math.min(ch - 1, Math.max(0, ly))) * w + cx * cw + Math.min(cw - 1, Math.max(0, lx))) * 4,
-                                di = ((cy * 2 * ch + sy) * w * 2 + cx * 2 * cw + sx) * 4;
-                            q[di] = m[si], q[di + 1] = m[si + 1], q[di + 2] = m[si + 2], q[di + 3] = inside ? m[si + 3] : 0;
-                        }
-            let e = Nr({
-                image: o,
-                wrapS: N.REPEAT,
-                wrapT: N.REPEAT,
-                minFilter: N.LINEAR_MIPMAP_LINEAR
-            });
-            return A0(e, 1), ws(e), c && N.deleteTexture(c.tex.texture), folPadCache.set(t, {
-                src: t.image,
-                mul: mul,
-                tex: e
-            }), e;
+            t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
@@ -13997,7 +13939,7 @@ precision highp float;precision highp int;uniform Environment{vec3 worldlight[3]
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out float vCameraDistance;out vec4 vWorldPos;out vec3 vLight;out vec2 vOffset;out float direction;out float wind;void main(){vOffset=vec2(fract(instNorm.x*0.25),-floor(instNorm.x/4.0)*0.25);direction=instNorm.y;vWorldPos=vec4(instPos.xyz,1.0);vCameraDistance=length(cameraPosition-instPos.xyz);float scale=clamp(1.0-(vCameraDistance-(fog[1][2]<0.0?fog[1][1]:min(fog[1][2]/2.0,100.0)))/20.0,0.0,1.0);wind=cos(time*0.5+instPos.x*0.2)*sin(time*4.0+instPos.z*0.5);vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.5*lightCols[c].rgb*e;}}vLight=b;vec4 p=projectionViewMatrix*vec4(instPos.xyz,1.0);if(scale<=0.0){gl_PointSize=0.0;gl_Position=vec4(0.0,0.0,0.0,0.0);return;}gl_Position=p;gl_PointSize=(1.0/p.w)*resolution.y*scale*instPos.w;}`;
     var preFolFS = `#version 300 es
 precision highp float;precision highp int;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};in float vCameraDistance;in vec4 vWorldPos;precision highp sampler2DShadow;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
-#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 uv=vec2(gl_PointCoord.x+wind*(1.0-gl_PointCoord.y)*0.08,gl_PointCoord.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.125+0.0625;uv.y=1.0-(uv.y*0.125+0.0625);uv+=vOffset;vec4 r=texture(foliageDiffuse,uv);if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1){if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
+#SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform sampler2D foliageDiffuse;in vec3 vLight;in vec2 vOffset;in float direction;in float wind;out vec4 fragColor;const float CUTOFF=1.0/(128.0/4.0);void main(){vec2 pdx=dFdx(gl_PointCoord),pdy=dFdy(gl_PointCoord);vec2 gdx=vec2(direction*0.25*(pdx.x-wind*0.08*pdx.y),-0.25*pdx.y),gdy=vec2(direction*0.25*(pdy.x-wind*0.08*pdy.y),-0.25*pdy.y);vec2 ts=vec2(textureSize(foliageDiffuse,0));vec2 tx=gdx*ts,ty=gdy*ts;float lod=max(0.0,0.5*log2(max(dot(tx,tx),dot(ty,ty))));vec2 uv=vec2(gl_PointCoord.x+wind*(1.0-gl_PointCoord.y)*0.08,gl_PointCoord.y);if(uv.x<CUTOFF||uv.x>1.0-CUTOFF||uv.y>1.0-CUTOFF||uv.y<CUTOFF){discard;}uv.x=mod(direction*uv.x,1.0)*0.25;uv.y=1.0-uv.y*0.25;uv+=vOffset;vec4 r=textureLod(foliageDiffuse,uv,min(lod,3.0));if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);float d=1.0;if(a==1){if(vCameraDistance>shadowRange[0]){vec4 f=shadowPVMatrix[1]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[1],g);}else{vec4 f=shadowPVMatrix[0]*vWorldPos;vec3 g=(f.xyz/f.w)*0.5+0.5;d=texture(shadowMaps[0],g);}}float lightValue=d*0.65;r.rgb=r.rgb*vLight+r.rgb*worldlight[0]*lightValue+r.rgb*worldlight[1];r.rgb=mix(r.rgb,fog[0],smoothstep(fog[1][0],fog[1][1],vCameraDistance));fragColor=r;}`;
     var QM = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};out float vCameraDistance;out vec4 vWorldPos;uniform Pointlights{vec4 lightCols[16];vec3 lightPos[16];int lightCount;};out vec3 vLight;uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};const int a=
 #SHADOWS;uniform sampler2DShadow shadowMaps[2];uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Screen{vec2 resolution;};in vec4 instPos;in vec3 instNorm;in vec3 position;in vec2 uv;out vec3 vLightAmb;out vec3 vLightDir;out vec2 vUv;void main(){vUv=uv;vec3 b=vec3(0.0);for(int c=0;c<lightCount;++c){vec3 d=lightPos[c]-instPos.xyz;float e=lightCols[c].w-dot(d,d);if(e>0.0){e/=(lightCols[c].w);e=e*e;b+=0.3*lightCols[c].rgb*e;;}};vLight=b;vLightAmb=worldlight[1];vLightDir=worldlight[0]*max(0.0,dot(instNorm.xyz,worldlight[2]));vec3 f=position;float e=sin(time+instPos.x+f.x)*0.1*f.y;f.xz+=e;mat3 g;g[1]=instNorm.xyz;g[2]=normalize(cross(vec3(sin(instPos.x*100.0),0.0,cos(instPos.z*100.0)),g[1]));g[0]=normalize(cross(g[1],g[2]));vec3 h=g*f;vWorldPos=vec4(h*instPos.w+instPos.xyz,1.0);vCameraDistance=length(cameraPosition-vWorldPos.xyz);gl_Position=projectionViewMatrix*vWorldPos;}`;
@@ -14517,23 +14459,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 attributeLocations: t.foliage
             }), ht[41] = kn({
                 vertex: preFolVS,
-                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0).replace("if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);", "if(r.a<0.5)discard;r.a=1.0;"),
+                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0),
                 cullFace: null,
-                instanced: [{
-                    name: "instPos",
-                    size: 4
-                }, {
-                    name: "instNorm",
-                    size: 3
-                }],
-                globalUniforms: xn,
-                transparent: !0,
-                attributeLocations: t.foliage
-            }), ht[70] = kn({
-                vertex: preFolVS,
-                fragment: preFolFS.replace("#SHADOWS", oe.shadows ? 1 : 0).replace("if(r.a<0.1)discard;r.a=min(1.0,r.a*2.0);", "if(r.a<0.1||r.a>=0.5)discard;r.a=r.a*2.0;"),
-                cullFace: null,
-                depthWrite: !1,
                 instanced: [{
                     name: "instPos",
                     size: 4
@@ -37286,38 +37213,38 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         I7 = (t, e) => {},
         L7 = t => {
             if (!S1) return;
+            let lim = oe.folUncap ? 1 / 0 : hy;
             let e = 3,
                 n = 2,
-                list = [],
-                cp = tn.position,
-                lim = oe.folUncap ? 1 / 0 : hy;
+                o = [],
+                s = [],
+                i = [];
             for (let r = 0, l = t.length; r < l; ++r) {
                 let a = t[r];
                 if (wE(a.x * 2, a.z * 2) < lim) {
                     let c = a.geometry.foliage;
                     if (!c) continue;
-                    let dx = a.origin[0] + 32 - cp[0],
-                        dz = a.origin[2] + 32 - cp[2],
-                        d = dx * dx + dz * dz;
                     for (let f = 0; f < c.folIds.length; ++f) {
                         let u = c.folIds[f],
-                            fd = Ec.get(u);
-                        list.push([d, u, fd.pre05 ? 41 : fd.type === 0 ? fd.alphaDouble ? 40 : 13 : 14, c.instances[f], r])
+                            p = o.indexOf(u);
+                        p < 0 && (o.push(u), s.push([]), i.push(Ec.get(u).pre05 ? 41 : Ec.get(u).type === 0 ? Ec.get(u).alphaDouble ? 40 : 13 : 14), p = o.length - 1), s[p].push(c.instances[f])
                     }
                 }
             }
-            list.sort((x, y) => y[0] - x[0] || x[4] - y[4] || x[1] - y[1]);
-            let lastId = -1;
-            for (let r = 0, l = list.length; r < l; ++r) list[r][2] === 41 && ht[70] && list.push([0, list[r][1], 70, list[r][3]]);
-            for (let r = 0; r < list.length; ++r) {
-                let [, id, a, g] = list[r],
-                    l = Ec.get(id);
-                if (!P1.has(l.id) || !Ly.has(l.texture)) continue;
-                let c = ht[a],
-                    f = P1.get(l.id);
-                lt.currentProgram !== c.id && (N.useProgram(c.program), lt.currentProgram = c.id, Oc(c), Bc(c), Kv(c.uniformArray), lastId = -1);
-                lastId !== id && (qc(f, c), Gn("foliageDiffuse", a === 41 || a === 70 ? folPadTex(Ly.get(l.texture)) : Ly.get(l.texture), 0, c), Zu(c), lastId = id);
-                N.bindBuffer(N.ARRAY_BUFFER, g.attributes.inst.buffer), N.vertexAttribPointer(e, 3, N.FLOAT, !1, 7 * 4, 4 * 4), N.enableVertexAttribArray(e), dc(e, 1), N.vertexAttribPointer(n, 4, N.FLOAT, !1, 7 * 4, 0), N.enableVertexAttribArray(n), dc(n, 1), lt.boundBuffer = g.attributes.inst.id, a === 41 || a === 70 ? N.drawArraysInstanced(N.POINTS, 0, 1, g.instancedCount) : N.drawElementsInstanced(N.TRIANGLES, f.drawRangeCount, f.attributes.index.type, f.drawRangeStart, g.instancedCount)
+            for (let r = 0; r < o.length; ++r) {
+                let l = Ec.get(o[r]);
+                if (P1.has(l.id) && Ly.has(l.texture)) {
+                    let a = i[r],
+                        c = ht[a];
+                    lt.currentProgram !== c.id && (N.useProgram(c.program), lt.currentProgram = c.id, Oc(c), Bc(c), Kv(c.uniformArray));
+                    let f = P1.get(l.id);
+                    qc(f, c), Gn("foliageDiffuse", Ly.get(l.texture), 0, c), Zu(c);
+                    let u = s[r];
+                    for (let p = 0; p < u.length; ++p) {
+                        let g = u[p];
+                        N.bindBuffer(N.ARRAY_BUFFER, g.attributes.inst.buffer), N.vertexAttribPointer(e, 3, N.FLOAT, !1, 7 * 4, 4 * 4), N.enableVertexAttribArray(e), dc(e, 1), N.vertexAttribPointer(n, 4, N.FLOAT, !1, 7 * 4, 0), N.enableVertexAttribArray(n), dc(n, 1), lt.boundBuffer = g.attributes.inst.id, a === 41 ? N.drawArraysInstanced(N.POINTS, 0, 1, g.instancedCount) : N.drawElementsInstanced(N.TRIANGLES, f.drawRangeCount, f.attributes.index.type, f.drawRangeStart, g.instancedCount)
+                    }
+                }
             }
         };
     var pm = new Map,
