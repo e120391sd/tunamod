@@ -9753,6 +9753,41 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
+        folBleed = t => {
+            if (!t || t.buffer || !t.image || t.__bleed) return;
+            let d;
+            try {
+                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
+            } catch (e) {
+                return;
+            }
+            let w = d.width,
+                h = d.height,
+                m = d.data,
+                cw = w >> 2,
+                ch = h >> 2,
+                n = w * h,
+                q = new Int32Array(n),
+                seen = new Uint8Array(n),
+                qh = 0,
+                qt = 0;
+            for (let i = 0; i < n; i++) m[i * 4 + 3] && (seen[i] = 1, q[qt++] = i);
+            for (; qh < qt;) {
+                let i = q[qh++],
+                    x = i % w,
+                    y = (i - x) / w,
+                    cx = (x / cw | 0) * cw,
+                    cy = (y / ch | 0) * ch;
+                for (let k = 0; k < 4; k++) {
+                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
+                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
+                    if (nx < cx || ny < cy || nx >= cx + cw || ny >= cy + ch) continue;
+                    let j = ny * w + nx;
+                    seen[j] || (seen[j] = 1, m[j * 4] = m[i * 4], m[j * 4 + 1] = m[i * 4 + 1], m[j * 4 + 2] = m[i * 4 + 2], q[qt++] = j);
+                }
+            }
+            t.image = d, t.__bleed = !0, t.needsUpdate = !0;
+        },
         tintImage = (t, hn) => {
             let d = t instanceof ImageData ? t : rawPixels(t),
                 m = d.data;
@@ -36862,7 +36897,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -36931,7 +36966,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37017,7 +37052,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37160,7 +37195,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), classicPlain || folBleed(r), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
