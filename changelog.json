@@ -134,7 +134,6 @@
                     "color": "#b48cf2",
                     "points": [
                         "With the world override off, the game uses a slightly edited version of the original 0.5 lighting, also fixed the skybottom in guardstone",
-                        "Water with shadows disabled now looks the same as in the 2023 client",
                         "Added back SSAO",
                         "Water with shadows disabled now has its simplified shader from the old game"
                     ]
