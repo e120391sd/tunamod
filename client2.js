@@ -9754,51 +9754,6 @@ void main() {
             g.readPixels(x, y, w, h, g.RGBA, g.UNSIGNED_BYTE, d), g.bindFramebuffer(g.FRAMEBUFFER, null), g.deleteFramebuffer(fb), g.deleteTexture(tx);
             return new ImageData(d, w, h);
         },
-        folDarkCells = {
-            1213: [0]
-        },
-        folClean = (t, tex) => {
-            if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
-            let d;
-            try {
-                d = t.image instanceof ImageData ? t.image : rawPixels(t.image);
-            } catch (e) {
-                return;
-            }
-            let m = d.data,
-                w = d.width,
-                h = d.height,
-                cw = w >> 2,
-                ch = h >> 2,
-                n = w * h,
-                q = new Int32Array(n),
-                src = new Int32Array(n).fill(-1),
-                qh = 0,
-                qt = 0;
-            for (let i = 0; i < n; i++) m[i * 4 + 3] && (src[i] = i, q[qt++] = i);
-            for (; qh < qt;) {
-                let i = q[qh++],
-                    x = i % w,
-                    y = (i - x) / w,
-                    cx = (x / cw | 0) * cw,
-                    cy = (y / ch | 0) * ch;
-                for (let k = 0; k < 4; k++) {
-                    let nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0),
-                        ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
-                    if (nx < cx || ny < cy || nx >= cx + cw || ny >= cy + ch) continue;
-                    let j = ny * w + nx;
-                    src[j] < 0 && (src[j] = src[i], q[qt++] = j);
-                }
-            }
-            for (let i = 0; i < n; i++)
-                if (!m[i * 4 + 3]) {
-                    let o = src[i] * 4,
-                        x = i % w,
-                        k = folDarkCells[tex] && folDarkCells[tex].includes(((i - x) / w / ch | 0) * 4 + (x / cw | 0)) ? 0 : 1;
-                    src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * k, m[i * 4 + 1] = m[o + 1] * k, m[i * 4 + 2] = m[o + 2] * k);
-                }
-            t.image = d, t.__clean = !0, t.needsUpdate = !0;
-        },
         folPadCache = new Map,
         folPadTex = t => {
             if (!t || t.buffer || !t.image) return t;
@@ -36945,7 +36900,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             },
                 def = Ec.get(fid);
             C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
             }));
             let U = geo.instances[0].attributes.inst.data,
                 cnt = 0;
@@ -37014,7 +36969,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37100,7 +37055,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 geo.instances.push(HN(o));
                 let def = Ec.get(fid);
                 P1.has(def.id) || P1.set(def.id, F7(def)), C7.has(def.texture) || (C7.add(def.texture), Ao(def.texture, r => {
-                    A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, def.texture), ws(r), Ly.set(def.texture, r)
+                    A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(def.texture, r)
                 }));
                 let U = geo.instances[o].attributes.inst.data,
                     list = perCell.get(fid),
@@ -37243,7 +37198,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     n.instances.push(HN(o));
                     let i = Ec.get(s);
                     P1.has(i.id) || P1.set(i.id, F7(i)), C7.has(i.texture) || (C7.add(i.texture), Ao(i.texture, r => {
-                        A0(r, classicPlain ? 16 : 1), classicPlain || folClean(r, i.texture), ws(r), Ly.set(i.texture, r)
+                        A0(r, classicPlain ? 16 : 1), ws(r), Ly.set(i.texture, r)
                     }))
                 }
             }
