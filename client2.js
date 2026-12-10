@@ -9763,7 +9763,7 @@ void main() {
                 return;
             }
             let m = d.data;
-            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0);
+            for (let i = 0; i < m.length; i += 4) m[i + 3] || (m[i] = m[i + 1] = m[i + 2] = 0, m[i + 3] = 23);
             t.image = d, t.__clean = !0, t.needsUpdate = !0;
         },
         folPadCache = new Map,
