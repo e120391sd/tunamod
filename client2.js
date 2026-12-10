@@ -9755,6 +9755,7 @@ void main() {
             return new ImageData(d, w, h);
         },
         folFillMul = .5,
+        folFillHere = (tex, i, w, h) => tex === 1213 && i % w < w >> 2 && (i / w | 0) < h >> 2,
         folClean = (t, tex) => {
             if (!t || t.buffer || !t.image || t.__clean || tex !== 1213 && tex !== 1214) return;
             let d;
@@ -9789,11 +9790,11 @@ void main() {
                 }
             }
             for (let i = 0; i < n; i++)
-                if (!m[i * 4 + 3]) {
+                if (!m[i * 4 + 3] && folFillHere(tex, i, w, h)) {
                     let o = src[i] * 4;
                     src[i] < 0 ? m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 0 : (m[i * 4] = m[o] * folFillMul, m[i * 4 + 1] = m[o + 1] * folFillMul, m[i * 4 + 2] = m[o + 2] * folFillMul);
                 }
-            t.image = d, t.__folSrc = src, t.__folMul = folFillMul, t.__clean = !0, t.needsUpdate = !0;
+            t.image = d, t.__folSrc = src, t.__folTex = tex, t.__folMul = folFillMul, t.__clean = !0, t.needsUpdate = !0;
         },
         folPadCache = new Map,
         folPadTex = t => {
@@ -9811,7 +9812,7 @@ void main() {
                 let f = t.__folSrc,
                     m0 = new Uint8ClampedArray(d.data);
                 for (let i = 0, n = f.length; i < n; i++)
-                    if (!m0[i * 4 + 3]) {
+                    if (!m0[i * 4 + 3] && folFillHere(t.__folTex, i, d.width, d.height)) {
                         let o = f[i] * 4;
                         f[i] < 0 ? m0[i * 4] = m0[i * 4 + 1] = m0[i * 4 + 2] = 0 : (m0[i * 4] = m0[o] * mul, m0[i * 4 + 1] = m0[o + 1] * mul, m0[i * 4 + 2] = m0[o + 2] * mul);
                     }
