@@ -31479,6 +31479,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             quests: []
         },
         sl = .7,
+        miniZoom = .25 * 1.1,
         il = !1,
         Wp = 200,
         jp = 200,
@@ -31516,7 +31517,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         }],
         $A = [];
     ls.addEventListener("wheel", t => {
-        sl = Mt(sl * (t.deltaY < 0 ? 1 + .1 : 1 - .1), .25, 1.5)
+        il && (sl = Mt(sl * (t.deltaY < 0 ? 1 + .1 : 1 - .1), .25, 1.5))
     }, {
         passive: !0
     });
@@ -31530,7 +31531,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         if (Jb) {
             let e = t.movementX,
                 n = t.movementY;
-            il ? (Hp -= e / sl, Yp -= n / sl) : (ey -= e / sl, ty -= n / sl)
+            il ? (Hp -= e / sl, Yp -= n / sl) : (ey -= e / miniZoom, ty -= n / miniZoom)
         }
     });
     var uf = {
@@ -33364,10 +33365,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             let o = e,
                 s = il ? Hp : o.pos[0] + ey,
                 i = il ? Yp : o.pos[2] + ty,
-                r = sl < .4 ? 16 : 4,
+                zm = il ? sl : miniZoom,
+                r = zm < .4 ? 16 : 4,
                 l = r * 64,
                 a = T.chunkAmount,
-                c = Math.round(l * sl),
+                c = Math.round(l * zm),
                 f = Wp,
                 u = jp,
                 p = f * (l / c),
