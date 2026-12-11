@@ -8701,7 +8701,7 @@ void main() {
             e.__ocDone = !0;
             let pick = oldCreatureFor(e);
             if (!pick) return;
-            e.__ocSrc = (e.originalName || e.name).toLowerCase(), e.__oc = pick, e.name = pick.name, e.setSize((e.stats && e.stats.getStat(27) || 100) / 100), e.visual && e.remakeTransform();
+            e.__ocName = e.originalName || e.name, e.__ocSrc = e.__ocName.toLowerCase(), e.__oc = pick, e.name = pick.name, e.setSize((e.stats && e.stats.getStat(27) || 100) / 100), e.visual && e.remakeTransform();
         };
     var tickCurBody = [{"bid":0,"mid":1,"pid":-1,"col":[1,0,0,1],"pos":[0,-0.0588,0],"rot":[0,0,0],"scl":[0.6466,0.5819,0.7493],"dynamic":1,"lod":1,"colMode":1,"ts":0},{"bid":16,"mid":1,"pid":0,"col":[1,0,0,1],"pos":[0,0.1,-1],"rot":[0,0,0],"scl":[1.2,1.2,1.4],"dynamic":1,"lod":1,"colMode":2,"ts":1},{"bid":1,"mid":1559,"pid":0,"col":[0.7921568751335144,0.0117647061124444,0.0117647061124444,0],"pos":[0,-0.05,0.52],"rot":[0,0,0],"scl":[0.6,0.6,0.6],"dynamic":1,"lod":1,"colMode":0,"ts":0},{"bid":4,"mid":1560,"pid":-1,"col":[1,0,0,1],"pos":[0,0,0],"rot":[0,0,0],"scl":[0.6,0.5,0.5],"dynamic":1,"lod":1,"colMode":2,"ts":1},{"bid":5,"mid":1560,"pid":-1,"col":[1,0,0,1],"pos":[0,0,0],"rot":[0,3.1416,0],"scl":[0.6,0.5,0.5],"dynamic":1,"lod":1,"colMode":2,"ts":1}];
     var spiderLegMesh = 1560,
@@ -14224,7 +14224,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             12: [[0x4f8080, 0xc4b38b, 0xd8c0a0, 0xf0cc98], [0x253385, 0x683e58, 0x2a3e5a, 0xd07850], [0x1d2854, 0x3d4481, 0x4a4a78, 0x3e3a6e]]
         },
         classicArea23Cols = {
-            4: [[0x7ab8e8, 0x5c8a72, 0x5aa6d8, 0x6ad0e0], [0x6e94b8, 0x323a8a, 0x3a98c0, 0x5a64a8], [0x34426e, 0x172660, 0x3a46b0, 0x232c66]],
+            4: [[0x506bd7, 0x76b5c6, 0x5a79d8, 0x84bcf1], [0x6e94b8, 0x323a8a, 0x3a98c0, 0x5a64a8], [0x34426e, 0x172660, 0x3a46b0, 0x232c66]],
             6: [[0x8fd3f5, 0x9a8a6a, 0x78c3e8, 0x52b0f2], [0x3c5fd8, 0x6a4a5e, 0x2d4f86, 0xe0956a], [0x2a3c9e, 0x16316e, 0x3b46c8, 0x4a3fae]],
             10: [[0x78dcde, 0x918769, 0x70dcc0, 0x6ee8b4], [0x2a5ac8, 0x3c3058, 0x1a5a6a, 0xb878a8], [0x2c40a0, 0x14306a, 0x3a50c8, 0x3a5ab0]],
             11: [[0x6b86ac, 0x65625c, 0x7a7484, 0xc98f75], [0x2a50b8, 0x3e3a48, 0x1d4a5e, 0xc08a58], [0x2e358e, 0x1e2a5a, 0x3a3e9a, 0x523c94]],
@@ -20834,10 +20834,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 min: 0,
                 max: 100
             }),
-            makeCategory("Creature spawns", {
-                marginTop: "10px"
-            }),
-            makeMount(mobRecMount, mobRecUnmount),
             makeCategory("Storage", {
                 marginTop: "10px"
             }),
@@ -26797,116 +26793,6 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         typeof document != "undefined" && typeof window != "undefined" && setTimeout(boot, 0);
         return gui;
     })();
-
-    var mobRecOn = ee(!1),
-        mobRecKey = "mobSpawnLog",
-        mobRec = (() => {
-            try {
-                let v = JSON.parse(localStorage.getItem(mobRecKey) || "[]");
-                return Array.isArray(v) ? v : [];
-            } catch (e) {
-                return [];
-            }
-        })(),
-        mobRecIds = new Set,
-        mobRecGrid = new Map,
-        mobRecMax = 0,
-        mobRecSpawnAt = 0,
-        mobRecPlayer = null,
-        mobRecLast = null,
-        mobRecDirty = !1,
-        mobRecSyncs = new Set,
-        mobRecCell = (x, z) => Math.floor(x / 16) + "," + Math.floor(z / 16),
-        mobRecIndex = r => {
-            let k = mobRecCell(r[2], r[3]);
-            mobRecGrid.has(k) || mobRecGrid.set(k, []), mobRecGrid.get(k).push(r);
-        },
-        mobRecNear = (name, x, z) => {
-            let cx = Math.floor(x / 16),
-                cz = Math.floor(z / 16);
-            for (let dz = -1; dz <= 1; ++dz)
-                for (let dx = -1; dx <= 1; ++dx) {
-                    let L = mobRecGrid.get(cx + dx + "," + (cz + dz));
-                    if (L && L.some(r => r[0] === name && Math.hypot(r[2] - x, r[3] - z) < 3)) return !0;
-                }
-            return !1;
-        },
-        mobRecSync = () => mobRecSyncs.forEach(f => f()),
-        mobRecSave = () => {
-            if (!mobRecDirty) return;
-            mobRecDirty = !1;
-            try {
-                localStorage.setItem(mobRecKey, JSON.stringify(mobRec));
-            } catch (e) {}
-        },
-        mobRecPlayerTick = () => {
-            let p = T && T.player;
-            if (!p || !p.pos) return;
-            let now = Date.now();
-            (p !== mobRecPlayer || mobRecLast && Math.hypot(p.pos[0] - mobRecLast[0], p.pos[2] - mobRecLast[1]) > 60) && (mobRecSpawnAt = now), mobRecPlayer = p, mobRecLast = [p.pos[0], p.pos[2]];
-        },
-        mobRecCheck = e => {
-            if (e.__recDone || !oe.mobRecord || typeof T == "undefined" || !T || !T.player || e === T.player || e.type !== 1 || !e.pos || !(e.pos[0] || e.pos[2])) return;
-            e.__recDone = !0;
-            if (mobRecIds.has(e.id)) return;
-            mobRecIds.add(e.id), mobRecPlayerTick();
-            let p = T.player.pos,
-                d = Math.hypot(e.pos[0] - p[0], e.pos[2] - p[2]),
-                fresh = Date.now() - mobRecSpawnAt < 4e3;
-            mobRecMax = Math.max(mobRecMax, d);
-            if (!fresh && d < Math.max(40, mobRecMax - 12)) return;
-            let name = String(e.originalName || e.name || ""),
-                x = Math.round(e.pos[0] * 10) / 10,
-                z = Math.round(e.pos[2] * 10) / 10;
-            if (!name || mobRecNear(name, x, z)) return;
-            let r = [name, e.level | 0, x, z, fresh ? 1 : 0];
-            mobRec.push(r), mobRecIndex(r), mobRecDirty = !0, mobRecSync();
-        },
-        mobRecDraw = (n, s, i, c, l, f, u) => {
-            if (!oe.mobRecord || !mobRec.length) return;
-            n.save(), n.fillStyle = "#ff2a2a";
-            for (let r of mobRec) {
-                let q = Zb(r[2], r[3], s, i, c, l, f, u);
-                q[0] > -3 && q[1] > -3 && q[0] < f + 3 && q[1] < u + 3 && n.fillRect(Math.round(q[0]) - 1, Math.round(q[1]) - 1, 3, 3);
-            }
-            n.restore();
-        },
-        mobRecRow = null,
-        mobRecMount = (target, anchor) => {
-            mobRecUnmount();
-            let row = document.createElement("div"),
-                label = document.createElement("div"),
-                box = document.createElement("div"),
-                countLabel = document.createElement("div"),
-                btns = document.createElement("div"),
-                exp = document.createElement("div"),
-                clr = document.createElement("div");
-            row.style.cssText = "display:contents", label.textContent = "Record creature spawns", btns.style.cssText = "display:flex;gap:4px";
-            exp.className = "btn grey", exp.textContent = "Export", clr.className = "btn grey", clr.textContent = "Clear";
-            box.onclick = () => mobRecOn.update(v => !v);
-            let off = mobRecOn.subscribe(v => box.className = "btn checkbox " + (v ? "active" : "")),
-                sync = () => countLabel.textContent = "Recorded creatures: " + mobRec.length;
-            exp.onclick = () => {
-                mobRecSave();
-                let a = document.createElement("a");
-                a.href = URL.createObjectURL(new Blob([JSON.stringify({
-                    fields: ["name", "level", "x", "z", "onSpawn"],
-                    records: mobRec
-                })], {
-                    type: "application/json"
-                })), a.download = "creature-spawns.json", document.body.appendChild(a), a.click(), a.remove(), setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-            };
-            clr.onclick = () => {
-                mobRec.length && confirm("Delete all " + mobRec.length + " recorded creature spawns?") && (mobRec.length = 0, mobRecGrid.clear(), mobRecIds.clear(), mobRecDirty = !0, mobRecSave(), mobRecSync());
-            };
-            mobRecSyncs.add(sync), sync(), btns.append(exp, clr), row.append(label, box, countLabel, btns);
-            row.classicOff = () => (off(), mobRecSyncs.delete(sync)), target.insertBefore(row, anchor || null), mobRecRow = row;
-        },
-        mobRecUnmount = () => {
-            mobRecRow && (mobRecRow.classicOff(), mobRecRow.remove()), mobRecRow = null;
-        };
-    mobRec.forEach(mobRecIndex), fw("mobRecord", mobRecOn);
-    typeof window != "undefined" && (setInterval(mobRecSave, 5e3), window.addEventListener("beforeunload", mobRecSave));
 
     var grassValueLabel = (inp, lbl) => {
         let sp = document.createElement("span"),
@@ -35029,8 +34915,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                             let ce = (le * l - b) * (c / l),
                                 xe = (se * l - y) * (c / l),
                                 $e = Math.min(1, a / r - le) * c,
-                                ye = Math.min(1, a / r - se) * c;
-                            n.drawImage(we, ce, xe, $e, ye)
+                                ye = Math.min(1, a / r - se) * c,
+                                x0 = Math.floor(ce),
+                                y0 = Math.floor(xe),
+                                x1 = Math.floor(ce + $e),
+                                y1 = Math.floor(xe + ye);
+                            n.drawImage(we, x0, y0, x1 - x0 + (le + 1 < a / r ? 1 : 0), y1 - y0 + (se + 1 < a / r ? 1 : 0))
                         }
                     } else {
                         if (worldOverrideOff) {
@@ -35050,7 +34940,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }
                 n.closePath(), n.fill(), n.stroke()
             }
-            n.restore(), oe.mobRecord && (mobRecPlayerTick(), mobRecDraw(n, s, i, c, l, f, u));
+            n.restore();
             let L = R_();
             if (L !== void 0) {
                 let le = Zb(o.pos[0], o.pos[2], s, i, c, l, f, u),
@@ -43717,7 +43607,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         classicMapTreeProgram = 6,
         classicMapUvScale = 5,
         classicMapUvLoc = null,
-        classicMapTreeAlpha = .7,
+        classicMapTreeAlpha = .85,
         classicMapGain = 1.08,
         classicMapGamma = 1,
         classicMapSat = 1.05,
@@ -46317,7 +46207,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 super.onRemove(), this.mount !== void 0 && this.mount.onRemove()
             }
             updateVisualPosition(e, n, o, s = !1) {
-                this.__recDone || this.type !== 1 || mobRecCheck(this), this.__ocDone || this.type !== 1 || oldCreatureCheck(this);
+                this.__ocDone || this.type !== 1 || oldCreatureCheck(this);
                 e > 0 && (hn(this.pos, this.pos, this.conciliator, -e * 10), Pn(this.conciliator, this.conciliator, 1 - e * 10));
                 let mag = this.__mag = classicMagnetFor(this),
                     src = mag ? [mag.x, isFinite(mag.y) ? mag.y : this.pos[1], mag.z] : this.pos;
