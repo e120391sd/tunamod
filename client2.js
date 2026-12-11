@@ -1842,13 +1842,13 @@
             customShoulders: ee("#000000"),
             customCape: ee("#000000")
         },
-        prestigeCol = (vis, k, e) => {
+        prestigeCol = (vis, k, e, shine) => {
             const c = oe[k];
-            return e !== !1 && oe.enablePrestigeOverrides && vis.entity && typeof T != "undefined" && T && vis.entity.id === T.playerId && typeof c == "string" && /^#[0-9a-f]{6}$/i.test(c) && c.toLowerCase() !== "#000000" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255) : e
+            return oe.enablePrestigeOverrides && vis.entity && typeof T != "undefined" && T && vis.entity.id === T.playerId && typeof c == "string" && /^#[0-9a-f]{6}$/i.test(c) && c.toLowerCase() !== "#000000" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).concat(e && e.length > 3 ? e[3] : shine) : e
         },
         prestigeRefresh = () => {
             const p = typeof T != "undefined" && T && T.player;
-            p && p.visual && (p.setPrestige && p.setPrestige(p.prestige, !0), p.setElo && p.setElo(p.elo, !0), p.setLevel && p.setLevel(p.level))
+            p && p.visual && (p.setPrestige && p.setPrestige(p.prestige || 0, !0), p.setElo && p.setElo(p.elo || 0, !0), p.setLevel && p.setLevel(p.level || 0))
         },
         classicSsaoSoftFrag = `#version 300 es
 precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform sampler2D aoDepth;uniform float aoSeed;in vec2 vUv;out vec4 fragColor;const int zr=16;const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));const float R=1.6;float lz(vec2 uv){float d=texture(aoDepth,uv).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}vec3 vp(vec2 uv){float z=lz(uv);return vec3((uv*2.0-1.0)*vec2(z/projectionMatrix[0][0],z/projectionMatrix[1][1]),-z);}void main(){float dRaw=texture(aoDepth,vUv).r;if(dRaw>=0.99999){fragColor=vec4(1.0);return;}vec2 px=1.0/vec2(textureSize(aoDepth,0));vec3 P=vp(vUv);vec3 pr=vp(vUv+vec2(px.x,0.0)),pl=vp(vUv-vec2(px.x,0.0)),pu=vp(vUv+vec2(0.0,px.y)),pd=vp(vUv-vec2(0.0,px.y));vec3 dx=abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl;vec3 dy=abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd;vec3 Nm=normalize(cross(dx,dy));if(dot(Nm,P)>0.0)Nm=-Nm;float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy+aoSeed*5.588238,vec2(0.06711056,0.00583715))));float ang=ign*6.2831853;vec3 uH=normalize(vec3(cos(ang),sin(ang),ign*2.0-1.0));float occ=0.0;for(int i=0;i<zr;i++){vec3 k=reflect(Rs[i],uH);k*=sign(dot(k,Nm));vec3 S=P+(Nm*0.15+k)*R;vec4 c=projectionMatrix*vec4(S,1.0);vec2 suv=c.xy/c.w*0.5+0.5;if(suv.x<0.0||suv.y<0.0||suv.x>1.0||suv.y>1.0)continue;float sz=-lz(suv);float rc=smoothstep(0.0,1.0,R/max(abs(P.z-sz),1e-3));occ+=(sz>=S.z+0.05?1.0:0.0)*rc;}occ/=float(zr);occ*=1.0-smoothstep(120.0,180.0,-P.z);float o=occ*1.7;float QE=1.0-0.55*o/(1.0+o);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
@@ -45745,6 +45745,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             e.data.basealpha = n
         }
         setShoulders(e, n = 1, o = !1) {
+            e !== !1 && (o = prestigeCol(this, "customShoulders", o, .9));
             if (!(this.hasDied || !this.skeleton.shoulders)) {
                 if (e === !1) {
                     for (let s = 8; s <= 9; ++s) this.removeMesh(s);
@@ -45758,12 +45759,16 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     for (let s = 0; s <= 1; ++s) {
                         this.body[14 + s] || this.mesh(14 + s, 8 + s, !1, 7, .3);
                         let i = this.body[14 + s];
-                        J(i.rotation, 0, 3.14, 0), J(i.position, s ? .2 : -.2, 0, -.5), J(i.scale, .35, .55, .2), this.changeMeshBaseColor(i, prestigeCol(this, "customShoulders", o))
+                        J(i.rotation, 0, 3.14, 0), J(i.position, s ? .2 : -.2, 0, -.5), J(i.scale, .35, .55, .2), this.changeMeshBaseColor(i, o)
                     } else
                         for (let s = 14; s <= 15; ++s) this.body[s] && this.removeMesh(s)
             }
         }
         setCape(e, n) {
+            {
+                const f = prestigeCol(this, "customCape", e, 0);
+                f !== e && e === !1 && (n = 1), e = f
+            }
             if (!(this.hasDied || !this.skeleton.cape))
                 if (e === !1) this.body[10] !== void 0 && this.removeMesh(10);
                 else {
@@ -45771,13 +45776,15 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         let o = this.mesh(10, 0, !0, 8, .7);
                         J(o.position, 0, .2, -.55)
                     }
-                    J(this.body[10].scale, n, n, n), this.changeMeshBaseColor(this.body[10], prestigeCol(this, "customCape", e))
+                    J(this.body[10].scale, n, n, n), this.changeMeshBaseColor(this.body[10], e)
                 }
         }
         setHeadgear(e) {
-            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[11] !== void 0 && this.removeMesh(11) : (this.body[11] === void 0 && this.mesh(11, 0, !1, 9, .5), this.changeMeshBaseColor(this.body[11], prestigeCol(this, "customHeadgear", e))))
+            e = prestigeCol(this, "customHeadgear", e, .9);
+            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[11] !== void 0 && this.removeMesh(11) : (this.body[11] === void 0 && this.mesh(11, 0, !1, 9, .5), this.changeMeshBaseColor(this.body[11], e)))
         }
         setGem(e, n = 1) {
+            e = prestigeCol(this, "customGem", e, .9);
             if (!(this.hasDied || !this.skeleton.helmet))
                 if (e === !1) this.body[12] !== void 0 && this.removeMesh(12);
                 else {
@@ -45785,11 +45792,12 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         let o = this.mesh(12, 0, !1, 7, .5);
                         J(o.position, 0, .4, .54), J(o.scale, .3 * n, .3 * n, .08 * n)
                     }
-                    this.changeMeshBaseColor(this.body[12], prestigeCol(this, "customGem", e))
+                    this.changeMeshBaseColor(this.body[12], e)
                 }
         }
         setCrown(e) {
-            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[13] !== void 0 && this.removeMesh(13) : (this.body[13] === void 0 && (this.mesh(13, 0, !1, 10, .8), this.body[13].position[1] = .8), this.changeMeshBaseColor(this.body[13], prestigeCol(this, "customCrown", e))))
+            e = prestigeCol(this, "customCrown", e, .9);
+            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[13] !== void 0 && this.removeMesh(13) : (this.body[13] === void 0 && (this.mesh(13, 0, !1, 10, .8), this.body[13].position[1] = .8), this.changeMeshBaseColor(this.body[13], e)))
         }
         watersplash(e) {
             if (classicPlain) return;
@@ -46728,7 +46736,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 this.remakeTransform();
             }
             makeVisual(e, n, o) {
-                super.makeVisual(e, n, o), this.prestige > 0 && this.setPrestige(this.prestige, !0), this.level >= 10 && this.setLevel(this.level), this.elo > 1500 && this.setElo(this.elo, !0);
+                super.makeVisual(e, n, o), this.prestige > 0 && this.setPrestige(this.prestige, !0), this.level >= 10 && this.setLevel(this.level), this.elo > 1500 && this.setElo(this.elo, !0), oe.enablePrestigeOverrides && typeof T != "undefined" && T && this.id === T.playerId && (this.setPrestige(this.prestige || 0, !0), this.setLevel(this.level || 0));
             }
             setPrestige(e, n) {
                 if (super.setPrestige(e) || n) {
