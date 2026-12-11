@@ -1834,6 +1834,22 @@
         })(),
         colors21Row = null,
         mountReskins = ee(!0),
+        customCrownOn = ee(!1),
+        customPrestigeCols = {
+            customHeadgear: ee("#000000"),
+            customCrown: ee("#000000"),
+            customGem: ee("#000000"),
+            customShoulders: ee("#000000"),
+            customCape: ee("#000000")
+        },
+        prestigeCol = (vis, k, e) => {
+            const c = oe[k];
+            return e !== !1 && oe.enablePrestigeOverrides && vis.entity && typeof T != "undefined" && T && vis.entity.id === T.playerId && typeof c == "string" && /^#[0-9a-f]{6}$/i.test(c) && c.toLowerCase() !== "#000000" ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255) : e
+        },
+        prestigeRefresh = () => {
+            const p = typeof T != "undefined" && T && T.player;
+            p && p.visual && (p.setPrestige && p.setPrestige(p.prestige, !0), p.setElo && p.setElo(p.elo, !0), p.setLevel && p.setLevel(p.level))
+        },
         classicSsaoSoftFrag = `#version 300 es
 precision highp float;precision highp int;uniform Camera{mat4 projectionMatrix;mat4 viewMatrix;mat4 projectionViewMatrix;vec3 cameraPosition;};uniform Environment{vec3 worldlight[3];vec3 fog[2];vec3 watercolors[3];float time;float daycycle;};uniform sampler2D aoDepth;uniform float aoSeed;in vec2 vUv;out vec4 fragColor;const int zr=16;const vec3 Rs[zr]=vec3[](vec3(0.5381,0.1856,-0.4319),vec3(0.1379,0.2486,0.4430),vec3(0.3371,0.5679,-0.0057),vec3(-0.6999,-0.0451,-0.0019),vec3(0.0689,-0.1598,-0.8547),vec3(0.0560,0.0069,-0.1843),vec3(-0.0146,0.1402,0.0762),vec3(0.0100,-0.1924,-0.0344),vec3(-0.3577,-0.5301,-0.4358),vec3(-0.3169,0.1063,0.0158),vec3(0.0103,-0.5869,0.0046),vec3(-0.0897,-0.4940,0.3287),vec3(0.7119,-0.0154,-0.0918),vec3(-0.0533,0.0596,-0.5411),vec3(0.0352,-0.0631,0.5460),vec3(-0.4776,0.2847,-0.0271));const float R=1.6;float lz(vec2 uv){float d=texture(aoDepth,uv).r;float n=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0);float f=projectionMatrix[3][2]/(projectionMatrix[2][2]+1.0);return 2.0*n*f/(f+n-(2.0*d-1.0)*(f-n));}vec3 vp(vec2 uv){float z=lz(uv);return vec3((uv*2.0-1.0)*vec2(z/projectionMatrix[0][0],z/projectionMatrix[1][1]),-z);}void main(){float dRaw=texture(aoDepth,vUv).r;if(dRaw>=0.99999){fragColor=vec4(1.0);return;}vec2 px=1.0/vec2(textureSize(aoDepth,0));vec3 P=vp(vUv);vec3 pr=vp(vUv+vec2(px.x,0.0)),pl=vp(vUv-vec2(px.x,0.0)),pu=vp(vUv+vec2(0.0,px.y)),pd=vp(vUv-vec2(0.0,px.y));vec3 dx=abs(pr.z-P.z)<abs(P.z-pl.z)?pr-P:P-pl;vec3 dy=abs(pu.z-P.z)<abs(P.z-pd.z)?pu-P:P-pd;vec3 Nm=normalize(cross(dx,dy));if(dot(Nm,P)>0.0)Nm=-Nm;float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy+aoSeed*5.588238,vec2(0.06711056,0.00583715))));float ang=ign*6.2831853;vec3 uH=normalize(vec3(cos(ang),sin(ang),ign*2.0-1.0));float occ=0.0;for(int i=0;i<zr;i++){vec3 k=reflect(Rs[i],uH);k*=sign(dot(k,Nm));vec3 S=P+(Nm*0.15+k)*R;vec4 c=projectionMatrix*vec4(S,1.0);vec2 suv=c.xy/c.w*0.5+0.5;if(suv.x<0.0||suv.y<0.0||suv.x>1.0||suv.y>1.0)continue;float sz=-lz(suv);float rc=smoothstep(0.0,1.0,R/max(abs(P.z-sz),1e-3));occ+=(sz>=S.z+0.05?1.0:0.0)*rc;}occ/=float(zr);occ*=1.0-smoothstep(120.0,180.0,-P.z);float o=occ*1.7;float QE=1.0-0.55*o/(1.0+o);fragColor=vec4(mix(worldlight[1]*0.2,vec3(1.0),QE),1.0);}`,
         classicSsaoCamFrag = `#version 300 es
@@ -20750,6 +20766,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         const settings = [
             makeCategory("General"),
             makeToggle("Mount reskins", mountReskins),
+            makeToggle("Custom crown", customCrownOn),
             makeToggle("Block selling charms & upgraded items", blockSpecialSelling),
             makeToggle("Disable world override", disableWorldOverride),
             makeToggle("Use max view distance fog", maxViewFog),
@@ -22305,7 +22322,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             i, r, l, a, c = P.ui.merchant.price + "",
             f, u, p, g, v, _, b = P.ui.merchant.fee + "",
             y, k, C, E, F, M, L = P.ui.merchant.post + "",
-            V, D, z, q, R, O;
+            V, D, z, q, R, O, stW, stB, stC;
         n = new Io({
             props: {
                 descPos: "left:100%;bottom:100%;",
@@ -22326,17 +22343,17 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         let W = t[3] && t[3].stacks > 0 && lT(t);
         return {
             c() {
-                e = h("section"), Z(n.$$.fragment), o = h("span"), i = A(s), l = h("div"), a = h("span"), f = A(c), u = A(": "), Z(p.$$.fragment), g = Qe(), v = h("br"), _ = h("span"), y = A(b), k = A(": "), Z(C.$$.fragment), E = h("input"), W && W.c(), M = h("div"), V = A(L), m(o, "class", r = "marg text" + (t[3] ? Nt(t[3].quality)[0] : "grey") + " svelte-35lzg4"), m(a, "class", "textwhite"), m(_, "class", "textgrey"), m(l, "class", "marg svelte-35lzg4"), Fe(l, "text-align", "end"), m(E, "class", "marg svelte-35lzg4"), m(E, "type", "number"), m(E, "placeholder", F = P.ui.merchant.setPrice), m(M, "class", D = "marg btn formatted secondary " + (t[16] ? "" : "disabled") + " svelte-35lzg4"), m(e, "class", z = "post " + (t[3] && t[3].stacks > 0 ? "postStacks" : "") + " panel-black svelte-35lzg4")
+                e = h("section"), Z(n.$$.fragment), o = h("span"), i = A(s), l = h("div"), a = h("span"), f = A(c), u = A(": "), Z(p.$$.fragment), g = Qe(), v = h("br"), _ = h("span"), y = A(b), k = A(": "), Z(C.$$.fragment), E = h("input"), W && W.c(), stW = h("div"), M = h("div"), V = A(L), stB = h("div"), stB.textContent = "Stash item", Fe(stW, "display", "flex"), Fe(stW, "gap", "8px"), Fe(stB, "white-space", "nowrap"), Fe(M, "white-space", "nowrap"), m(stB, "class", stC = "marg btn formatted secondary " + (t[16] ? "" : "disabled") + " svelte-35lzg4"), m(o, "class", r = "marg text" + (t[3] ? Nt(t[3].quality)[0] : "grey") + " svelte-35lzg4"), m(a, "class", "textwhite"), m(_, "class", "textgrey"), m(l, "class", "marg svelte-35lzg4"), Fe(l, "text-align", "end"), m(E, "class", "marg svelte-35lzg4"), m(E, "type", "number"), m(E, "placeholder", F = P.ui.merchant.setPrice), m(M, "class", D = "marg btn formatted secondary " + (t[16] ? "" : "disabled") + " svelte-35lzg4"), m(e, "class", z = "post " + (t[3] && t[3].stacks > 0 ? "postStacks" : "") + " panel-black svelte-35lzg4")
             },
             m(U, $) {
-                x(U, e, $), X(n, e, null), d(e, o), d(o, i), d(e, l), d(l, a), d(a, f), d(a, u), X(p, a, null), d(a, g), d(l, v), d(l, _), d(_, y), d(_, k), X(C, _, null), d(e, E), Ge(E, t[0]), W && W.m(e, null), d(e, M), d(M, V), q = !0, R || (O = [Y(E, "input", t[48]), Y(M, "click", t[24])], R = !0)
+                x(U, e, $), X(n, e, null), d(e, o), d(o, i), d(e, l), d(l, a), d(a, f), d(a, u), X(p, a, null), d(a, g), d(l, v), d(l, _), d(_, y), d(_, k), X(C, _, null), d(e, E), Ge(E, t[0]), W && W.m(e, null), d(e, stW), d(stW, M), d(M, V), d(stW, stB), q = !0, R || (O = [Y(E, "input", t[48]), Y(M, "click", t[24]), Y(stB, "click", t[51])], R = !0)
             },
             p(U, $) {
                 (!q || $[0] & 8) && s !== (s = (U[3] ? Jt(U[3].type, U[3].tier) : P.ui.merchant.dragitem) + "") && j(i, s), (!q || $[0] & 8 && r !== (r = "marg text" + (U[3] ? Nt(U[3].quality)[0] : "grey") + " svelte-35lzg4")) && m(o, "class", r);
                 let G = {};
                 $[0] & 2 && (G.amount = U[1]), p.$set(G);
                 let de = {};
-                $[0] & 32768 && (de.amount = U[15]), C.$set(de), $[0] & 1 && Yt(E.value) !== U[0] && Ge(E, U[0]), U[3] && U[3].stacks > 0 ? W ? W.p(U, $) : (W = lT(U), W.c(), W.m(e, M)) : W && (W.d(1), W = null), (!q || $[0] & 65536 && D !== (D = "marg btn formatted secondary " + (U[16] ? "" : "disabled") + " svelte-35lzg4")) && m(M, "class", D), (!q || $[0] & 8 && z !== (z = "post " + (U[3] && U[3].stacks > 0 ? "postStacks" : "") + " panel-black svelte-35lzg4")) && m(e, "class", z)
+                $[0] & 32768 && (de.amount = U[15]), C.$set(de), $[0] & 1 && Yt(E.value) !== U[0] && Ge(E, U[0]), U[3] && U[3].stacks > 0 ? W ? W.p(U, $) : (W = lT(U), W.c(), W.m(e, stW)) : W && (W.d(1), W = null), (!q || $[0] & 65536 && D !== (D = "marg btn formatted secondary " + (U[16] ? "" : "disabled") + " svelte-35lzg4")) && m(M, "class", D), stC !== (stC = "marg btn formatted secondary " + (U[16] ? "" : "disabled") + " svelte-35lzg4") && m(stB, "class", stC), (!q || $[0] & 8 && z !== (z = "post " + (U[3] && U[3].stacks > 0 ? "postStacks" : "") + " panel-black svelte-35lzg4")) && m(e, "class", z)
             },
             i(U) {
                 q || (S(n.$$.fragment, U), S(p.$$.fragment, U), S(C.$$.fragment, U), q = !0)
@@ -22557,8 +22574,8 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
     }
 
     function QB(t, e, n) {
-        let o, s, i, r, l, a;
-        re(t, lc, Ve => n(35, o = Ve)), re(t, $s, Ve => n(3, s = Ve)), re(t, Us, Ve => n(4, i = Ve)), re(t, kl, Ve => n(36, r = Ve)), re(t, nd, Ve => n(19, l = Ve));
+        let o, s, i, r, l, a, stashPend = null;
+        re(t, lc, Ve => (n(35, o = Ve), stashPend !== null && Ve && Ve.some(it => it && it.dbid === stashPend) && (St("itemauctioncancel", stashPend + ""), stashPend = null))), re(t, $s, Ve => n(3, s = Ve)), re(t, Us, Ve => n(4, i = Ve)), re(t, kl, Ve => n(36, r = Ve)), re(t, nd, Ve => n(19, l = Ve));
         let c = it.shift.store;
         re(t, c, Ve => n(20, a = Ve));
         let f, u = [P.ui.all, P.ui.merchant.filtermine, null, "bow", "hammer", "staff", "sword", null, "orb", "quiver", "shield", "totem", null, "armlet", "armor", "boot", "glove", null, "amulet", "bag", "ring", null, "book", "rune", "material", "misc", null, "mount", "pet", "box"],
@@ -22582,6 +22599,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             L, V, D = !1,
             z, q, R = () => {
                 q && St("itemauctionpost", `${s.dbid} ${V}`)
+            },
+            stashPost = () => {
+                if (!q) return;
+                const id = s.dbid;
+                stashPend = id, St("itemauctionpost", `${id} ${V}`), setTimeout(() => stashPend === id && (stashPend = null), 3e4)
             },
             O = Ve => {
                 let {
@@ -22684,7 +22706,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         };
         return t.$$.update = () => {
             t.$$.dirty[0] & 16 | t.$$.dirty[1] & 32 && i && M(), t.$$.dirty[0] & 16 && (i ? n(18, le = void 0) : Je($s, s = void 0, s)), t.$$.dirty[0] & 15 && (Mt(), n(0, L = Mt(L, 0, 2147483646)), n(1, V = s ? Mt((parseInt(L) || 0) * (D && s.stacks || 1), 0, 2147483646) : 0), n(15, z = Number.isInteger(V) ? tT(V) : 0), n(16, q = Number.isInteger(V) && V > 0 && s && s.canBeTraded())), t.$$.dirty[1] & 16 && de()
-        }, [L, V, D, s, i, f, p, g, v, b, y, k, C, E, F, z, q, G, le, l, a, c, u, M, R, O, W, be, se, fe, ke, we, ce, xe, $e, o, r, ye, Oe, ze, Ne, ue, _e, pe, he, ie, Ie, We, te, H, He]
+        }, [L, V, D, s, i, f, p, g, v, b, y, k, C, E, F, z, q, G, le, l, a, c, u, M, R, O, W, be, se, fe, ke, we, ce, xe, $e, o, r, ye, Oe, ze, Ne, ue, _e, pe, he, ie, Ie, We, te, H, He, stashPost]
     }
     var K2 = class extends Ce {
             constructor(e) {
@@ -33289,7 +33311,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         } catch (e) {}
     });
     localStorage.getItem("colors2021Default2") || (localStorage.setItem("colors2021Default2", "1"), colors2021.set(!1));
-    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("ignoreDisplayScale", ignoreDisplayScaling), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), fw("folUncap", folUncap), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
+    fw("mapEnabled", mapEnabled), fw("ssao", ssao), fw("fixSkybox", fixSkybox), fw("baseSky", baseSky), fw("nonOverrideShaders", nonOverrideShaders), fw("ignoreDisplayScale", ignoreDisplayScaling), fw("effectGlow", effectGlow), fw("glowProps", glowProps), fw("maxViewFog", maxViewFog), fw("folUncap", folUncap), glowProps.subscribe(v => typeof T != "undefined" && T && T.chunksMap && T.chunksMap.forEach(c => c && c.props && c.props.forEach(p => (p.id === 7901 || p.id === 7902) && (v ? c.isEffectsVisible && p.createEffects() : p.deleteEffects())))), classicPlain || baseSky.subscribe(v => !!v !== classicBaseSky && typeof location != "undefined" && location.reload()), fw("colors2021", colors2021), fw("oldColors", oldColors), fw("fixShadowAcne", fixShadowAcne), fw("mountReskins", mountReskins), fw("enablePrestigeOverrides", customCrownOn), Object.entries(customPrestigeCols).forEach(([k, st]) => fw(k, st)), customCrownOn.subscribe(() => prestigeRefresh()), Object.values(customPrestigeCols).forEach(st => st.subscribe(() => oe.enablePrestigeOverrides && prestigeRefresh())), fw("timeSlider", timeSlider), fw("oldDaycycle", oldDaycycle), fw("timeToIngame", timeToIngame), fw("markOwnRevs", markOwnRevs), [["CCIndicator", CCIndicator], ["flashCCIndicator", flashCCIndicator], ["CCIndicatorOnNameplates", CCIndicatorOnNameplates], ["hideBuffs", hideBuffs], ["hideClassBuffs", hideClassBuffs], ["stackSameBuffs", stackSameBuffs], ["partyHeight", partyHeight], ["botNameFade", botNameFade], ["mobNameFade", mobNameFade], ["sortParty", sortParty], ["classColorParty", classColorParty], ["disablePartyNameplates", disablePartyNameplates], ["uncapNameplates", uncapNameplates], ["revUnfriendly", revUnfriendly], ["nextFriendlyIgnoreBots", nextFriendlyIgnoreBots], ["losTarget", losTarget], ["fxAlphaOverride", fxAlphaOverride], ["fxAlphaSprite", fxAlphaSprite], ["fxAlphaRibbon", fxAlphaRibbon], ["fxAlphaModel", fxAlphaModel], ["fxAlphaSkills", fxAlphaSkills], ["mouseOverTarget", mouseOverTarget]].forEach(([k, st]) => fw(k, st)), (() => {
         let was;
         sortParty.subscribe(v => (was !== void 0 && v && !was && partyOrderSave({}), was = v));
     })(), fw("blockSpecialSelling", blockSpecialSelling), fw("bloomBlur", bloomBlur), bloomBlur.set(!0), bloomBlur.subscribe(v => bloomBlurOn = v), fw("fogEnabled", fogSetting), fogSetting.set(!0), fogSetting.subscribe(v => fogOn = v), fw("fogDistance", fogDistance), fogDistance.set(100), fogDistance.subscribe(v => fogDistMul = (+v || 100) / 100), fw("skillbarCols", skillbarCols), fw("skillbarRows", skillbarRows), skillbarCols.subscribe(() => setTimeout(skillbarLayout)), skillbarRows.subscribe(() => setTimeout(skillbarLayout)), fw("disableWorldOverride", disableWorldOverride), disableWorldOverride.subscribe(v => !!v !== worldOverrideOff && typeof location != "undefined" && location.reload());
@@ -45736,7 +45758,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     for (let s = 0; s <= 1; ++s) {
                         this.body[14 + s] || this.mesh(14 + s, 8 + s, !1, 7, .3);
                         let i = this.body[14 + s];
-                        J(i.rotation, 0, 3.14, 0), J(i.position, s ? .2 : -.2, 0, -.5), J(i.scale, .35, .55, .2), this.changeMeshBaseColor(i, o)
+                        J(i.rotation, 0, 3.14, 0), J(i.position, s ? .2 : -.2, 0, -.5), J(i.scale, .35, .55, .2), this.changeMeshBaseColor(i, prestigeCol(this, "customShoulders", o))
                     } else
                         for (let s = 14; s <= 15; ++s) this.body[s] && this.removeMesh(s)
             }
@@ -45749,11 +45771,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         let o = this.mesh(10, 0, !0, 8, .7);
                         J(o.position, 0, .2, -.55)
                     }
-                    J(this.body[10].scale, n, n, n), this.changeMeshBaseColor(this.body[10], e)
+                    J(this.body[10].scale, n, n, n), this.changeMeshBaseColor(this.body[10], prestigeCol(this, "customCape", e))
                 }
         }
         setHeadgear(e) {
-            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[11] !== void 0 && this.removeMesh(11) : (this.body[11] === void 0 && this.mesh(11, 0, !1, 9, .5), this.changeMeshBaseColor(this.body[11], e)))
+            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[11] !== void 0 && this.removeMesh(11) : (this.body[11] === void 0 && this.mesh(11, 0, !1, 9, .5), this.changeMeshBaseColor(this.body[11], prestigeCol(this, "customHeadgear", e))))
         }
         setGem(e, n = 1) {
             if (!(this.hasDied || !this.skeleton.helmet))
@@ -45763,11 +45785,11 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                         let o = this.mesh(12, 0, !1, 7, .5);
                         J(o.position, 0, .4, .54), J(o.scale, .3 * n, .3 * n, .08 * n)
                     }
-                    this.changeMeshBaseColor(this.body[12], e)
+                    this.changeMeshBaseColor(this.body[12], prestigeCol(this, "customGem", e))
                 }
         }
         setCrown(e) {
-            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[13] !== void 0 && this.removeMesh(13) : (this.body[13] === void 0 && (this.mesh(13, 0, !1, 10, .8), this.body[13].position[1] = .8), this.changeMeshBaseColor(this.body[13], e)))
+            this.hasDied || !this.skeleton.helmet || (e === !1 ? this.body[13] !== void 0 && this.removeMesh(13) : (this.body[13] === void 0 && (this.mesh(13, 0, !1, 10, .8), this.body[13].position[1] = .8), this.changeMeshBaseColor(this.body[13], prestigeCol(this, "customCrown", e))))
         }
         watersplash(e) {
             if (classicPlain) return;
