@@ -9014,11 +9014,14 @@ void main() {
             t.blendFunc.src = e, t.blendFunc.dst = n, t.blendFunc.srcAlpha = o, t.blendFunc.dstAlpha = s, e && (t.transparent = !0)
         },
         Xv = {},
+        classicShadowEnt = !1,
+        classicShadowEntOff = .45,
+        knEnt = (k, o) => (classicPlain || (classicShadowEnt = !0, ht[k + 80] = kn(o), classicShadowEnt = !1), kn(o)),
         classicShadowWarpSrc = t => classicPlain || t.indexOf("shadowPVMatrix[") < 0 || t.indexOf("uniform vec3 shadowRange;};") < 0 ? t : t.replace("uniform vec3 shadowRange;};", "uniform vec3 shadowRange;};vec4 shw(vec4 p){p.x=2.0/(1.0+exp(-10.0*p.x))-1.0;p.y=2.0/(1.0+exp(-10.0*p.y))-1.0;return p;}").replace(/shadowPVMatrix\[([01])\]\*\(vWorldPos\)/g, "shw(shadowPVMatrix[$1]*(vWorldPos))").replace(/shadowPVMatrix\[([01])\]\*vWorldPos(?![\w.])/g, "shw(shadowPVMatrix[$1]*vWorldPos)").replace(/shadowPVMatrix\[([01])\]\*vec4\(p,1\.0\)/g, "shw(shadowPVMatrix[$1]*vec4(p,1.0))"),
-        classicShadowNormalOffset = t => classicPlain || t.indexOf("vec3 b(vec3 c,vec3 d,vec3 e,vec3 f,float g,vec3 h,float i)") < 0 || t.indexOf("in vec3 vNormal;") < 0 || t.indexOf("uniform sampler2DShadow shadowMaps[2];") < 0 ? t : ((k, x) => x.split("float j=clamp(dot(f,worldlight[2]),0.0,g);").join("float j=clamp(dot(f,worldlight[2]),0.0,1.0)*g;").split("shadowPVMatrix[0]*(vWorldPos)").join("shadowPVMatrix[0]*(vWorldPos+vec4(normalize(vNormal)*(" + k + "),0.0))").split("shadowPVMatrix[1]*(vWorldPos)").join("shadowPVMatrix[1]*(vWorldPos+vec4(normalize(vNormal)*(" + k + "),0.0))"))(((t.indexOf("in vec4 vColor;") >= 0 ? .1 : .2) * classicShadowNormalScale).toFixed(4), t),
+        classicShadowNormalOffset = t => classicPlain || t.indexOf("vec3 b(vec3 c,vec3 d,vec3 e,vec3 f,float g,vec3 h,float i)") < 0 || t.indexOf("in vec3 vNormal;") < 0 || t.indexOf("uniform sampler2DShadow shadowMaps[2];") < 0 ? t : ((k, x) => x.split("float j=clamp(dot(f,worldlight[2]),0.0,g);").join("float j=clamp(dot(f,worldlight[2]),0.0,1.0)*g;").split("shadowPVMatrix[0]*(vWorldPos)").join("shadowPVMatrix[0]*(vWorldPos+vec4(normalize(vNormal)*(" + k + "),0.0))").split("shadowPVMatrix[1]*(vWorldPos)").join("shadowPVMatrix[1]*(vWorldPos+vec4(normalize(vNormal)*(" + k + "),0.0))"))((classicShadowEnt ? classicShadowEntOff : (t.indexOf("in vec4 vColor;") >= 0 ? .1 : .2) * classicShadowNormalScale).toFixed(4), t),
         classicShadowNoFade = t => classicPlain || t.indexOf("vec3 b(vec3 c,vec3 d,vec3 e,vec3 f,float g,vec3 h,float i)") < 0 || t.indexOf("in vec4 vColor;") < 0 || t.indexOf("shadowRange[2]") < 0 ? t : t.replace(/vCameraDistance<shadowRange\[2\]\)\{float (\w+)=smoothstep\(shadowRange\[1\],shadowRange\[2\],vCameraDistance\);/g, "true){float $1=0.0;"),
         classicShadowVertFrag = t => classicPlain || t.indexOf("vec3 b(vec3 c,vec3 d,vec3 e,vec3 f,float g,vec3 h,float i)") < 0 || t.indexOf("in vec3 vNormal;") < 0 || t.indexOf("uniform sampler2DShadow shadowMaps[2];") < 0 ? t : t.replace("uniform sampler2DShadow shadowMaps[2];", "uniform sampler2DShadow shadowMaps[2];in vec3 vShC0;").replace(/vec4 (\w+)=shw\(shadowPVMatrix\[0\]\*\(vWorldPos\+vec4\(normalize\(vNormal\)\*\([0-9.]+\),0\.0\)\)\);vec3 (\w+)=\(\1\.xyz\/\1\.w\)\*0\.5\+0\.5;/g, t.indexOf("if(o.a<0.7)discard;") >= 0 ? "vec3 $2=vShC0+vec3(0.0,0.0,-0.001);" : "vec3 $2=vShC0;"),
-        classicShadowVert = t => classicPlain || t.indexOf("out vec3 vNormal;") < 0 || t.indexOf("vNormal=normalize(mat3(worldMatrix)*normal);") < 0 || t.indexOf("gl_Position=projectionViewMatrix*vWorldPos;}") < 0 || t.indexOf("uniform Shadows") >= 0 || t.indexOf("void main(){") < 0 ? t : t.replace("void main(){", "uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};out vec3 vShC0;vec4 shv(vec4 p){p.x=2.0/(1.0+exp(-10.0*p.x))-1.0;p.y=2.0/(1.0+exp(-10.0*p.y))-1.0;return p;}void main(){").replace("gl_Position=projectionViewMatrix*vWorldPos;}", "{vec4 shp=shv(shadowPVMatrix[0]*(vWorldPos+vec4(vNormal*" + ((t.indexOf("out vec4 vColor;") >= 0 ? .1 : .2) * classicShadowNormalScale).toFixed(4) + ",0.0)));vShC0=(shp.xyz/shp.w)*0.5+0.5;}gl_Position=projectionViewMatrix*vWorldPos;}"),
+        classicShadowVert = t => classicPlain || t.indexOf("out vec3 vNormal;") < 0 || t.indexOf("vNormal=normalize(mat3(worldMatrix)*normal);") < 0 || t.indexOf("gl_Position=projectionViewMatrix*vWorldPos;}") < 0 || t.indexOf("uniform Shadows") >= 0 || t.indexOf("void main(){") < 0 ? t : t.replace("void main(){", "uniform Shadows{uniform mat4 shadowPVMatrix[2];uniform vec3 shadowRange;};out vec3 vShC0;vec4 shv(vec4 p){p.x=2.0/(1.0+exp(-10.0*p.x))-1.0;p.y=2.0/(1.0+exp(-10.0*p.y))-1.0;return p;}void main(){").replace("gl_Position=projectionViewMatrix*vWorldPos;}", "{vec4 shp=shv(shadowPVMatrix[0]*(vWorldPos+vec4(vNormal*" + (classicShadowEnt ? classicShadowEntOff : (t.indexOf("out vec4 vColor;") >= 0 ? .1 : .2) * classicShadowNormalScale).toFixed(4) + ",0.0)));vShC0=(shp.xyz/shp.w)*0.5+0.5;}gl_Position=projectionViewMatrix*vWorldPos;}"),
         Y4 = (t, e) => {
             t = classicShadowVert(classicShadowNoFade(classicShadowVertFrag(classicShadowNormalOffset(classicShadowWarpSrc(t)))));
             if (Xv[t] !== void 0) return Xv[t];
@@ -14202,14 +14205,14 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
             6: [[0x65a8c9, 0xccb381, 0x78c3e8, 0x52b0f2], [0x2342ac, 0x956181, 0x2d4f86, 0xe0956a], [0x142064, 0x194ab8, 0x3b46c8, 0x4a3fae]],
             10: [[0x50b1b3, 0xbfb081, 0x70dcc0, 0x6ee8b4], [0x153fa0, 0x523f7f, 0x1a5a6a, 0xb878a8], [0x152365, 0x1649b1, 0x3a50c8, 0x3a5ab0]],
             11: [[0x4d6a8f, 0x847f76, 0x7a7484, 0xc98f75], [0x173893, 0x544e64, 0x1d4a5e, 0xc08a58], [0x171c59, 0x293e95, 0x3a3e9a, 0x523c94]],
-            12: [[0x63a0a0, 0xc4b38b, 0xd8c0a0, 0xf0cc98], [0x253385, 0x683e58, 0x2a3e5a, 0xd07850], [0x1d2854, 0x3d4481, 0x4a4a78, 0x3e3a6e]]
+            12: [[0x4f8080, 0xc4b38b, 0xd8c0a0, 0xf0cc98], [0x253385, 0x683e58, 0x2a3e5a, 0xd07850], [0x1d2854, 0x3d4481, 0x4a4a78, 0x3e3a6e]]
         },
         classicArea23Cols = {
             4: [[0x7ab8e8, 0x5c8a72, 0x5aa6d8, 0x6ad0e0], [0x6e94b8, 0x323a8a, 0x3a98c0, 0x5a64a8], [0x34426e, 0x172660, 0x3a46b0, 0x232c66]],
             6: [[0x8fd3f5, 0x9a8a6a, 0x78c3e8, 0x52b0f2], [0x3c5fd8, 0x6a4a5e, 0x2d4f86, 0xe0956a], [0x2a3c9e, 0x16316e, 0x3b46c8, 0x4a3fae]],
             10: [[0x78dcde, 0x918769, 0x70dcc0, 0x6ee8b4], [0x2a5ac8, 0x3c3058, 0x1a5a6a, 0xb878a8], [0x2c40a0, 0x14306a, 0x3a50c8, 0x3a5ab0]],
             11: [[0x6b86ac, 0x65625c, 0x7a7484, 0xc98f75], [0x2a50b8, 0x3e3a48, 0x1d4a5e, 0xc08a58], [0x2e358e, 0x1e2a5a, 0x3a3e9a, 0x523c94]],
-            12: [[0x8ac8c8, 0x958a70, 0xd8c0a0, 0xf0cc98], [0x3a4aa8, 0x4a3040, 0x2a3e5a, 0xd07850], [0x3a4a8a, 0x2a2e50, 0x4a4a78, 0x3e3a6e]]
+            12: [[0x6ea0a0, 0x958a70, 0xd8c0a0, 0xf0cc98], [0x3a4aa8, 0x4a3040, 0x2a3e5a, 0xd07850], [0x3a4a8a, 0x2a2e50, 0x4a4a78, 0x3e3a6e]]
         },
         classic21Env = (env, world, table = classic21Cols) => {
             let cols = table[world] || table.guardstone,
@@ -14490,7 +14493,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 globalUniforms: xn,
                 transparent: !0,
                 attributeLocations: t.foliage
-            }), ht[3] = kn({
+            }), ht[3] = knEnt(3, {
                 vertex: mh.vert,
                 fragment: mh.frag,
                 instanced: [{
@@ -14506,7 +14509,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 globalUniforms: xn,
                 attributeLocations: t.mesh,
                 transparent: !0
-            }), ht[4] = kn({
+            }), ht[4] = knEnt(4, {
                 vertex: Sp.vert,
                 fragment: Sp.frag,
                 instanced: [{
@@ -14515,7 +14518,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                 }],
                 globalUniforms: xn,
                 attributeLocations: t.mesh
-            }), ht[5] = kn({
+            }), ht[5] = knEnt(5, {
                 vertex: hh.vert,
                 fragment: hh.frag,
                 globalUniforms: xn,
@@ -14537,7 +14540,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
                     size: 2
                 }],
                 attributeLocations: t.effect
-            }), ht[6] = kn({
+            }), ht[6] = knEnt(6, {
                 vertex: Sp.vert,
                 fragment: p2.frag,
                 globalUniforms: xn,
@@ -34916,7 +34919,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         },
         _N = (t, e, n, o) => {
             let s = Ys.get(t),
-                i = M2[s.shader],
+                i = n && ht[M2[s.shader] + 80] ? M2[s.shader] + 80 : M2[s.shader],
                 r = ht[i],
                 l = oe.shadows && e ? s.texture ? 1 : 2 : 0,
                 a = CE(i, N.TRIANGLES, r.instancedAttributes, l, n, o);
