@@ -25281,6 +25281,1497 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         return api;
     })();
 
+    var kekGui = (() => {
+        const eventManager = {
+            reg: {},
+            on(name, cb, ctx) {
+                const l = this.reg[name] || (this.reg[name] = []);
+                l.some(e => e.cb === cb && e.ctx === ctx) || l.push({
+                    cb,
+                    ctx
+                });
+            },
+            off(name, cb, ctx) {
+                this.reg[name] && (this.reg[name] = this.reg[name].filter(e => !(e.cb === cb && e.ctx === ctx)));
+            },
+            trigger(name, ...args) {
+                (this.reg[name] || []).slice().forEach(e => e.cb.call(e.ctx, ...args));
+            }
+        };
+        class HtmlElement {
+            constructor(tagName, options, data) {
+                this.element = document.createElement(tagName);
+                Object.assign(this.element, options);
+                Object.assign(this.element.dataset, data);
+            }
+            to(parent) {
+                parent.element.appendChild(this.element);
+                return this;
+            }
+            add(child, last = true) {
+                last ? this.element.appendChild(child.element) : this.element.insertBefore(child.element, this.element.firstChild);
+                return this;
+            }
+            remove() {
+                return this.element.remove();
+            }
+            prepend(c) {
+                return this.add(c, false);
+            }
+            append(c) {
+                return this.add(c);
+            }
+            on(type, listener) {
+                this.element.addEventListener(type, listener);
+                return this;
+            }
+            attr(n, v) {
+                this.element.setAttribute(n, v);
+                return this;
+            }
+            text(t) {
+                if (t === undefined) return this.element.textContent;
+                this.element.textContent = t;
+                return this;
+            }
+            style(s) {
+                Object.assign(this.element.style, s);
+                return this;
+            }
+            css(c) {
+                this.element.className = c;
+                return this;
+            }
+            addClass(c) {
+                this.element.classList.add(c);
+                return this;
+            }
+            removeClass(c) {
+                this.element.classList.remove(c);
+                return this;
+            }
+            type(t) {
+                this.element.type = t;
+                return this;
+            }
+            value(v) {
+                this.element.value = v;
+                return this;
+            }
+            clear() {
+                for (; this.element.firstChild;) this.element.removeChild(this.element.firstChild);
+                return this;
+            }
+        }
+        const element = (tagName, options = {}, dataset = {}) => new HtmlElement(tagName, options, dataset);
+        const getClass = url => url.includes("classes") ? url.split("classes")[1][1] : 5;
+        const addSysbtn = (sysbtnbar, btn) => {
+            let bar = document.querySelector(".sysbtnbarKEK");
+            bar || (bar = element("div", {
+                className: "sysbtnbarKEK",
+                style: "display: flex; float: right; clear: right;"
+            }).element, sysbtnbar.parentNode.appendChild(bar));
+            btn.addEventListener("mouseenter", () => {
+                bar.insertBefore(element("div", {
+                    className: "btn sm dark displayBtnKEK border textsecondary",
+                    textContent: btn.tooltip,
+                    style: "padding-left: 3px; padding-right: 3px; margin: 2px;"
+                }).element, bar.firstChild);
+            });
+            btn.addEventListener("mouseleave", () => {
+                const d = bar.querySelector(".displayBtnKEK");
+                d && d.remove();
+            });
+            bar.appendChild(btn);
+        };
+        const hasChildWithClass = (el, c) => el.querySelector("." + c) !== null;
+        const makeDraggable = (el, transform) => {
+            if (!transform._drag) return;
+            const apply = () => el.style.translate = isNum(transform.left) && isNum(transform.top) ? transform.left + "px " + transform.top + "px" : "";
+            apply();
+            let sx, sy, il, it;
+            const move = e => {
+                if (gui.state._lock || !el.classList.contains("is-dragging") || el.classList.contains("is-scaling") || hasChildWithClass(el, "is-scaling")) return;
+                transform.left = il + e.clientX - sx, transform.top = it + e.clientY - sy, apply();
+            };
+            const up = () => {
+                el.classList.remove("is-dragging");
+                document.removeEventListener("mousemove", move);
+                document.removeEventListener("mouseup", up);
+            };
+            el.addEventListener("mousedown", e => {
+                if (!editing || gui.state._lock || e.target.closest && e.target.closest("input,.kek-ui-btn")) return;
+                el.classList.add("is-dragging");
+                sx = e.clientX, sy = e.clientY, il = transform.left || 0, it = transform.top || 0;
+                document.addEventListener("mousemove", move);
+                document.addEventListener("mouseup", up);
+            });
+        };
+        const makeScaleable = (el, scaleBtn, transform, exclude = [".ignoreScale"]) => {
+            if (!transform._scale) return;
+            const skip = child => exclude.some(s => s.startsWith(".") ? child.classList.contains(s.slice(1)) : child.tagName.toLowerCase() === s.toLowerCase());
+            const size = (w, h) => {
+                el.style.width = w + "px", el.style.height = h + "px";
+                for (const child of el.children) {
+                    if (skip(child)) continue;
+                    child.style.width = w + "px", child.style.height = h + "px";
+                    const bar = child.querySelector(".bar");
+                    bar && (bar.style.width = w + "px", bar.style.height = h + "px");
+                }
+            };
+            isNum(transform.width) && isNum(transform.height) && size(transform.width, transform.height);
+            let ow, oh, ix, iy;
+            const move = e => {
+                if (!editing || !el.classList.contains("is-scaling")) return;
+                const w = ow + e.clientX - ix,
+                    h = oh + e.clientY - iy;
+                transform.width = w, transform.height = h, size(w, h);
+            };
+            const up = () => {
+                el.classList.remove("is-scaling");
+                document.removeEventListener("mousemove", move);
+                document.removeEventListener("mouseup", up);
+            };
+            scaleBtn && scaleBtn.addEventListener("mousedown", e => {
+                if (!editing) return;
+                el.classList.add("is-scaling");
+                ow = el.offsetWidth, oh = el.offsetHeight, ix = e.clientX, iy = e.clientY;
+                document.addEventListener("mousemove", move);
+                document.addEventListener("mouseup", up);
+                e.preventDefault();
+            });
+        };
+        const storeKey = "kekGuiState";
+        const stateManager = {
+            all() {
+                try {
+                    return JSON.parse(localStorage.getItem(storeKey) || "{}") || {};
+                } catch (e) {
+                    return {};
+                }
+            },
+            getModState() {
+                return this.all();
+            }
+        };
+        const playerName = () => {
+            const u = document.querySelector("#ufplayer .left");
+            return T && T.player && T.player.name || u && u.textContent || "default";
+        };
+        const ui = {
+            sel: {
+                skillbar: {
+                    selector: "#skillbar"
+                },
+                sysbtnbar: {
+                    selector: ".l-corner-ur .btnbar"
+                },
+                chatPanel: {
+                    selector: "#chat"
+                },
+                partyframes: {
+                    selector: ".partyframes",
+                    observe: ["partyGrid"]
+                },
+                targetframes: {
+                    selector: ".targetframes",
+                    observe: ["uftarget"]
+                },
+                ufplayer: {
+                    selector: "#ufplayer"
+                },
+                uftarget: {
+                    selector: "#uftarget",
+                    lazy: !0
+                },
+                partyGrid: {
+                    selector: ".partyframes .grid",
+                    lazy: !0,
+                    ignore: !0
+                }
+            },
+            get(name, tries = 0) {
+                const s = this.sel[name];
+                if (s.ignore) return;
+                const el = document.querySelector(s.selector);
+                if (el) {
+                    this[name] = {
+                        element: el
+                    };
+                    eventManager.trigger("ui." + name, {
+                        element: el
+                    });
+                    s.observe && !el.__kekObs && (el.__kekObs = new MutationObserver(list => {
+                        for (const m of list)
+                            for (const node of m.addedNodes)
+                                for (const target of s.observe) node instanceof HTMLElement && node.matches(this.sel[target].selector) && eventManager.trigger("ui." + target, {
+                                    element: node
+                                });
+                    }), el.__kekObs.observe(el, {
+                        childList: !0
+                    }));
+                } else s.lazy || tries > 300 || setTimeout(() => this.get(name, tries + 1), 100);
+            },
+            init() {
+                for (const name in this.sel) this.get(name);
+            }
+        };
+        let editing = !1;
+        const blankState = () => ({
+            _transform: {
+                partyframes: { _drag: !0, _scale: !0 },
+                ufplayer: { _drag: !0 },
+                uftarget: { _drag: !0 },
+                targetframes: { _scale: !0 },
+                chatPanel: { _drag: !0 },
+                skillbar: { _drag: !0 }
+            },
+            _configs: {
+                partyframes: {
+                    colors: {
+                        "kek-bgc0": { top: ["#5a3816", 0], middle: ["#70563c", 50], bottom: ["#8B6D4D", 100] },
+                        "kek-bgc1": { top: ["#11698d", 0], middle: ["#0992cc", 49], bottom: ["#159cd4", 100] },
+                        "kek-bgc2": { top: ["#76b935", 0], middle: ["#76c134", 50], bottom: ["#79c232", 100] },
+                        "kek-bgc3": { top: ["#20367f", 0], middle: ["#2644a7", 50], bottom: ["#3859c7", 100] },
+                        "kek-bgc4": { top: ["#2ba71e", 0], middle: ["#0fce00", 49], bottom: ["#20b611", 100] },
+                        "kek-bgc5": { top: ["#9f0707", 0], middle: ["#c62527", 49], bottom: ["#F42929", 100] }
+                    }
+                },
+                targetframes: {},
+                skillbar: {},
+                chatPanel: {}
+            },
+            _color: !1,
+            _lock: !1
+        });
+        const isNum = v => typeof v == "number" && isFinite(v);
+        const gui = {
+            name: "GUI",
+            description: "Partyframes/Targetframes/chat customizations",
+            state: blankState(),
+            defaultState: blankState(),
+            _profiles: true,
+            style: "",
+            gradientNames: [
+                "kek-bgc0",
+                "kek-bgc1",
+                "kek-bgc2",
+                "kek-bgc3",
+                "kek-bgc5",
+                "kek-bgc4",
+            ],
+            start() {
+                this.makeElementsDraggable();
+                eventManager.on("ui.partyframes", this.handlePartyframes, this);
+                eventManager.on("ui.chatPanel", this.handleChatPanel, this);
+                eventManager.on("ui.targetframes", this.handleTargetframes, this);
+                eventManager.on("ui.partyGrid", this.handlePartyGrid, this);
+                eventManager.on("ui.uftarget", this.handleTargetGrid, this);
+                eventManager.on("ui.ufplayer", this.handleTargetGrid, this);
+                eventManager.on("ui.skillbar", this.handleSkillbar, this);
+                eventManager.on("ui.uftarget", this.handleUftargetMutations, this)
+                eventManager.on("click.lockUI", this.toggleLockUI, this);
+                eventManager.on("click.toggleColors", this.toggleColorize, this)
+                eventManager.on("click.importGUI", this.handleImportUI, this)
+                eventManager.on("click.exportGUI", this.handleExportUI, this)
+                eventManager.on("click.resetGUI", this.handleResetUI, this)
+            },
+            stop() {
+                eventManager.off("ui.partyframes", this.handlePartyframes, this);
+                eventManager.off("ui.chatPanel", this.handleChatPanel, this);
+                eventManager.off("ui.targetframes", this.handleTargetframes, this);
+                eventManager.off("ui.partyGrid", this.handlePartyGrid, this);
+                eventManager.off("ui.uftarget", this.handleTargetGrid, this);
+                eventManager.off("ui.ufplayer", this.handleTargetGrid, this);
+                eventManager.off("ui.skillbar", this.handleSkillbar, this);
+                eventManager.off("ui.uftarget", this.handleUftargetMutations, this)
+                eventManager.off("click.lockUI", this.toggleLockUI, this);
+                eventManager.off("click.toggleColors", this.toggleColorize, this)
+                eventManager.off("click.importGUI", this.handleImportUI, this)
+                eventManager.off("click.exportGUI", this.handleExportUI, this)
+                eventManager.off("click.resetGUI", this.handleResetUI, this)
+                eventManager.off("ui.sysbtnbar", this.addBtn, this)
+                if (this.lockBtn) {
+                    this.lockBtn.remove()
+                    this.lockBtn = null
+                }
+            },
+            lockBtn: null,
+            addBtn(sysbtnbar) {
+                sysbtnbar = sysbtnbar.element
+                const lockBtn = this.createBtn("Lck🔒", "Lock UI", this.handleLockBtn.bind(this));
+
+                this.lockBtn = lockBtn
+
+                addSysbtn(sysbtnbar, lockBtn)
+            },
+            handleLockBtn(button) {
+                if (this.state._lock) {
+                    button.classList.add("textgreen")
+                    button.classList.remove("textsecondary")
+                } else {
+                    button.classList.remove("textgreen")
+                    button.classList.add("textsecondary")
+                }
+                button.addEventListener("click", () => {
+                    this.toggleLockUI()
+                    if (this.state._lock) {
+                        button.classList.add("textgreen")
+                        button.classList.remove("textsecondary")
+                    } else {
+                        button.classList.remove("textgreen")
+                        button.classList.add("textsecondary")
+                    }
+                })
+            },
+            createBtn(text, title, handleFunc) {
+                const button = element("div", {
+                    className: "btn sm border dark textsecondary",
+                    textContent: text,
+                    tooltip: title,
+                    style: "padding-left: 3px; padding-right: 3px; margin: 2px;"
+                }).element
+
+                handleFunc(button)
+
+                return button
+            },
+            toggleLockUI() {
+                this.state._lock ^= 1
+            },
+            toggleColorize() {
+                this.state._color = !this.state._color;
+                const grids = [...document.querySelectorAll(".partyframes .grid, #ufplayer, #uftarget")];
+                if (this.state._color) return void grids.forEach(g => g.closest(".partyframes") ? this.handlePartyGrid({ element: g }) : this.colorizeGrid(g));
+                grids.forEach(g => {
+                    g.closest(".partyframes") && (g.style.gridTemplate = "");
+                    const bar = g.querySelector(".progressBar");
+                    bar && this.gradientNames.forEach(c => bar.classList.remove(c));
+                    const ic = g.querySelector(".iconcontainer");
+                    ic && (ic.style.display = "");
+                });
+            },
+            partyColors: {
+                "kek-bgc0": {
+                    top: ["#5a3816", 0],
+                    middle: ["#70563c", 50],
+                    bottom: ["#8B6D4D", 100],
+                },
+                "kek-bgc1": {
+                    top: ["#11698d", 0],
+                    middle: ["#0992cc", 49],
+                    bottom: ["#159cd4", 100],
+                },
+                "kek-bgc2": {
+                    top: ["#76b935", 0],
+                    middle: ["#76c134", 50],
+                    bottom: ["#79c232", 100],
+                },
+                "kek-bgc3": {
+                    top: ["#20367f", 0],
+                    middle: ["#2644a7", 50],
+                    bottom: ["#3859c7", 100],
+                },
+                "kek-bgc4": {
+                    top: ["#2ba71e", 0],
+                    middle: ["#0fce00", 49],
+                    bottom: ["#20b611", 100],
+                },
+                "kek-bgc5": {
+                    top: ["#9f0707", 0],
+                    middle: ["#c62527", 49],
+                    bottom: ["#F42929", 100],
+                },
+            },
+            chatColors: {
+                textglobal: "#ffcb9d",
+                textnotice: "#9de74d",
+                textparty: "#2ed3f6",
+                textfaction: "#f68e7a",
+                textclan: "#de8b09",
+                textsystem: "#4de751",
+                textto: "#ef3eff",
+                textfrom: "#ef3eff",
+            },
+            makeElementsDraggable() {
+                for (let name in this.state._transform) {
+                    const transform = this.state._transform[name];
+
+                    if (name == "chatPanel") {
+                        eventManager.on(`ui.${name}`, (element) => {
+                            makeDraggable(element.element.parentNode, transform);
+                        });
+                    } else {
+                        eventManager.on(`ui.${name}`, (element) => {
+                            makeDraggable(element.element, transform);
+                        });
+                    }
+                }
+            },
+
+            createInputParty(placeholder, prop) {
+                const handleInputField = () => {
+                    let inputValue = parseInt(inputField.value);
+                    if (inputValue > 50) {
+                        inputField.value = 50;
+                    }
+
+                    if (inputValue < 1) {
+                        inputField.value = 1;
+                    }
+
+                    inputValue = parseInt(inputField.value);
+
+                    this.state._configs.partyframes[prop] = inputValue;
+                    this.updatePartyStyle();
+                };
+                const inputField = document.createElement("input");
+                inputField.placeholder = placeholder;
+                inputField.title = `${placeholder}`;
+                inputField.style.width = "70px";
+                inputField.style.height = "40px";
+                inputField.type = "number";
+                inputField.value = this.state._configs.partyframes[prop] ?? "";
+                inputField.classList.add("kek-ui-input");
+
+                inputField.style.display = "none";
+
+                inputField.addEventListener("input", handleInputField);
+                return inputField;
+            },
+
+            handlePartyframes(partyframes) {
+                partyframes = partyframes.element
+                this.updatePartyStyle();
+                const buffPositionBtn = document.createElement("div");
+                buffPositionBtn.textContent = "Change Buff Position";
+                buffPositionBtn.addEventListener("click", () => {
+                    this.toggleBuffPosition()
+                });
+                buffPositionBtn.title = "Click to change buff orientation";
+                buffPositionBtn.style.zIndex = "1";
+                buffPositionBtn.classList.add(
+                    "horizontal-btn",
+                    "kek-ui-btn",
+                    "btn",
+                    "black",
+                    "textsecondary"
+                );
+                buffPositionBtn.style.marginRight = "10px";
+
+
+                const scaleBtn = document.createElement("div");
+                scaleBtn.title = "Hold and Drag to change size";
+                scaleBtn.textContent = "Change Size";
+                scaleBtn.classList.add(
+                    "scale-btn-party",
+                    "btn",
+                    "black",
+                    "textsecondary",
+                    "kek-ui-btn"
+                );
+                scaleBtn.style.zIndex = "1";
+                scaleBtn.style.marginRight = "10px";
+
+                makeScaleable(partyframes, scaleBtn, this.state._transform.partyframes);
+
+                const partyColorButton = document.createElement("div");
+                partyColorButton.textContent = "Colors";
+                partyColorButton.style.marginRight = "10px";
+                partyColorButton.style.zIndex = "1";
+                partyColorButton.title = "Click to change party colors";
+                partyColorButton.addEventListener("click", (e) => {
+                    if (e.target === partyColorButton) {
+                        this.openPartyColorCustomization(e);
+                    }
+                });
+                partyColorButton.classList.add(
+                    "partyColorButton",
+                    "kek-ui-btn",
+                    "btn",
+                    "black",
+                    "textsecondary"
+                );
+
+                scaleBtn.style.display = "none";
+                buffPositionBtn.style.display = "none";
+                partyColorButton.style.display = "none";
+
+                if (!partyframes.querySelector(".kek-ui-input")) {
+                    const playerPerRowInput = this.createInputParty(
+                        "Player Per Row",
+                        "playerPerRow"
+                    );
+                    const buffSizeInput = this.createInputParty("Party Buff Size", "buffSize");
+                    const buffTextSizeInput = this.createInputParty(
+                        "Party Buff Stack Text Size",
+                        "buffTextSize"
+                    );
+                    const gridGapInput = this.createInputParty("Grid Space", "gridGap");
+
+                    const inputContainer = document.createElement("div");
+                    inputContainer.style.display = "flex";
+                    inputContainer.style.left = "10px";
+                    inputContainer.style.top = "-50px";
+                    inputContainer.style.position = "absolute";
+                    inputContainer.classList.add("ignoreScale");
+                    inputContainer.classList.add("inputContainerKEK");
+                    inputContainer.appendChild(partyColorButton);
+                    inputContainer.appendChild(buffPositionBtn);
+                    inputContainer.appendChild(scaleBtn);
+                    inputContainer.appendChild(playerPerRowInput);
+                    inputContainer.appendChild(buffSizeInput);
+                    inputContainer.appendChild(buffTextSizeInput);
+                    inputContainer.appendChild(gridGapInput);
+
+                    partyframes.insertBefore(inputContainer, partyframes.firstChild);
+                }
+
+                const grids = partyframes.children
+                for (let grid of grids) {
+                    if (!grid.classList.contains("grid")) continue
+                    this.handlePartyGrid({ element: grid })
+                }
+            },
+
+            handleRightSpanMutations(node) {
+                const rightSpan = node.querySelector("span.right");
+                if (rightSpan && !rightSpan.classList.contains("mutationObserving")) {
+                    let prevText = rightSpan.textContent;
+                    const rightSpanObserver = new MutationObserver(() => {
+                        if (
+                            prevText.trim().toLowerCase() == "offline" ||
+                            prevText.trim().toLowerCase() == "dead"
+                        ) {
+                            const grid = rightSpan.closest(".grid");
+                            this.colorizeGrid(grid);
+                        }
+                        prevText = rightSpan.textContent;
+                    });
+
+                    rightSpanObserver.observe(rightSpan, {
+                        characterData: true,
+                        attributes: false,
+                        childList: false,
+                        subtree: true,
+                    });
+                    rightSpan.classList.add("mutationObserving");
+                }
+            },
+
+            handleUftargetMutations(uftarget) {
+                uftarget = uftarget.element
+                if (uftarget && !uftarget.classList.contains("mutationObserving")) {
+                    const classIcon = uftarget.querySelector(".icon")
+                    const handleMutation = (mutationsList, observer) => {
+                        for (const mutation of mutationsList) {
+                            if (mutation.type === "attributes") {
+                                const target = mutation.target
+                                if (target.classList.contains("pclass")) {
+                                    this.colorizeGrid(uftarget)
+                                }
+                            }
+                        }
+                    }
+                    const uftargetObserver = new MutationObserver(handleMutation);
+
+                    uftargetObserver.observe(classIcon, { attributes: true })
+                    uftarget.classList.add("mutationObserving")
+                }
+            },
+
+            copyArticleSender(article) {
+                const senderElement = article.querySelector(".name");
+                const copySender = senderElement.textContent;
+
+                if (copySender) {
+                    navigator.clipboard
+                        .writeText(copySender)
+                        .then(() =>
+                            console.log("Article sender copied to clipboard:", copySender)
+                        )
+                        .catch((error) => console.error("Copy failed:", error));
+                }
+            },
+
+            copyArticleContent(article) {
+                const contentSpan = article.querySelector(".content");
+                const copyContent = contentSpan.nextElementSibling.textContent;
+                if (copyContent) {
+                    navigator.clipboard
+                        .writeText(copyContent)
+                        .catch((error) => console.error("Copy failed:", error));
+                }
+            },
+            getPartyColors() {
+                return this.state._configs.partyframes.colors;
+            },
+            setPartyColors(colors) {
+                this.state._configs.partyframes.colors = colors;
+            },
+
+            updatePartyStyle() {
+                const partyColors = this.getPartyColors();
+
+                const partyframes = document.querySelector(".partyframes");
+                if (!partyframes) return;
+                const pc = this.state._configs.partyframes;
+                isNum(pc.playerPerRow) && (partyframes.style.gridTemplateColumns = `repeat(${pc.playerPerRow}, auto)`);
+                isNum(pc.gridGap) && (partyframes.style.gap = `${pc.gridGap}px`);
+
+                const grids = partyframes.children
+                for (let grid of grids) {
+                    if (!grid.classList.contains("grid")) continue
+                    this.handleBuffarray(grid)
+                }
+                const styleString = Object.entries(partyColors)
+                    .map(([key, values]) => {
+                        const [topColor, topPercentage] = values.top;
+                        const [middleColor, middlePercentage] = values.middle;
+                        const [bottomColor, bottomPercentage] = values.bottom;
+
+                        return `
+                .${key} {
+                background: linear-gradient(0deg, ${topColor} ${topPercentage}%, ${middleColor} ${middlePercentage}%, ${bottomColor} ${bottomPercentage}%);
+                }
+                `;
+                    })
+                    .join("\n");
+
+                const existingStyleTag = document.getElementById("partyStyleKEK");
+                if (existingStyleTag) {
+                    existingStyleTag.remove();
+                }
+
+                const styleTag = document.createElement("style");
+                styleTag.id = "partyStyleKEK";
+                styleTag.classList.add("ignoreScale");
+                styleTag.textContent = styleString;
+                document.body.insertBefore(styleTag, document.body.firstChild);
+            },
+
+            updateTargetStyle() {
+                const targetframes = document.querySelector(".targetframes")
+                if (!targetframes) return;
+                const grids = targetframes.children
+                for (let grid of grids) {
+                    if (!grid.classList.contains("grid")) continue
+                    this.handleBuffarray(grid)
+                }
+            },
+
+            toggleBuffPosition() {
+                this.state._configs.partyframes.buffPosition = this.state._configs.partyframes.buffPosition == 0 ? 1 : 0
+                const partyframes = document.querySelector(".partyframes")
+                const grids = partyframes.children
+                for (let grid of grids) {
+                    if (!grid.classList.contains("grid")) continue
+                    this.handleBuffarray(grid)
+                }
+            },
+
+            getClassName(idx) {
+                return {
+                    0: "Warrior",
+                    1: "Mage",
+                    2: "Archer",
+                    3: "Shaman",
+                    4: "Wardens/Conjurer",
+                    5: "Enemy/Monster",
+                }[idx];
+            },
+            openPartyColorCustomization(e) {
+                const existingUI = document.querySelector(".party-color-customizationKEK");
+                if (existingUI) {
+                    existingUI.parentNode.remove();
+                    return;
+                }
+
+                const partyColors = this.getPartyColors();
+
+                const partyColorButton = document.querySelector(".partyColorButton");
+                const mainContainer = document.createElement("div");
+                mainContainer.className = "widow panel-black border black";
+                const colorCustomizationUI = document.createElement("div");
+                colorCustomizationUI.className =
+                    "party-color-customizationKEK panel-black bar";
+                colorCustomizationUI.style.position = "absolute";
+                colorCustomizationUI.style.display = "grid";
+                colorCustomizationUI.style.gridTemplateColumns = "repeat(1, auto)";
+                colorCustomizationUI.style.top = partyColorButton.offsetTop - 300 + "px";
+                colorCustomizationUI.style.left =
+                    partyColorButton.offsetLeft + partyColorButton.offsetWidth + 10 + "px";
+
+                for (const key in partyColors) {
+                    const flexContainer = document.createElement("div");
+                    flexContainer.style.display = "flex";
+                    flexContainer.style.alignItems = "center";
+                    const colorItem = document.createElement("div");
+                    colorItem.className = "color-item-party btn sm dark textsecondary";
+                    const classIdx = key.split("bgc")[1];
+                    colorItem.textContent = this.getClassName(classIdx);
+
+                    const topColorPicker = this.createColorPicker(
+                        "Top Color",
+                        "top",
+                        partyColors[key].top[0],
+                        (value) => {
+                            this.handlePartyColorChange(key, "top", value);
+                        }
+                    );
+
+                    const middleColorPicker = this.createColorPicker(
+                        "Middle Color",
+                        "middle",
+                        partyColors[key].middle[0],
+                        (value) => {
+                            this.handlePartyColorChange(key, "middle", value);
+                        }
+                    );
+
+                    const bottomColorPicker = this.createColorPicker(
+                        "Bottom Color",
+                        "bottom",
+                        partyColors[key].bottom[0],
+                        (value) => {
+                            this.handlePartyColorChange(key, "bottom", value);
+                        }
+                    );
+
+                    const topPercentageInput = this.createPercentageInput(
+                        key,
+                        "top",
+                        partyColors[key].top[1]
+                    );
+                    const middlePercentageInput = this.createPercentageInput(
+                        key,
+                        "middle",
+                        partyColors[key].middle[1]
+                    );
+                    const bottomPercentageInput = this.createPercentageInput(
+                        key,
+                        "bottom",
+                        partyColors[key].bottom[1]
+                    );
+                    const dummyDiv = document.createElement("div");
+                    const dummyContainer = document.createElement("div");
+                    dummyContainer.className = "bar  svelte-i7i7g5";
+                    dummyDiv.classList.add("progressBar", `kek-bgc${classIdx}`);
+                    dummyDiv.style.height = "50px";
+                    dummyDiv.style.width = "120px";
+                    dummyContainer.style.marginLeft = "20px";
+                    const dummyLeft = document.createElement("span");
+                    dummyLeft.classList.add("left");
+                    dummyLeft.textContent = "Dummy";
+                    dummyLeft.style.marginLeft = "5px";
+                    const dummyRight = document.createElement("span");
+                    dummyRight.classList.add("right", "svelte-i7i7g5");
+                    dummyRight.textContent = "0/0";
+
+                    dummyDiv.appendChild(dummyLeft);
+                    dummyDiv.appendChild(dummyRight);
+
+                    colorItem.style.width = "150px";
+                    colorItem.style.padding = "10px";
+
+                    dummyContainer.appendChild(dummyDiv);
+
+                    flexContainer.appendChild(colorItem);
+                    flexContainer.appendChild(topColorPicker);
+                    topColorPicker.style.margingLeft = "5px";
+                    flexContainer.appendChild(topPercentageInput);
+                    flexContainer.appendChild(middleColorPicker);
+                    flexContainer.appendChild(middlePercentageInput);
+                    flexContainer.appendChild(bottomColorPicker);
+                    flexContainer.appendChild(bottomPercentageInput);
+                    flexContainer.appendChild(dummyContainer);
+                    flexContainer.style.padding = "5px";
+                    colorCustomizationUI.appendChild(flexContainer);
+                }
+                const resetBtn = document.createElement("button");
+                resetBtn.classList.add("btn", "black", "textsecondary");
+                resetBtn.textContent = "Reset";
+                resetBtn.addEventListener("click", () => {
+                    this.setPartyColors(this.partyColors);
+                    this.openPartyColorCustomization();
+                    this.updatePartyStyle();
+                });
+                colorCustomizationUI.appendChild(resetBtn);
+                mainContainer.appendChild(colorCustomizationUI);
+                colorCustomizationUI.style.zIndex = 20;
+                e.target.parentNode.appendChild(mainContainer);
+            },
+
+            handlePartyColorChange(key, section, value) {
+                const partyColors = this.getPartyColors();
+                partyColors[key][section][0] = value;
+                this.setPartyColors(partyColors);
+            },
+
+            createColorPicker(title, type, initialValue, eventHandler) {
+                const colorPicker = document.createElement("input");
+                colorPicker.type = "color";
+                colorPicker.title = title;
+                colorPicker.style.height = "35px";
+                colorPicker.style.width = "35px";
+                colorPicker.value = initialValue;
+                colorPicker.style.flex = 1;
+                colorPicker.addEventListener("input", (event) => {
+                    event.stopPropagation();
+                    eventHandler(event.target.value);
+                    this.updatePartyStyle();
+                });
+
+                return colorPicker;
+            },
+            createPercentageInput(key, section, value) {
+                const percentageInput = document.createElement("input");
+                percentageInput.type = "number";
+                percentageInput.placeholder = "Percentage";
+                percentageInput.value = value;
+                percentageInput.title = "Percentage value";
+                percentageInput.style.width = "45px";
+                percentageInput.style.flex = 1;
+                percentageInput.style.height = "35px";
+                percentageInput.addEventListener("input", (event) => {
+                    event.stopPropagation();
+                    let inputValue = parseInt(event.target.value);
+
+                    if (inputValue < 0) {
+                        inputValue = 0;
+                    } else if (inputValue > 100) {
+                        inputValue = 100;
+                    }
+
+                    percentageInput.value = inputValue;
+
+                    this.handlePartyPercentageChange(key, section, inputValue);
+                });
+                return percentageInput;
+            },
+
+            handlePartyPercentageChange(key, section, value) {
+                const partyColors = this.getPartyColors();
+                partyColors[key][section][1] = parseInt(value);
+                this.setPartyColors(partyColors);
+            },
+            openChatColorCustomization(e) {
+                const existingCustomizationPanel = document.querySelector(
+                    ".chat-color-customizationKEK"
+                );
+
+                if (existingCustomizationPanel) {
+                    existingCustomizationPanel.remove();
+                    return;
+                }
+                const chatColors = this.getChatColors();
+
+                const colorCustomizationUI = document.createElement("div");
+                colorCustomizationUI.className = "chat-color-customizationKEK panel-black";
+                colorCustomizationUI.style.position = "absolute";
+                colorCustomizationUI.style.display = "grid";
+                colorCustomizationUI.style.gridTemplateColumns = "repeat(2, auto)";
+                colorCustomizationUI.style.top = chat.offsetTop - 400 + "px";
+                colorCustomizationUI.style.left = chat.offsetLeft + "px";
+
+                const resetBtn = document.createElement("button");
+                const resetDiv = document.createElement("div");
+                resetBtn.className = "btn sm dark textsecondary";
+                resetBtn.textContent = "Reset";
+                resetBtn.addEventListener("click", () => {
+                    this.setChatColors(this.chatColors);
+                    this.openChatColorCustomization();
+                    this.updateChatStyle();
+                });
+                colorCustomizationUI.appendChild(resetBtn);
+                colorCustomizationUI.appendChild(resetDiv);
+                for (const key in chatColors) {
+                    const colorItem = document.createElement("div");
+                    colorItem.className = "color-item";
+                    colorItem.textContent = key.split("text")[1].toUpperCase();
+
+                    const colorPicker = document.createElement("input");
+                    colorPicker.type = "color";
+                    colorPicker.value = chatColors[key];
+                    colorPicker.addEventListener("input", (event) => {
+                        event.stopPropagation();
+                        this.handleChatColorChange(key, event.target.value);
+                    });
+
+                    colorItem.style.width = "100px";
+                    colorItem.style.padding = "10px";
+                    colorPicker.style.width = "30px";
+                    colorPicker.style.height = "30px";
+                    colorCustomizationUI.appendChild(colorItem);
+                    colorCustomizationUI.appendChild(colorPicker);
+                }
+                colorCustomizationUI.style.zIndex = 2;
+                e.target.appendChild(colorCustomizationUI);
+            },
+
+            handleChatColorChange(key, color) {
+                const chatColors = this.getChatColors();
+                chatColors[key] = color;
+                this.setChatColors(chatColors);
+                this.updateChatStyle();
+            },
+
+            getChatColors() {
+                return this.state._configs.chatPanel.colors;
+            },
+
+            setChatColors(chatColors) {
+                this.state._configs.chatPanel.colors = chatColors;
+            },
+
+            createInputChat(placeholder, value, type = "number") {
+                const input = document.createElement("input");
+                input.type = type;
+                input.className = "kek-ui-input";
+                input.placeholder = placeholder;
+                input.title = `${placeholder}`;
+                input.value = value || "";
+                return input;
+            },
+
+            handleInputChangeChat(prop) {
+                return (event) => {
+                    this.state._configs.chatPanel = this.state._configs.chatPanel || {};
+
+                    const inputValue = event.target.value;
+                    this.state._configs.chatPanel[prop] = inputValue;
+                    this.updateChatStyle();
+                };
+            },
+
+            updateChatStyle() {
+
+
+
+
+
+            },
+            positionOverChat(input) {
+                const chatParentRect = chat.parentNode.getBoundingClientRect();
+                const chatRect = chat.getBoundingClientRect();
+                const offsetTop = 40;
+                input.style.position = "absolute";
+                input.style.left = chatRect.left - chatParentRect.left + "px";
+                input.style.top = chatRect.top - chatParentRect.top - offsetTop + "px";
+            },
+
+            handleChatPanel() {},
+
+            handleTargetframes(targetframes) {
+                targetframes = targetframes.element
+                const scaleBtnPlayer = document.createElement("div");
+                scaleBtnPlayer.textContent = "Change Size";
+                scaleBtnPlayer.title = "Hold and Drag to change Size";
+                scaleBtnPlayer.classList.add("scale-btn-player");
+                scaleBtnPlayer.classList.add("kek-ui-btn", "btn", "black", "textsecondary");
+                scaleBtnPlayer.style.display = "none";
+
+                makeScaleable(
+                    targetframes,
+                    scaleBtnPlayer,
+                    this.state._transform.targetframes
+                );
+
+
+                const buffSizeInput = this.createInputTarget("Buff Size", "buffSize");
+                const buffTextSizeInput = this.createInputTarget(
+                    "Buff Text Size",
+                    "buffTextSize"
+                );
+
+                const inputContainer = document.createElement("div");
+                inputContainer.style.display = "flex";
+                inputContainer.style.left = "10px";
+                inputContainer.style.top = "-50px";
+                inputContainer.style.position = "absolute";
+                inputContainer.style.zIndex = 1;
+                inputContainer.classList.add("ignoreScale");
+                inputContainer.classList.add("inputContainerKEK");
+                scaleBtnPlayer.style.flex = 1;
+                buffSizeInput.style.flex = 1;
+                buffTextSizeInput.style.flex = 1;
+                inputContainer.appendChild(scaleBtnPlayer);
+                inputContainer.appendChild(buffSizeInput);
+                inputContainer.appendChild(buffTextSizeInput);
+
+                setTimeout(() => {
+                    const ufplayer = document.querySelector("#ufplayer");
+                    ufplayer.insertBefore(inputContainer, ufplayer.firstChild);
+                }, 300);
+            },
+
+            createInputTarget(placeholder, prop) {
+                const inputField = document.createElement("input");
+                inputField.placeholder = placeholder;
+                inputField.style.width = "120px";
+                inputField.style.height = "40px";
+                inputField.title = `${placeholder}`;
+                inputField.type = "number";
+                inputField.value = this.state._configs.targetframes[prop] ?? "";
+                inputField.classList.add("kek-ui-input");
+
+                inputField.style.display = "none";
+
+                const handleInputField = () => {
+                    let inputValue = parseInt(inputField.value);
+
+                    if (inputValue > 50) {
+                        inputField.value = 50;
+                    }
+
+                    if (inputValue < 1) {
+                        inputField.value = 1;
+                    }
+
+                    inputValue = parseInt(inputField.value);
+                    this.state._configs.targetframes[prop] = inputValue;
+                    this.updateTargetStyle()
+                };
+
+                inputField.addEventListener("input", handleInputField);
+                return inputField;
+            },
+
+            updateSkillbarStyle(skillbar) {
+                const sc = this.state._configs.skillbar;
+                if (isNum(sc.slotSize)) {
+                    for (const slot of skillbar.querySelectorAll(".slot")) slot.style.height = slot.style.width = sc.slotSize + "px";
+                    const old = document.querySelector("#skillbarStyle");
+                    old && old.remove();
+                    skillbar.insertBefore(element("style", {
+                        textContent: `#skillbar .overlay img{height:${sc.slotSize}px;width:${sc.slotSize}px}`,
+                        id: "skillbarStyle"
+                    }).element, skillbar.firstChild);
+                }
+                isNum(sc.skillsPerRow) && (skillbar.style.gridAutoRows = "initial", skillbar.style.gridAutoColumns = "unset", skillbar.style.gridAutoFlow = "dense", skillbar.style.gridTemplateColumns = `repeat(${sc.skillsPerRow}, auto)`);
+            },
+            createInputSkillbar(placeholder, prop, skillbar) {
+                const inputField = document.createElement("input");
+                inputField.placeholder = placeholder;
+                inputField.style.width = "120px";
+                inputField.style.height = "40px";
+                inputField.title = `${placeholder}`;
+                inputField.type = "number";
+                inputField.value = this.state._configs.skillbar[prop] ?? "";
+                inputField.classList.add("kek-ui-input");
+
+                inputField.style.display = "none";
+
+                const handleInputField = () => {
+                    let inputValue = parseInt(inputField.value);
+
+                    if (inputValue > 50) {
+                        inputField.value = 50;
+                    }
+
+                    if (inputValue < 1) {
+                        inputField.value = 1;
+                    }
+
+                    inputValue = parseInt(inputField.value);
+                    this.state._configs.skillbar[prop] = inputValue;
+                    this.updateSkillbarStyle(skillbar);
+                };
+
+                inputField.addEventListener("input", handleInputField);
+                return inputField;
+            },
+
+            handleTargetGrid(grid) {
+                grid = grid.element
+                const tt = this.state._transform.targetframes;
+                let bar = grid.querySelector(".bar");
+                if (bar && isNum(tt.width) && isNum(tt.height)) {
+                    bar.style.width = tt.width + "px";
+                    bar.style.height = tt.height + "px";
+                }
+                this.colorizeGrid(grid);
+                this.handleBuffarray(grid)
+            },
+
+            handlePartyGrid(grid) {
+                grid = grid.element
+                const pt = this.state._transform.partyframes, sized = isNum(pt.width) && isNum(pt.height);
+                sized && (grid.style.width = pt.width + "px", grid.style.height = pt.height + "px");
+                if (this.state._color) grid.style.gridTemplate = 'none';
+                let bar = grid.querySelector(".bar");
+                if (bar && sized) {
+                    bar.style.width = pt.width + "px";
+                    bar.style.height = pt.height + "px";
+                }
+
+                this.colorizeGrid(grid);
+                this.handleRightSpanMutations(grid)
+                this.handleBuffarray(grid)
+            },
+
+            colorizeGrid(grid) {
+                if (this.state._color == false) {
+                    return
+                };
+                const iconContainer = grid.querySelector(".iconcontainer");
+                if (iconContainer) {
+                    const img = iconContainer.querySelector("img");
+                    if (img) {
+                        let classIdx = getClass(img.src);
+                        if (!classIdx) classIdx = 5
+                        const hpBar = grid.querySelector(".progressBar");
+                        if (hpBar) {
+                            this.gradientNames.forEach((className) => {
+                                hpBar.classList.remove(className);
+                            });
+                            hpBar.classList.add(`kek-bgc${classIdx}`);
+                            iconContainer.style.display = "none";
+                        }
+                    }
+                }
+            },
+
+            handleSkillbar(skillbar) {
+                skillbar = skillbar.element
+                this.updateSkillbarStyle(skillbar);
+                const container = document.createElement("div");
+                container.style.display = "flex";
+                container.style.position = "absolute";
+                container.style.left = "10px";
+                container.style.top = "-50px";
+                const perRowInput = this.createInputSkillbar(
+                    "Skills Per Row",
+                    "skillsPerRow",
+                    skillbar
+                );
+                const sizeInput = this.createInputSkillbar("Skill Icon Size", "slotSize", skillbar);
+
+                container.appendChild(sizeInput);
+                container.appendChild(perRowInput);
+
+                skillbar.appendChild(container);
+            },
+
+            handleBuffarray(grid) {
+                if (grid.id == "ufplayer" || grid.id == "uftarget") {
+                    this.buffArrayResizing(grid)
+                } else {
+                    this.buffArrayResizing(grid)
+                    this.repositionBuffarray(grid)
+                }
+            },
+
+            repositionBuffarray(grid) {
+                let offset;
+                let state = this.state._configs.partyframes.buffPosition
+                if (state !== 0 && state !== 1) return;
+                const buffarray = grid.querySelector('.buffarray');
+                if (buffarray) {
+                    let buffSize
+                    if (buffarray && state == 0) {
+                        buffarray.style.position = 'absolute';
+                        buffSize = this.state._configs.partyframes.buffSize || 17
+                        const parent = grid.parentNode
+                        if (parent.style.height) {
+                            offset = 1 * parseInt(parent.style.height.split("px")[0]) - buffSize
+                        } else {
+                            offset = -1 * buffSize
+                        }
+
+                        buffarray.style.top = offset + "px";
+                        buffarray.style.left = '0';
+                    } else if (buffarray && state == 1) {
+                        buffarray.style.position = '';
+                        buffarray.style.top = '';
+                        buffarray.style.left = '';
+                    }
+                }
+            },
+
+            buffArrayResizing(grid) {
+                const buffarray = grid.querySelector(".buffarray");
+                if (!(buffarray instanceof HTMLElement)) return;
+                const own = buffarray.parentNode.parentNode.id == "ufplayer" || buffarray.parentNode.parentNode.id == "uftarget";
+                const cfg = () => own ? this.state._configs.targetframes : this.state._configs.partyframes;
+                const { buffSize: iconSize, buffTextSize: fontSize } = cfg();
+                if (!isNum(iconSize) && !isNum(fontSize)) return;
+                own || (buffarray.style.pointerEvents = "none");
+                buffarray.style.margin = "0px";
+                const fit = icon => {
+                    const sz = cfg().buffSize;
+                    isNum(sz) && (icon.style.maxWidth = sz + "px");
+                };
+                buffarray.querySelectorAll(".icon").forEach(fit);
+                let style = buffarray.querySelector("style.buffTextSize");
+                style || (style = document.createElement("style"), style.classList.add("buffTextSize"), buffarray.insertBefore(style, buffarray.firstChild));
+                const scope = own ? "" : ".partyframes ";
+                style.textContent = (isNum(fontSize) ? `${scope}.stacks.svelte-1nn7wcb{font-size:${fontSize}px}` : "") + (isNum(iconSize) ? `${scope}.buffarray .overlay img{height:${iconSize}px;width:${iconSize}px}` : "");
+                if (!buffarray.classList.contains("mutationObserving")) {
+                    new MutationObserver(list => {
+                        for (const m of list)
+                            for (const node of m.addedNodes) {
+                                const icon = node instanceof HTMLElement && node.querySelector(".icon");
+                                icon && fit(icon);
+                            }
+                    }).observe(buffarray, { childList: !0 });
+                    buffarray.classList.add("mutationObserving");
+                }
+            },
+            handleExportUI(event) {
+                const menu = event.target
+                if (menu.classList.contains("choice-item") && !menu.classList.contains("inputActiveKEK")) {
+                    menu.classList.add("inputActiveKEK")
+                    const guiState = stateManager.getModState(this.name)
+
+                    const presetSelect = element("select").css("btn sm grey").on("input", e => {
+                        const profileName = e.target.value
+                        const propsString = JSON.stringify(guiState[profileName])
+                        presetSelect.remove()
+                        menu.classList.remove("inputActiveKEK")
+                        navigator.clipboard.writeText(propsString).then(() => {
+                            const info = element("div").css("textprimary title").text(`${profileName}'s profile in clipboard!`)
+                            menu.appendChild(info.element)
+                            setTimeout(() => {
+                                info.remove()
+                            }, 2000)
+                        }).catch((error) => {
+                            console.error("Error copying to clipboard:", error)
+                        })
+                    })
+
+                    presetSelect.add(element("option").text("--- select profile ---"))
+                    for (const presetName in guiState) {
+                        if (!presetName.startsWith("_")) {
+                            const option = element("option").text(presetName)
+                            presetSelect.add(option)
+                        }
+                    }
+                    menu.appendChild(presetSelect.element)
+                }
+            },
+
+            handleImportUI(event) {
+
+                const target = event.target
+                if (target.classList.contains("choice-item") && !target.classList.contains("inputActiveKEK")) {
+                    target.classList.add("inputActiveKEK")
+                    const container = document.createElement('div');
+
+                    const textarea = document.createElement('textarea');
+                    textarea.placeholder = 'Paste your configuration here...';
+                    textarea.style.width = '300px';
+                    textarea.style.height = '150px';
+
+                    const importButton = document.createElement('button');
+                    importButton.className = "btn sm dark";
+                    const importSpan = document.createElement("span");
+                    importSpan.classList.add("textsecondary");
+                    importSpan.textContent = "Import";
+
+                    const importFailSpan = document.createElement("span");
+                    importFailSpan.classList.add("textsecondary");
+                    importFailSpan.textContent = "Import Failed!";
+
+                    const importSuccessSpan = document.createElement("span");
+                    importSuccessSpan.classList.add("textsecondary");
+                    importSuccessSpan.textContent = "Import Success!";
+
+                    importButton.appendChild(importSpan);
+                    importButton.style.padding = "10px";
+                    importButton.style.height = ""
+
+                    event.target.appendChild(textarea);
+                    event.target.appendChild(importButton);
+
+                    const removeDelay = 1000
+                    importButton.addEventListener('click', () => {
+                        const importData = textarea.value.trim();
+
+
+                        if (!importData) {
+                            textarea.remove()
+                            importButton.innerHTML = importFailSpan.outerHTML
+
+                            setTimeout(() => {
+                                importButton.remove()
+                                target.classList.remove("inputActiveKEK")
+                            }, removeDelay);
+                            return;
+                        }
+
+                        try {
+                            const importedState = JSON.parse(importData);
+                            console.log(importedState)
+                            if (importedState && typeof importedState === 'object') {
+                                this.state = importedState;
+
+                                console.log('Configuration imported successfully.');
+
+                                importButton.innerHTML = importSuccessSpan.outerHTML
+                                textarea.remove()
+                                setTimeout(() => {
+                                    importButton.remove()
+                                    target.classList.remove("inputActiveKEK")
+                                }, removeDelay);
+                                window.location.reload()
+
+                            } else {
+                                textarea.remove()
+                                importButton.innerHTML = importFailSpan.outerHTML
+
+
+                                setTimeout(() => {
+                                    importButton.remove()
+                                    target.classList.remove("inputActiveKEK")
+                                }, removeDelay);
+
+                                console.log("NOT AN OBJECT");
+                            }
+                        } catch (error) {
+                            textarea.remove()
+                            importButton.innerHTML = importFailSpan.outerHTML
+
+
+                            setTimeout(() => {
+                                importButton.remove()
+                                target.classList.remove("inputActiveKEK")
+                            }, removeDelay);
+
+                            console.error('Error parsing or importing configuration:', error);
+                        }
+                    });
+                }
+            },
+
+            handleResetUI(event) {
+                this.state = blankState()
+                event.target.textContent = "Success!"
+                setTimeout(() => {
+                    if (event.target) {
+                        event.target.textContent = "ResetUI"
+                    }
+                }, 500)
+                window.location.reload()
+            }
+        };
+        const loadState = () => {
+            const saved = stateManager.all()[playerName()];
+            if (!saved || typeof saved != "object") return;
+            const merge = (base, over) => {
+                for (const k in over) base[k] && typeof base[k] == "object" && !Array.isArray(base[k]) && over[k] && typeof over[k] == "object" ? merge(base[k], over[k]) : base[k] = over[k];
+                return base;
+            };
+            gui.state = merge(blankState(), saved);
+        };
+        const saveState = () => {
+            const all = stateManager.all();
+            all[playerName()] = gui.state;
+            try {
+                localStorage.setItem(storeKey, JSON.stringify(all));
+            } catch (e) {}
+        };
+        let hint = null;
+        const hintIn = e => {
+            const d = element("div", {
+                className: "btn sm dark textprimary",
+                textContent: e.target.placeholder,
+                style: `position: absolute; top: ${e.target.offsetTop - 40}px; left: ${e.target.offsetLeft}px; padding: 5px`
+            }).element;
+            hint = d, e.target.parentNode.appendChild(d);
+        };
+        const hintOut = () => {
+            hint && (hint.remove(), hint = null);
+        };
+        const editToggle = (on = !editing) => {
+            editing = on, editing || hintOut();
+            document.querySelectorAll(".kek-ui-btn").forEach(b => b.style.display = editing ? "inline-block" : "none");
+            document.querySelectorAll(".kek-ui-input").forEach(i => {
+                i.style.display = editing ? "inline-block" : "none";
+                i.title = "";
+                i.addEventListener("mouseenter", hintIn);
+                i.addEventListener("mouseleave", hintOut);
+            });
+        };
+        const menuFunctions = {
+            "Edit": () => editToggle(),
+            "Class Colors": () => eventManager.trigger("click.toggleColors"),
+            "Export": e => eventManager.trigger("click.exportGUI", e),
+            "Import": e => eventManager.trigger("click.importGUI", e),
+            "Reset": e => eventManager.trigger("click.resetGUI", e)
+        };
+        const menuStatus = {
+            "Edit": () => editing,
+            "Class Colors": () => !!gui.state._color
+        };
+        const closeMenu = menu => {
+            menu.remove(), editing && editToggle(!1);
+        };
+        const openMenu = () => {
+            let menu = document.querySelector(".kek-ui-mainmenu");
+            if (menu) return void closeMenu(menu);
+            menu = document.createElement("div");
+            menu.className = "window panel-black border black kek-ui-mainmenu absCentered";
+            const head = document.createElement("div");
+            head.className = "titleframe";
+            head.style.display = "flex", head.style.justifyContent = "space-between";
+            const title = document.createElement("div");
+            title.className = "textprimary title";
+            title.textContent = "UI Menu";
+            title.style.width = "200px", title.style.padding = "10px", title.style.fontSize = "20px";
+            const close = document.createElement("img");
+            close.src = "/data/ui/icons/cross.svg?v=9001382";
+            close.className = "btn sm dark svgicon";
+            close.style.padding = "5px";
+            close.addEventListener("click", () => closeMenu(menu));
+            head.appendChild(title), head.appendChild(close), menu.appendChild(head);
+            const bar = document.createElement("div");
+            bar.className = "panel-black bar";
+            for (const name of Object.keys(menuFunctions)) {
+                const c = document.createElement("div");
+                const mark = () => {
+                    const on = menuStatus[name] && menuStatus[name]();
+                    c.classList.toggle("textgreen", !!on), c.classList.toggle("textsecondary", !on);
+                };
+                c.className = "choice-item btn sm dark textsecondary";
+                c.textContent = name;
+                c.style.padding = "5px", c.style.fontSize = "15px";
+                mark();
+                c.addEventListener("click", e => {
+                    menuFunctions[name](e), mark();
+                });
+                bar.appendChild(c);
+            }
+            menu.appendChild(bar);
+            menu.style.zIndex = 9999;
+            document.body.appendChild(menu);
+        };
+        const boot = () => {
+            if (!document.querySelector("#ufplayer") || !T || !T.player || !T.player.name) return void setTimeout(boot, 250);
+            const st = document.createElement("style");
+            st.textContent = gui.style + ".btn.sm{font-size:13px;font-weight:700}.btn.dark{background-color:#10131dcc;color:#dae8ea}.btn.dark:hover{background-color:#191e2dcc}.kek-ui-mainmenu{position:fixed;padding:4px;pointer-events:all}.kek-ui-mainmenu .bar{display:flex;flex-direction:column;gap:4px;padding:6px}";
+            document.head.appendChild(st);
+            loadState();
+            gui.start();
+            ui.init();
+            new MutationObserver(list => {
+                for (const m of list)
+                    for (const node of m.addedNodes) node instanceof HTMLElement && node.matches(".layout") && ui.init();
+            }).observe(document.body, {
+                childList: !0
+            });
+            window.addEventListener("beforeunload", saveState);
+            document.addEventListener("visibilitychange", () => document.visibilityState == "hidden" && saveState());
+            setInterval(saveState, 1e4);
+            document.addEventListener("keyup", e => {
+                const t = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+                t === "input" || t === "textarea" || e.target && e.target.isContentEditable || (e.key || "").toLowerCase() === "u" && openMenu();
+            });
+        };
+        typeof document != "undefined" && typeof window != "undefined" && setTimeout(boot, 0);
+        return gui;
+    })();
+
     var grassValueLabel = (inp, lbl) => {
         let sp = document.createElement("span"),
             up = () => sp.textContent = " " + inp.value + (worldOverrideOff ? " / 300" : " / 100");
