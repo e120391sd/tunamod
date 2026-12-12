@@ -8429,6 +8429,21 @@ void main() {
         },
         customBrightCol = (col, v) => col && v > 0 ? [col[0], col[1], col[2], -v] : col;
     var classicCustomSkin = id => id + 1e5,
+        classicMergeParts = (sk, parts) => {
+            if (!sk || !Array.isArray(parts) || !parts.length) return sk;
+            let body = sk.body.slice(), n = 0;
+            for (let q of parts) {
+                let src = Array.isArray(q) && $v.get(+q[0]), p = src && src.body && src.body.find(x => x.bid === +q[1]);
+                if (!p) continue;
+                let i = body.findIndex(x => x.bid === p.bid);
+                i >= 0 ? body[i] = p : body.push(p), ++n;
+            }
+            return n ? {
+                ...sk,
+                body,
+                __merged: !0
+            } : sk;
+        },
         classicSkinEyes = skin => {
             let s = $v.get(skin),
                 p = s && s.body && s.body.find(p => p.bid === 1);
@@ -8452,7 +8467,7 @@ void main() {
                     own = d && d.skin > 0,
                     skinId = own ? d.skin : b && b.skin;
                 if (!skinId || !d.name || !(d.id > 0)) continue;
-                let sk = $v.get(skinId),
+                let sk = classicMergeParts($v.get(skinId), d.parts),
                     br = d.bright || customBright[String(d.name).toLowerCase()] || {},
                     c = {
                         ...(b || {
@@ -8498,7 +8513,7 @@ void main() {
                     let o = sfx[i];
                     o && !o.off && !o.hide && Array.isArray(o.col) && partTint.set(f.bid, o.col)
                 });
-                if (sk && (eyes || fx.length || sfx && Object.keys(sfx).length)) {
+                if (sk && (sk.__merged || eyes || fx.length || sfx && Object.keys(sfx).length)) {
                     let nid = classicCustomSkin(c.id);
                     $v.set(nid, {
                         ...sk,
@@ -8608,6 +8623,7 @@ void main() {
                 n = Math.sin(a.angle || 0);
             return Math.abs(dx * c + dz * n) <= a.w / 2 && Math.abs(dz * c - dx * n) <= a.h / 2;
         },
+        ocPhaseNight = !1,
         ocOptions = (src, x, z, friendly) => {
             let areas = ocData.areas || [],
                 pick = rules => {
@@ -8616,7 +8632,7 @@ void main() {
                 };
             for (let i = areas.length - 1; i >= 0; --i) {
                 let a = areas[i];
-                if (!a || a.off || !ocInArea(a, x, z)) continue;
+                if (!a || a.off || a.time && (a.time === "night") !== ocPhaseNight || !ocInArea(a, x, z)) continue;
                 let r = pick(a.rules);
                 if (r) return r;
                 if (a.stop) break;
@@ -37420,7 +37436,7 @@ precision highp float;precision highp int;in vec4 vWorldPos;out vec4 fragColor;v
         _1 = t => v1 = t,
         c7 = (t, e, n) => {
             let o = dayTime(e);
-            classicPlain ? o < .7 ? o = Vu(0, .7, o) * .4 : o = .4 + Vu(.7, 1, o) * .6 : o = o < .85 ? Vu(0, .85, o) * .5 : .5 + Vu(.85, 1, o) * .5, o7(o, v1, e, n), l7(o, v1, e, n), r7(o, v1)
+            classicPlain ? o < .7 ? o = Vu(0, .7, o) * .4 : o = .4 + Vu(.7, 1, o) * .6 : o = o < .85 ? Vu(0, .85, o) * .5 : .5 + Vu(.85, 1, o) * .5, ocPhaseNight = o >= .5, o7(o, v1, e, n), l7(o, v1, e, n), r7(o, v1)
         };
     var rm = () => [-0, -0, -0, -0, -0, -0],
         Oi = rm();
